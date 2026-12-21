@@ -1,6 +1,7 @@
 "use server";
 
 import { redirect } from "next/navigation";
+import { sendEnquiryAlert } from "@/lib/email";
 import { createPublicClient } from "@/lib/supabase/public";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { hasServiceRoleEnv, hasSupabaseEnv } from "@/lib/env";
@@ -115,6 +116,18 @@ export async function submitPropertyEnquiry(
     return finish(formData, { ok: false, message: "Could not save your enquiry. Please try again." });
   }
 
+  await sendEnquiryAlert({
+    kind: "property",
+    name: parsed.data.name,
+    phone: parsed.data.phone,
+    email: parsed.data.email || null,
+    budget: parsed.data.budget || null,
+    message: parsed.data.message || null,
+    propertyTitle: property.title,
+    location: location?.name || null,
+    category: category?.name || null,
+  });
+
   return finish(formData, { ok: true, message: "Thank you. Your property enquiry has been received." });
 }
 
@@ -155,6 +168,16 @@ export async function submitGeneralEnquiry(
   });
 
   if (error) return finish(formData, { ok: false, message: "Could not save your enquiry. Please try again." });
+
+  await sendEnquiryAlert({
+    kind: "general",
+    name: parsed.data.name,
+    phone: parsed.data.phone,
+    email: parsed.data.email || null,
+    subject: parsed.data.subject || null,
+    message: parsed.data.message,
+  });
+
   return finish(formData, { ok: true, message: "Thank you. Your enquiry has been received." });
 }
 
@@ -206,5 +229,19 @@ export async function submitSellerEnquiry(
   });
 
   if (error) return finish(formData, { ok: false, message: "Could not save your submission. Please try again." });
+
+  await sendEnquiryAlert({
+    kind: "seller",
+    name: parsed.data.name,
+    phone: parsed.data.phone,
+    email: parsed.data.email || null,
+    propertyType: parsed.data.propertyType,
+    location: parsed.data.location,
+    area: parsed.data.area || null,
+    expectedPrice: parsed.data.expectedPrice || null,
+    message: parsed.data.description || null,
+    photoCount: photoUrls.length,
+  });
+
   return finish(formData, { ok: true, message: "Thank you. Your property details have been received." });
 }

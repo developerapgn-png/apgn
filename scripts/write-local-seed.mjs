@@ -365,6 +365,13 @@ const store = {
   general_enquiries: [],
   seller_enquiries: [],
   enquiry_notes: [],
+  private_settings: [
+    {
+      id: 1,
+      enquiry_alert_email: "developer.apgn@gmail.com",
+      updated_at: now,
+    },
+  ],
   site_settings: [
     {
       id: 1,

@@ -29,12 +29,15 @@ Fill in `.env.local` with real values. Do not commit secrets.
 | `CLOUDINARY_API_KEY` | Cloudinary API key |
 | `CLOUDINARY_API_SECRET` | Cloudinary API secret, server only |
 | `CLOUDINARY_UPLOAD_FOLDER` | Optional upload folder prefix |
+| `RESEND_API_KEY` | Server-only key used to send enquiry alert emails |
+| `RESEND_FROM_EMAIL` | Verified sender, for example `Anupam Properties <onboarding@resend.dev>` until the domain is verified |
+| `ENQUIRY_ALERT_EMAIL` | Fallback alert recipient if the admin setting is empty |
 
 ## 3. Supabase project setup
 
 1. Create a Supabase project.
 2. Open the SQL editor.
-3. Run `supabase/migrations/001_init.sql`.
+3. Run `supabase/migrations/001_init.sql`, then `002_site_pages.sql`, `003_api_grants.sql`, `004_enquiry_insert_lock.sql` and `005_private_settings.sql`.
 4. Run `supabase/seed.sql` to add markets, categories, locations and default settings.
 5. Copy the project URL and keys into `.env.local`.
 
@@ -92,7 +95,7 @@ After signing in at `/admin`:
 - **Blogs**: write articles, SEO metadata and publication status.
 - **Enquiries**: review property, general and seller leads, update status and add internal notes.
 - **Locations**: manage markets, cities, sectors and localities. Location pages use these records.
-- **Settings**: update tagline, phones, WhatsApp number, offices, map links, social links and footer text.
+- **Settings**: update tagline, phones, WhatsApp number, offices, map links, social links, enquiry alert email and footer text.
 - **Account**: change the admin password.
 
 Do not invent prices, approvals or project details. Leave optional fields empty when information is not verified.

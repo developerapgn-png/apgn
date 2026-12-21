@@ -712,6 +712,13 @@
   "general_enquiries": [],
   "seller_enquiries": [],
   "enquiry_notes": [],
+  "private_settings": [
+    {
+      "id": 1,
+      "enquiry_alert_email": "developer.apgn@gmail.com",
+      "updated_at": "2026-12-01T10:00:00.000Z"
+    }
+  ],
   "site_settings": [
     {
       "id": 1,

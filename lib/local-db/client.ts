@@ -345,7 +345,7 @@ class LocalQuery implements PromiseLike<{ data: any; error: any; count: number |
               ? nextRows.findIndex((row) => row.id === item.id)
               : -1;
           const record = {
-            id: item.id ?? (this.table === "site_settings" ? 1 : randomUUID()),
+            id: item.id ?? (this.table === "site_settings" || this.table === "private_settings" ? 1 : randomUUID()),
             created_at: item.created_at || now,
             updated_at: now,
             ...(this.table.endsWith("_enquiries") ? { status: "new" } : {}),

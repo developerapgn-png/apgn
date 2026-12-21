@@ -17,6 +17,10 @@ export function hasCloudinaryEnv() {
   );
 }
 
+export function hasResendEnv() {
+  return Boolean(process.env.RESEND_API_KEY);
+}
+
 export function getSiteUrl() {
   return process.env.NEXT_PUBLIC_SITE_URL?.replace(/\/$/, "") || "http://localhost:3000";
 }

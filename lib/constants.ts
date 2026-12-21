@@ -47,6 +47,8 @@ export const DEFAULT_SETTINGS: SiteSettings = {
   established_year: 2005,
 };
 
+export const DEFAULT_ENQUIRY_ALERT_EMAIL = "developer.apgn@gmail.com";
+
 export const PAGE_SIZE = 8;
 
 export const ENQUIRY_STATUSES = [

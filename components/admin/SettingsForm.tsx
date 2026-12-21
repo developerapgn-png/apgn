@@ -8,9 +8,11 @@ import type { SiteSettings } from "@/lib/types";
 export default function SettingsForm({
   settings,
   dholeraEnabled,
+  enquiryAlertEmail,
 }: {
   settings: SiteSettings;
   dholeraEnabled: boolean;
+  enquiryAlertEmail: string;
 }) {
   const [logoUrl, setLogoUrl] = useState(settings.logo_url);
   const social = settings.social_links || {};
@@ -43,6 +45,19 @@ export default function SettingsForm({
       <label>
         <span className="mb-1 block text-sm font-medium">Email</span>
         <input className="field" name="email" defaultValue={settings.email} />
+      </label>
+      <label>
+        <span className="mb-1 block text-sm font-medium">Enquiry alert email</span>
+        <input
+          className="field"
+          type="email"
+          name="enquiry_alert_email"
+          defaultValue={enquiryAlertEmail}
+          required
+        />
+        <span className="mt-1 block text-sm text-muted">
+          New property, contact and seller forms send an email alert to this address.
+        </span>
       </label>
       <label>
         <span className="mb-1 block text-sm font-medium">WhatsApp number</span>

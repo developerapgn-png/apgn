@@ -4,8 +4,10 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { requireAdmin } from "@/lib/auth";
 import { deleteCloudinaryImage } from "@/lib/cloudinary";
+import { sendEnquiryAlert } from "@/lib/email";
 import { slugify } from "@/lib/format";
 import { defaultPage } from "@/lib/pages";
+import { normalizeAlertEmail } from "@/lib/private-settings";
 import { revalidatePublicContent } from "@/lib/revalidate";
 import { sanitizeRichText } from "@/lib/sanitize-html";
 
@@ -509,6 +511,16 @@ export async function saveSettings(formData: FormData) {
     footer_text: optional(formData, "footer_text"),
   });
   if (error) throw new Error(error.message);
+
+  const enquiryAlertEmail = normalizeAlertEmail(str(formData, "enquiry_alert_email"));
+  if (!enquiryAlertEmail) {
+    throw new Error("Enter a valid enquiry alert email.");
+  }
+  const { error: alertError } = await supabase.from("private_settings").upsert({
+    id: 1,
+    enquiry_alert_email: enquiryAlertEmail,
+  });
+  if (alertError) throw new Error(alertError.message);
 
   const dholeraEnabled = formData.get("dholera_enabled") === "on";
   const fallback = defaultPage("dholera");
@@ -1092,4 +1104,18 @@ export async function deleteEnquiry(formData: FormData) {
   if (error) throw new Error(error.message);
   revalidatePath("/admin/enquiries");
   redirect(`/admin/enquiries?kind=${kind}`);
+}
+
+export async function sendTestEnquiryAlert() {
+  await requireAdmin();
+  const result = await sendEnquiryAlert({
+    kind: "test",
+    name: "Admin test",
+    phone: "0000000000",
+    message: "This is a test alert from Admin Settings. No visitor submitted this form.",
+  });
+  if (!result.ok) {
+    redirect("/admin/settings?alert=error");
+  }
+  redirect("/admin/settings?alert=sent");
 }
