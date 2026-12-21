@@ -1,6 +1,7 @@
 import { sendTestEnquiryAlert } from "@/app/actions/admin";
 import AdminPageHeader from "@/components/admin/AdminPageHeader";
 import AdminSuspense from "@/components/admin/AdminSuspense";
+import HashScroll from "@/components/admin/HashScroll";
 import SettingsForm from "@/components/admin/SettingsForm";
 import { requireAdmin } from "@/lib/auth";
 import { DEFAULT_SETTINGS } from "@/lib/constants";
@@ -40,6 +41,7 @@ async function AdminSettingsContent({
 
   return (
     <div>
+      <HashScroll />
       <AdminPageHeader
         title="Settings"
         description="Update the business name, phone numbers, WhatsApp, office addresses, maps, social links, enquiry alerts and footer text used across the website."

@@ -2,8 +2,12 @@ import Link from "next/link";
 import AdminPageHeader from "@/components/admin/AdminPageHeader";
 import AdminSuspense from "@/components/admin/AdminSuspense";
 import StatusPill from "@/components/admin/StatusPill";
+import SystemHealth from "@/components/admin/SystemHealth";
 import { requireAdmin } from "@/lib/auth";
+import { getSiteUrl, hasCloudinaryEnv, hasResendEnv, hasServiceRoleEnv, hasSupabaseEnv } from "@/lib/env";
 import { formatDate } from "@/lib/format";
+import { fallbackEnquiryAlertEmail, normalizeAlertEmail } from "@/lib/private-settings";
+import { getSampleContent } from "@/lib/sample-content";
 
 const QUICK_LINKS = [
   {
@@ -20,14 +24,12 @@ const QUICK_LINKS = [
     ],
   },
   {
-    label: "Website setup",
+    label: "Account and website",
     items: [
+      { href: "/admin/settings#enquiry-alert", label: "Update alert email", hint: "Choose where enquiry emails arrive" },
+      { href: "/admin/account", label: "Change password", hint: "Update the admin password" },
       { href: "/admin/pages", label: "Edit pages", hint: "Change website text, photos and menus" },
-      { href: "/admin/locations", label: "Locations", hint: "Markets, cities and sectors" },
-      { href: "/admin/categories", label: "Categories", hint: "Property and blog types" },
-      { href: "/admin/settings", label: "Settings", hint: "Phone, office, maps and alert email" },
-      { href: "/admin/account", label: "Account", hint: "Change the admin password" },
-      { href: "/admin/tools", label: "Tools", hint: "Cleanup and extra controls" },
+      { href: "/admin/settings", label: "Phone and office", hint: "Update contact details and branding" },
       { href: "/", label: "View website", hint: "Open the public site" },
     ],
   },
@@ -61,6 +63,8 @@ async function AdminDashboardContent() {
     draftProperties,
     draftProjects,
     draftBlogs,
+    privateSettings,
+    sampleContent,
   ] = await Promise.all([
     supabase.from("properties").select("id", { count: "exact", head: true }),
     supabase.from("properties").select("id", { count: "exact", head: true }).eq("publish_status", "draft"),
@@ -78,12 +82,22 @@ async function AdminDashboardContent() {
     supabase.from("properties").select("id, title").eq("publish_status", "draft").order("updated_at", { ascending: false }).limit(5),
     supabase.from("projects").select("id, name").eq("publish_status", "draft").order("updated_at", { ascending: false }).limit(5),
     supabase.from("blogs").select("id, title").eq("publish_status", "draft").order("updated_at", { ascending: false }).limit(5),
+    supabase.from("private_settings").select("enquiry_alert_email").eq("id", 1).maybeSingle(),
+    getSampleContent(supabase),
   ]);
 
   const newEnquiries =
     (propertyEnquiries.count || 0) + (generalEnquiries.count || 0) + (sellerEnquiries.count || 0);
   const draftCount =
     (drafts.count || 0) + (draftProjectsCount.count || 0) + (draftBlogsCount.count || 0);
+  const alertEmail =
+    normalizeAlertEmail(privateSettings.data?.enquiry_alert_email) || fallbackEnquiryAlertEmail();
+  const liveData = hasSupabaseEnv();
+  const dataReady = liveData ? !properties.error && hasServiceRoleEnv() : true;
+  const mediaReady = hasCloudinaryEnv();
+  const alertsReady = hasResendEnv();
+  const siteUrl = getSiteUrl();
+  const localSite = /localhost|127\.0\.0\.1/.test(siteUrl);
 
   const recentEnquiries = [
     ...(recentPropertyEnquiries.data || []).map((item: { id: string; name: string; phone: string; status: string; created_at: string; property_title?: string | null }) => ({
@@ -131,11 +145,60 @@ async function AdminDashboardContent() {
     { href: "/admin/blogs", label: "Articles", value: blogs.count || 0 },
   ];
 
+  const healthItems: Array<{
+    label: string;
+    status: string;
+    detail: string;
+    ready: boolean;
+    href?: string;
+  }> = [
+    {
+      label: "Data store",
+      status: dataReady ? "Online" : "Check",
+      detail: liveData ? "Listings, pages and enquiries are reading from the live database." : "Local preview store is active on this machine.",
+      ready: dataReady,
+    },
+    {
+      label: "Media uploads",
+      status: mediaReady ? "Ready" : "Setup needed",
+      detail: mediaReady ? "Property, project and page photos can be uploaded." : "Add Cloudinary keys before uploading photos.",
+      ready: mediaReady,
+    },
+    {
+      label: "Enquiry alerts",
+      status: alertsReady ? "Ready" : "Setup needed",
+      detail: alertsReady ? `New enquiries send an email to ${alertEmail}.` : "Add the Resend API key before alert emails can send.",
+      ready: alertsReady,
+    },
+    {
+      label: "Admin access",
+      status: "Secure",
+      detail: "This panel is signed in and hidden from search engines.",
+      ready: true,
+    },
+    {
+      label: "Public site",
+      status: localSite ? "Local" : "Live",
+      detail: siteUrl.replace(/^https?:\/\//, ""),
+      ready: true,
+    },
+  ];
+
+  if (sampleContent.total) {
+    healthItems.push({
+      label: "Sample content",
+      status: "Review",
+      detail: `${sampleContent.total} sample records are still on the website.`,
+      ready: false,
+      href: "/admin/tools",
+    });
+  }
+
   return (
     <div className="space-y-8">
       <AdminPageHeader
         title="Dashboard"
-        description="Start from here. Open a task, check new enquiries, or jump into any part of the website."
+        description="Open daily work, check new enquiries, update the alert email or password, and see whether the platform is ready."
         extra={<Link href="/admin/properties/new" className="btn btn-gold">Add property</Link>}
       />
 
@@ -150,9 +213,11 @@ async function AdminDashboardContent() {
         </div>
       </section>
 
+      <SystemHealth items={healthItems} />
+
       <section>
         <h2 className="text-xl font-semibold">Quick links</h2>
-        <p className="mt-1 text-sm text-muted">Every admin task is one click away.</p>
+        <p className="mt-1 text-sm text-muted">Useful tasks stay one click away. Locations, categories and other setup pages remain in the sidebar.</p>
         <div className="mt-4 grid gap-8 lg:grid-cols-2">
           {QUICK_LINKS.map((group) => (
             <div key={group.label}>

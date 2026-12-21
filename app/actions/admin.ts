@@ -623,6 +623,7 @@ export async function removeSampleContent() {
   }
 
   refreshAdmin("/admin/tools");
+  revalidatePath("/admin", "layout");
   redirect("/admin/tools?removed=1");
 }
 

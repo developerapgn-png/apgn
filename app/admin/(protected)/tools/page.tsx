@@ -1,12 +1,10 @@
+import { redirect } from "next/navigation";
 import { removeSampleContent } from "@/app/actions/admin";
 import AdminPageHeader from "@/components/admin/AdminPageHeader";
 import AdminSuspense from "@/components/admin/AdminSuspense";
 import ConfirmSubmit from "@/components/admin/ConfirmSubmit";
 import { requireAdmin } from "@/lib/auth";
-
-function isSample(value: unknown) {
-  return String(value || "").startsWith("Sample —");
-}
+import { getSampleContent } from "@/lib/sample-content";
 
 export default function AdminToolsPage({
   searchParams,
@@ -27,16 +25,11 @@ async function AdminToolsContent({
 }) {
   const { supabase } = await requireAdmin();
   const params = await searchParams;
-  const [{ data: properties }, { data: projects }, { data: blogs }] = await Promise.all([
-    supabase.from("properties").select("id, title"),
-    supabase.from("projects").select("id, name"),
-    supabase.from("blogs").select("id, title"),
-  ]);
+  const samples = await getSampleContent(supabase);
 
-  const sampleProperties = (properties || []).filter((item: { title: string }) => isSample(item.title));
-  const sampleProjects = (projects || []).filter((item: { name: string }) => isSample(item.name));
-  const sampleBlogs = (blogs || []).filter((item: { title: string }) => isSample(item.title));
-  const total = sampleProperties.length + sampleProjects.length + sampleBlogs.length;
+  if (!samples.total && !params.removed) {
+    redirect("/admin");
+  }
 
   return (
     <div className="space-y-6">
@@ -47,26 +40,30 @@ async function AdminToolsContent({
       {params.removed ? <p className="text-sm text-green-800">Sample records removed.</p> : null}
       <section className="card p-5">
         <h2 className="text-xl font-semibold">Sample content</h2>
-        <p className="mt-2 text-sm text-muted">{total} sample records currently on the website.</p>
+        <p className="mt-2 text-sm text-muted">{samples.total} sample records currently on the website.</p>
         <ul className="mt-4 space-y-2 text-sm">
-          {sampleProperties.map((item: { id: string; title: string }) => (
+          {samples.properties.map((item) => (
             <li key={item.id}>{item.title}</li>
           ))}
-          {sampleProjects.map((item: { id: string; name: string }) => (
+          {samples.projects.map((item) => (
             <li key={item.id}>{item.name}</li>
           ))}
-          {sampleBlogs.map((item: { id: string; title: string }) => (
+          {samples.blogs.map((item) => (
             <li key={item.id}>{item.title}</li>
           ))}
-          {!total ? <li className="text-muted">No sample records remain.</li> : null}
+          {!samples.total ? <li className="text-muted">No sample records remain.</li> : null}
         </ul>
-        {total ? (
+        {samples.total ? (
           <form action={removeSampleContent} className="mt-5">
             <ConfirmSubmit className="btn btn-dark" message="Delete all sample properties, projects and articles?">
               Remove all sample content
             </ConfirmSubmit>
           </form>
-        ) : null}
+        ) : (
+          <p className="mt-5 text-sm text-muted">
+            Tools is hidden from the sidebar now that sample content is gone.
+          </p>
+        )}
       </section>
     </div>
   );

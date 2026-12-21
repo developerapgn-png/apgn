@@ -29,7 +29,13 @@ const GROUPS = [
   },
 ];
 
-export default function AdminNav({ newEnquiries }: { newEnquiries: number }) {
+export default function AdminNav({
+  newEnquiries,
+  showTools,
+}: {
+  newEnquiries: number;
+  showTools: boolean;
+}) {
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
 
@@ -54,7 +60,9 @@ export default function AdminNav({ newEnquiries }: { newEnquiries: number }) {
             <div key={group.label}>
               <p className="mb-2 px-3 text-xs font-semibold text-gold">{group.label}</p>
               <div className="flex flex-col gap-1">
-                {group.links.map((link) => {
+                {group.links
+                  .filter((link) => showTools || link.href !== "/admin/tools")
+                  .map((link) => {
                   const active =
                     link.href === "/admin" ? pathname === "/admin" : pathname === link.href || pathname.startsWith(`${link.href}/`);
                   return (

@@ -46,7 +46,7 @@ export default function SettingsForm({
         <span className="mb-1 block text-sm font-medium">Email</span>
         <input className="field" name="email" defaultValue={settings.email} />
       </label>
-      <label>
+      <label id="enquiry-alert" className="scroll-mt-6">
         <span className="mb-1 block text-sm font-medium">Enquiry alert email</span>
         <input
           className="field"
