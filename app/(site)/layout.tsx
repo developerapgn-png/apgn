@@ -1,0 +1,78 @@
+import { Suspense } from "react";
+import CompareTray from "@/components/site/CompareTray";
+import Footer from "@/components/site/Footer";
+import Header from "@/components/site/Header";
+import JsonLd from "@/components/site/JsonLd";
+import MobileContactBar from "@/components/site/MobileContactBar";
+import SiteLoader from "@/components/site/SiteLoader";
+import WhatsAppButton from "@/components/site/WhatsAppButton";
+import { getNavItems, getSiteSettings, isDholeraEnabled } from "@/lib/queries";
+import { getSiteUrl } from "@/lib/env";
+
+export default async function SiteLayout({ children }: { children: React.ReactNode }) {
+  const [settings, navItems, dholeraEnabled] = await Promise.all([
+    getSiteSettings(),
+    getNavItems(),
+    isDholeraEnabled(),
+  ]);
+
+  return (
+    <>
+      <SiteLoader />
+      <JsonLd
+        data={{
+          "@context": "https://schema.org",
+          "@type": "RealEstateAgent",
+          name: settings.business_name,
+          url: getSiteUrl(),
+          logo: `${getSiteUrl()}/icon-512.png`,
+          image: `${getSiteUrl()}/icon-512.png`,
+          email: settings.email,
+          telephone: settings.phones,
+          foundingDate: String(settings.established_year),
+          areaServed: [
+            "YEIDA",
+            "Greater Noida",
+            "Yamuna Expressway",
+            "Jewar",
+            "Noida",
+          ],
+          knowsAbout: [
+            "YEIDA plots",
+            "Greater Noida property",
+            "Yamuna Expressway real estate",
+          ],
+          address: {
+            "@type": "PostalAddress",
+            streetAddress: settings.primary_office_address,
+            addressLocality: "Greater Noida",
+            addressRegion: "Uttar Pradesh",
+            postalCode: "201308",
+            addressCountry: "IN",
+          },
+        }}
+      />
+      <JsonLd
+        data={{
+          "@context": "https://schema.org",
+          "@type": "WebSite",
+          name: settings.business_name,
+          url: getSiteUrl(),
+          potentialAction: {
+            "@type": "SearchAction",
+            target: `${getSiteUrl()}/properties?q={search_term_string}`,
+            "query-input": "required name=search_term_string",
+          },
+        }}
+      />
+      <Suspense fallback={<div className="h-20 bg-transparent" />}>
+        <Header settings={settings} navItems={navItems} />
+      </Suspense>
+      <main className="flex-1">{children}</main>
+      <Footer settings={settings} navItems={navItems} dholeraEnabled={dholeraEnabled} />
+      <CompareTray />
+      <WhatsAppButton settings={settings} />
+      <MobileContactBar settings={settings} />
+    </>
+  );
+}

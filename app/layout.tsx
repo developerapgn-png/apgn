@@ -1,16 +1,44 @@
 import type { Metadata } from "next";
+import { Inter, Manrope } from "next/font/google";
+import { getSiteUrl } from "@/lib/env";
 import "./globals.css";
 
+const inter = Inter({
+  subsets: ["latin"],
+  display: "swap",
+  variable: "--font-inter",
+});
+
+const brand = Manrope({
+  subsets: ["latin"],
+  display: "swap",
+  weight: "700",
+  variable: "--font-brand",
+});
+
 export const metadata: Metadata = {
-  title: "Anupam Properties | Greater Noida — Coming Soon",
+  metadataBase: new URL(getSiteUrl()),
+  title: {
+    default: "YEIDA Plots and Greater Noida Property Dealer | Anupam Properties",
+    template: "%s",
+  },
   description:
-    "Anupam Properties | Greater Noida — premium real estate. Our new website is coming soon.",
+    "Anupam Properties is a Greater Noida real estate dealer for YEIDA plots, Yamuna Expressway and Greater Noida property. Established 2005.",
+  icons: {
+    icon: [
+      { url: "/favicon.ico", sizes: "48x48" },
+      { url: "/icon-192.png", sizes: "192x192", type: "image/png" },
+      { url: "/icon-512.png", sizes: "512x512", type: "image/png" },
+    ],
+    shortcut: "/favicon.ico",
+    apple: [{ url: "/apple-icon.png", sizes: "180x180", type: "image/png" }],
+  },
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="en" className="h-full antialiased">
-      <body className="min-h-full flex flex-col">{children}</body>
+    <html lang="en-IN" className={`${inter.variable} ${brand.variable} h-full antialiased`}>
+      <body className="min-h-full flex flex-col font-sans">{children}</body>
     </html>
   );
 }

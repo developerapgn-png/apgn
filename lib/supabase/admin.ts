@@ -1,0 +1,22 @@
+/* eslint-disable @typescript-eslint/no-explicit-any */
+import "server-only";
+import { createClient } from "@supabase/supabase-js";
+import { hasServiceRoleEnv, hasSupabaseEnv } from "@/lib/env";
+import { createLocalClient } from "@/lib/local-db/client";
+
+export function createAdminClient(): any {
+  if (!hasSupabaseEnv()) {
+    return createLocalClient({ admin: true });
+  }
+  if (!hasServiceRoleEnv()) {
+    throw new Error("Supabase service role is not configured.");
+  }
+
+  return createClient(
+    process.env.NEXT_PUBLIC_SUPABASE_URL!,
+    process.env.SUPABASE_SERVICE_ROLE_KEY!,
+    {
+      auth: { persistSession: false, autoRefreshToken: false },
+    },
+  );
+}
