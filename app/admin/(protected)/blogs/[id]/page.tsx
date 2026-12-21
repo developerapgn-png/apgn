@@ -2,13 +2,22 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { deleteBlog, duplicateBlog } from "@/app/actions/admin";
 import AdminPageHeader from "@/components/admin/AdminPageHeader";
+import AdminSuspense from "@/components/admin/AdminSuspense";
 import BlogForm from "@/components/admin/BlogForm";
 import ConfirmSubmit from "@/components/admin/ConfirmSubmit";
 import StatusPill from "@/components/admin/StatusPill";
 import { requireAdmin } from "@/lib/auth";
 import type { BlogRecord } from "@/lib/types";
 
-export default async function EditBlogPage({ params }: { params: Promise<{ id: string }> }) {
+export default function EditBlogPage({ params }: { params: Promise<{ id: string }> }) {
+  return (
+    <AdminSuspense>
+      <EditBlogContent params={params} />
+    </AdminSuspense>
+  );
+}
+
+async function EditBlogContent({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
   const { supabase } = await requireAdmin();
   const [{ data: post }, { data: categories }, { data: markets }] = await Promise.all([

@@ -1,5 +1,6 @@
 import { sendTestEnquiryAlert } from "@/app/actions/admin";
 import AdminPageHeader from "@/components/admin/AdminPageHeader";
+import AdminSuspense from "@/components/admin/AdminSuspense";
 import SettingsForm from "@/components/admin/SettingsForm";
 import { requireAdmin } from "@/lib/auth";
 import { DEFAULT_SETTINGS } from "@/lib/constants";
@@ -7,7 +8,19 @@ import { fallbackEnquiryAlertEmail, normalizeAlertEmail } from "@/lib/private-se
 import { isDholeraEnabled } from "@/lib/queries";
 import type { SiteSettings } from "@/lib/types";
 
-export default async function AdminSettingsPage({
+export default function AdminSettingsPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ saved?: string; alert?: string }>;
+}) {
+  return (
+    <AdminSuspense>
+      <AdminSettingsContent searchParams={searchParams} />
+    </AdminSuspense>
+  );
+}
+
+async function AdminSettingsContent({
   searchParams,
 }: {
   searchParams: Promise<{ saved?: string; alert?: string }>;

@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { bulkProperties, duplicateProperty, patchProperty } from "@/app/actions/admin";
 import AdminPageHeader from "@/components/admin/AdminPageHeader";
+import AdminSuspense from "@/components/admin/AdminSuspense";
 import ConfirmSubmit from "@/components/admin/ConfirmSubmit";
 import SelectAll from "@/components/admin/SelectAll";
 import StatusPill from "@/components/admin/StatusPill";
@@ -16,7 +17,19 @@ type Search = {
   status?: string;
 };
 
-export default async function AdminPropertiesPage({
+export default function AdminPropertiesPage({
+  searchParams,
+}: {
+  searchParams: Promise<Search>;
+}) {
+  return (
+    <AdminSuspense>
+      <AdminPropertiesContent searchParams={searchParams} />
+    </AdminSuspense>
+  );
+}
+
+async function AdminPropertiesContent({
   searchParams,
 }: {
   searchParams: Promise<Search>;

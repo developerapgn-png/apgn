@@ -1,12 +1,25 @@
 import Link from "next/link";
 import { bulkProjects, duplicateProject, patchProject } from "@/app/actions/admin";
 import AdminPageHeader from "@/components/admin/AdminPageHeader";
+import AdminSuspense from "@/components/admin/AdminSuspense";
 import ConfirmSubmit from "@/components/admin/ConfirmSubmit";
 import SelectAll from "@/components/admin/SelectAll";
 import StatusPill from "@/components/admin/StatusPill";
 import { requireAdmin } from "@/lib/auth";
 
-export default async function AdminProjectsPage({
+export default function AdminProjectsPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ q?: string; publish?: string; featured?: string }>;
+}) {
+  return (
+    <AdminSuspense>
+      <AdminProjectsContent searchParams={searchParams} />
+    </AdminSuspense>
+  );
+}
+
+async function AdminProjectsContent({
   searchParams,
 }: {
   searchParams: Promise<{ q?: string; publish?: string; featured?: string }>;

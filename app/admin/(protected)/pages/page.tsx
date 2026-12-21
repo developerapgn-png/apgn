@@ -1,9 +1,18 @@
 import Link from "next/link";
 import AdminPageHeader from "@/components/admin/AdminPageHeader";
+import AdminSuspense from "@/components/admin/AdminSuspense";
 import { requireAdmin } from "@/lib/auth";
 import { DEFAULT_PAGES, mergePage, type SitePage } from "@/lib/pages";
 
-export default async function AdminPagesPage() {
+export default function AdminPagesPage() {
+  return (
+    <AdminSuspense>
+      <AdminPagesContent />
+    </AdminSuspense>
+  );
+}
+
+async function AdminPagesContent() {
   const { supabase } = await requireAdmin();
   const { data } = await supabase.from("site_pages").select("*").order("nav_order");
   const stored = new Map(((data || []) as SitePage[]).map((page) => [page.slug, page]));

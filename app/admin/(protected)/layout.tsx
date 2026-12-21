@@ -1,14 +1,27 @@
+import { Suspense } from "react";
 import AdminNav from "@/components/admin/AdminNav";
 import { requireAdmin } from "@/lib/auth";
 import { hasSupabaseEnv } from "@/lib/env";
 
 export const instant = false;
 
-export default async function ProtectedAdminLayout({
-  children,
-}: {
-  children: React.ReactNode;
-}) {
+function AdminLayoutFallback() {
+  return (
+    <div className="admin-shell min-h-dvh bg-background lg:grid lg:grid-cols-[280px_1fr]">
+      <aside className="bg-black text-white lg:sticky lg:top-0 lg:h-dvh">
+        <div className="px-4 py-4 lg:px-5 lg:py-6">
+          <p className="text-lg font-semibold">Anupam Properties Admin</p>
+          <p className="mt-1 text-xs text-silver">Manage the website from here</p>
+        </div>
+      </aside>
+      <div className="min-w-0 p-4 sm:p-6">
+        <p className="text-sm text-muted">Loading admin...</p>
+      </div>
+    </div>
+  );
+}
+
+async function ProtectedAdminContent({ children }: { children: React.ReactNode }) {
   const { supabase } = await requireAdmin();
   const [propertyEnquiries, generalEnquiries, sellerEnquiries] = await Promise.all([
     supabase.from("property_enquiries").select("id", { count: "exact", head: true }).eq("status", "new"),
@@ -31,5 +44,17 @@ export default async function ProtectedAdminLayout({
         {children}
       </div>
     </div>
+  );
+}
+
+export default function ProtectedAdminLayout({
+  children,
+}: {
+  children: React.ReactNode;
+}) {
+  return (
+    <Suspense fallback={<AdminLayoutFallback />}>
+      <ProtectedAdminContent>{children}</ProtectedAdminContent>
+    </Suspense>
   );
 }

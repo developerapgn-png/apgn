@@ -1,7 +1,7 @@
-import { Suspense } from "react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import AdminPageHeader from "@/components/admin/AdminPageHeader";
+import AdminSuspense from "@/components/admin/AdminSuspense";
 import PageForm from "@/components/admin/PageForm";
 import { requireAdmin } from "@/lib/auth";
 import { defaultPage, mergePage } from "@/lib/pages";
@@ -14,9 +14,9 @@ export default function AdminPageEditor({
   searchParams: Promise<{ saved?: string }>;
 }) {
   return (
-    <Suspense fallback={<p>Loading page editor...</p>}>
+    <AdminSuspense>
       <AdminPageEditorContent params={params} searchParams={searchParams} />
-    </Suspense>
+    </AdminSuspense>
   );
 }
 

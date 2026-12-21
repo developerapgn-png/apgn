@@ -1,13 +1,26 @@
 import { notFound } from "next/navigation";
 import { deleteEnquiry, updateEnquiry } from "@/app/actions/admin";
 import AdminPageHeader from "@/components/admin/AdminPageHeader";
+import AdminSuspense from "@/components/admin/AdminSuspense";
 import ConfirmSubmit from "@/components/admin/ConfirmSubmit";
 import StatusPill from "@/components/admin/StatusPill";
 import { requireAdmin } from "@/lib/auth";
 import { formatDate, formatPhoneForTel } from "@/lib/format";
 import { whatsappUrl } from "@/lib/whatsapp";
 
-export default async function EnquiryDetailPage({
+export default function EnquiryDetailPage({
+  params,
+}: {
+  params: Promise<{ kind: string; id: string }>;
+}) {
+  return (
+    <AdminSuspense>
+      <EnquiryDetailContent params={params} />
+    </AdminSuspense>
+  );
+}
+
+async function EnquiryDetailContent({
   params,
 }: {
   params: Promise<{ kind: string; id: string }>;

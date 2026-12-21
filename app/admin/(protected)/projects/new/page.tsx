@@ -1,8 +1,17 @@
 import AdminPageHeader from "@/components/admin/AdminPageHeader";
+import AdminSuspense from "@/components/admin/AdminSuspense";
 import ProjectForm from "@/components/admin/ProjectForm";
 import { requireAdmin } from "@/lib/auth";
 
-export default async function NewProjectPage() {
+export default function NewProjectPage() {
+  return (
+    <AdminSuspense>
+      <NewProjectContent />
+    </AdminSuspense>
+  );
+}
+
+async function NewProjectContent() {
   const { supabase } = await requireAdmin();
   const [{ data: markets }, { data: locations }] = await Promise.all([
     supabase.from("markets").select("*").order("sort_order"),

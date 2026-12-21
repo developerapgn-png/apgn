@@ -2,13 +2,26 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { addProjectImage, deleteProject, deleteProjectImage, duplicateProject, moveProjectImage } from "@/app/actions/admin";
 import AdminPageHeader from "@/components/admin/AdminPageHeader";
+import AdminSuspense from "@/components/admin/AdminSuspense";
 import ConfirmSubmit from "@/components/admin/ConfirmSubmit";
 import ProjectForm, { ProjectGalleryManager } from "@/components/admin/ProjectForm";
 import StatusPill from "@/components/admin/StatusPill";
 import { requireAdmin } from "@/lib/auth";
 import type { ProjectRecord } from "@/lib/types";
 
-export default async function EditProjectPage({
+export default function EditProjectPage({
+  params,
+}: {
+  params: Promise<{ id: string }>;
+}) {
+  return (
+    <AdminSuspense>
+      <EditProjectContent params={params} />
+    </AdminSuspense>
+  );
+}
+
+async function EditProjectContent({
   params,
 }: {
   params: Promise<{ id: string }>;

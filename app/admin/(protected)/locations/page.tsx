@@ -1,6 +1,6 @@
-import { Suspense } from "react";
 import { deleteLocation, deleteMarket, saveLocation, saveMarket, toggleLocationPublished } from "@/app/actions/admin";
 import AdminPageHeader from "@/components/admin/AdminPageHeader";
+import AdminSuspense from "@/components/admin/AdminSuspense";
 import ConfirmSubmit from "@/components/admin/ConfirmSubmit";
 import RichTextEditor from "@/components/admin/RichTextEditor";
 import SlugField from "@/components/admin/SlugField";
@@ -12,9 +12,9 @@ export default function AdminLocationsPage({
   searchParams: Promise<{ edit?: string; market?: string; q?: string }>;
 }) {
   return (
-    <Suspense fallback={<p>Loading locations...</p>}>
+    <AdminSuspense>
       <AdminLocationsContent searchParams={searchParams} />
-    </Suspense>
+    </AdminSuspense>
   );
 }
 

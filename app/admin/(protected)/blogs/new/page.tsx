@@ -1,8 +1,17 @@
 import AdminPageHeader from "@/components/admin/AdminPageHeader";
+import AdminSuspense from "@/components/admin/AdminSuspense";
 import BlogForm from "@/components/admin/BlogForm";
 import { requireAdmin } from "@/lib/auth";
 
-export default async function NewBlogPage() {
+export default function NewBlogPage() {
+  return (
+    <AdminSuspense>
+      <NewBlogContent />
+    </AdminSuspense>
+  );
+}
+
+async function NewBlogContent() {
   const { supabase } = await requireAdmin();
   const [{ data: categories }, { data: markets }] = await Promise.all([
     supabase.from("blog_categories").select("id, name").order("name"),

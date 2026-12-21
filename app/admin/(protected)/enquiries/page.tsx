@@ -1,5 +1,5 @@
-import { Suspense } from "react";
 import Link from "next/link";
+import AdminSuspense from "@/components/admin/AdminSuspense";
 import { bulkEnquiries } from "@/app/actions/admin";
 import AdminPageHeader from "@/components/admin/AdminPageHeader";
 import ConfirmSubmit from "@/components/admin/ConfirmSubmit";
@@ -28,9 +28,9 @@ export default function AdminEnquiriesPage({
   searchParams: Promise<{ kind?: string; status?: string; q?: string; market?: string }>;
 }) {
   return (
-    <Suspense fallback={<p>Loading enquiries...</p>}>
+    <AdminSuspense>
       <AdminEnquiriesContent searchParams={searchParams} />
-    </Suspense>
+    </AdminSuspense>
   );
 }
 

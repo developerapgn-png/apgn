@@ -1,13 +1,26 @@
 import Link from "next/link";
 import { bulkBlogs, duplicateBlog, patchBlog } from "@/app/actions/admin";
 import AdminPageHeader from "@/components/admin/AdminPageHeader";
+import AdminSuspense from "@/components/admin/AdminSuspense";
 import ConfirmSubmit from "@/components/admin/ConfirmSubmit";
 import SelectAll from "@/components/admin/SelectAll";
 import StatusPill from "@/components/admin/StatusPill";
 import { requireAdmin } from "@/lib/auth";
 import { formatDate } from "@/lib/format";
 
-export default async function AdminBlogsPage({
+export default function AdminBlogsPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ q?: string; publish?: string }>;
+}) {
+  return (
+    <AdminSuspense>
+      <AdminBlogsContent searchParams={searchParams} />
+    </AdminSuspense>
+  );
+}
+
+async function AdminBlogsContent({
   searchParams,
 }: {
   searchParams: Promise<{ q?: string; publish?: string }>;

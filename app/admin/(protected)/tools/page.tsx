@@ -1,5 +1,6 @@
 import { removeSampleContent } from "@/app/actions/admin";
 import AdminPageHeader from "@/components/admin/AdminPageHeader";
+import AdminSuspense from "@/components/admin/AdminSuspense";
 import ConfirmSubmit from "@/components/admin/ConfirmSubmit";
 import { requireAdmin } from "@/lib/auth";
 
@@ -7,7 +8,19 @@ function isSample(value: unknown) {
   return String(value || "").startsWith("Sample —");
 }
 
-export default async function AdminToolsPage({
+export default function AdminToolsPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ removed?: string }>;
+}) {
+  return (
+    <AdminSuspense>
+      <AdminToolsContent searchParams={searchParams} />
+    </AdminSuspense>
+  );
+}
+
+async function AdminToolsContent({
   searchParams,
 }: {
   searchParams: Promise<{ removed?: string }>;

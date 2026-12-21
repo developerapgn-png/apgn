@@ -9,13 +9,26 @@ import {
   setPropertyCover,
 } from "@/app/actions/admin";
 import AdminPageHeader from "@/components/admin/AdminPageHeader";
+import AdminSuspense from "@/components/admin/AdminSuspense";
 import ConfirmSubmit from "@/components/admin/ConfirmSubmit";
 import PropertyForm, { PropertyImageManager } from "@/components/admin/PropertyForm";
 import StatusPill from "@/components/admin/StatusPill";
 import { requireAdmin } from "@/lib/auth";
 import type { PropertyRecord } from "@/lib/types";
 
-export default async function EditPropertyPage({
+export default function EditPropertyPage({
+  params,
+}: {
+  params: Promise<{ id: string }>;
+}) {
+  return (
+    <AdminSuspense>
+      <EditPropertyContent params={params} />
+    </AdminSuspense>
+  );
+}
+
+async function EditPropertyContent({
   params,
 }: {
   params: Promise<{ id: string }>;

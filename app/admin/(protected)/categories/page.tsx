@@ -1,4 +1,3 @@
-import { Suspense } from "react";
 import {
   deleteBlogCategory,
   deletePropertyCategory,
@@ -6,6 +5,7 @@ import {
   savePropertyCategory,
 } from "@/app/actions/admin";
 import AdminPageHeader from "@/components/admin/AdminPageHeader";
+import AdminSuspense from "@/components/admin/AdminSuspense";
 import ConfirmSubmit from "@/components/admin/ConfirmSubmit";
 import SlugField from "@/components/admin/SlugField";
 import { requireAdmin } from "@/lib/auth";
@@ -16,9 +16,9 @@ export default function AdminCategoriesPage({
   searchParams: Promise<{ property?: string; blog?: string }>;
 }) {
   return (
-    <Suspense fallback={<p>Loading categories...</p>}>
+    <AdminSuspense>
       <CategoriesContent searchParams={searchParams} />
-    </Suspense>
+    </AdminSuspense>
   );
 }
 

@@ -30,7 +30,7 @@ Fill in `.env.local` with real values. Do not commit secrets.
 | `CLOUDINARY_API_SECRET` | Cloudinary API secret, server only |
 | `CLOUDINARY_UPLOAD_FOLDER` | Optional upload folder prefix |
 | `RESEND_API_KEY` | Server-only key used to send enquiry alert emails |
-| `RESEND_FROM_EMAIL` | Verified sender, for example `Anupam Properties <onboarding@resend.dev>` until the domain is verified |
+| `RESEND_FROM_EMAIL` | Verified sender, for example `Anupam Properties <alerts@anupamproperty.com>` |
 | `ENQUIRY_ALERT_EMAIL` | Fallback alert recipient if the admin setting is empty |
 
 ## 3. Supabase project setup

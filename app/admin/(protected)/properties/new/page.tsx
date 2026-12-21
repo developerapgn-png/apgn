@@ -1,8 +1,17 @@
 import AdminPageHeader from "@/components/admin/AdminPageHeader";
+import AdminSuspense from "@/components/admin/AdminSuspense";
 import PropertyForm from "@/components/admin/PropertyForm";
 import { requireAdmin } from "@/lib/auth";
 
-export default async function NewPropertyPage() {
+export default function NewPropertyPage() {
+  return (
+    <AdminSuspense>
+      <NewPropertyContent />
+    </AdminSuspense>
+  );
+}
+
+async function NewPropertyContent() {
   const { supabase } = await requireAdmin();
   const [{ data: markets }, { data: categories }, { data: locations }, { data: projects }] =
     await Promise.all([
