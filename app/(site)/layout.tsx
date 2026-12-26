@@ -1,4 +1,5 @@
 import { Suspense } from "react";
+import BackToTop from "@/components/site/BackToTop";
 import CompareTray from "@/components/site/CompareTray";
 import Footer from "@/components/site/Footer";
 import Header from "@/components/site/Header";
@@ -8,6 +9,7 @@ import SiteLoader from "@/components/site/SiteLoader";
 import WhatsAppButton from "@/components/site/WhatsAppButton";
 import { getNavItems, getSiteSettings, isDholeraEnabled } from "@/lib/queries";
 import { getSiteUrl } from "@/lib/env";
+import { configuredSocialLinks } from "@/lib/social";
 
 export default async function SiteLayout({ children }: { children: React.ReactNode }) {
   const [settings, navItems, dholeraEnabled] = await Promise.all([
@@ -15,6 +17,7 @@ export default async function SiteLayout({ children }: { children: React.ReactNo
     getNavItems(),
     isDholeraEnabled(),
   ]);
+  const socialUrls = configuredSocialLinks(settings.social_links).map((item) => item.url);
 
   return (
     <>
@@ -30,6 +33,11 @@ export default async function SiteLayout({ children }: { children: React.ReactNo
           email: settings.email,
           telephone: settings.phones,
           foundingDate: String(settings.established_year),
+          openingHoursSpecification: {
+            "@type": "OpeningHoursSpecification",
+            opens: "10:00",
+            closes: "18:00",
+          },
           areaServed: [
             "YEIDA",
             "Greater Noida",
@@ -42,6 +50,7 @@ export default async function SiteLayout({ children }: { children: React.ReactNo
             "Greater Noida property",
             "Yamuna Expressway real estate",
           ],
+          sameAs: socialUrls,
           address: {
             "@type": "PostalAddress",
             streetAddress: settings.primary_office_address,
@@ -50,6 +59,31 @@ export default async function SiteLayout({ children }: { children: React.ReactNo
             postalCode: "201308",
             addressCountry: "IN",
           },
+          location: [
+            {
+              "@type": "Place",
+              name: settings.primary_office_label,
+              address: {
+                "@type": "PostalAddress",
+                streetAddress: settings.primary_office_address,
+                addressLocality: "Greater Noida",
+                addressRegion: "Uttar Pradesh",
+                postalCode: "201308",
+                addressCountry: "IN",
+              },
+            },
+            {
+              "@type": "Place",
+              name: settings.secondary_office_label,
+              address: {
+                "@type": "PostalAddress",
+                streetAddress: settings.secondary_office_address,
+                addressLocality: "Faridabad",
+                addressRegion: "Haryana",
+                addressCountry: "IN",
+              },
+            },
+          ],
         }}
       />
       <JsonLd
@@ -71,6 +105,7 @@ export default async function SiteLayout({ children }: { children: React.ReactNo
       <main className="flex-1">{children}</main>
       <Footer settings={settings} navItems={navItems} dholeraEnabled={dholeraEnabled} />
       <CompareTray />
+      <BackToTop />
       <WhatsAppButton settings={settings} />
       <MobileContactBar settings={settings} />
     </>

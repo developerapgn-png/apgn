@@ -46,7 +46,7 @@ export default function SocialLinks({
             <a
               href={item.url}
               target="_blank"
-              rel="noreferrer"
+              rel="noopener noreferrer"
               aria-label={label}
               className={`inline-flex items-center justify-center rounded-xl border transition-colors ${
                 showLabel ? "h-11 gap-2 px-3 text-sm" : "h-11 w-11"
