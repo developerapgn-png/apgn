@@ -226,7 +226,10 @@ export default function Header({
 
         <div className="flex items-center gap-2">
           <Link href="/contact" className="inline-flex" onClick={closeMenus}>
-            <span className="btn btn-gold header-enquire">Enquire Now</span>
+            <span className="btn btn-gold header-enquire">
+              <span className="lg:hidden">Enquire</span>
+              <span className="hidden lg:inline">Enquire Now</span>
+            </span>
           </Link>
           <button
             type="button"

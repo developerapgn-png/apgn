@@ -7,7 +7,6 @@ import {
   motion,
   useMotionTemplate,
   useMotionValue,
-  useReducedMotion,
   useScroll,
   useSpring,
   useTransform,
@@ -41,7 +40,6 @@ export default function Hero({
   imageUrl: string;
   imageAlt?: string;
 }) {
-  const reduce = useReducedMotion();
   const split = splitPropertyHeadline(headline);
   const showTypewriter = Boolean(split && propertyTypes.length > 0);
   const sectionRef = useRef<HTMLElement>(null);
@@ -61,8 +59,12 @@ export default function Hero({
   const glowY = useTransform(smoothY, [-1, 1], ["28%", "52%"]);
   const glow = useMotionTemplate`radial-gradient(circle at ${glowX} ${glowY}, rgba(216,184,106,0.14), transparent 34%)`;
 
+  function prefersReducedMotion() {
+    return window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  }
+
   function handlePointerMove(event: MouseEvent<HTMLElement>) {
-    if (reduce) return;
+    if (prefersReducedMotion()) return;
     const bounds = event.currentTarget.getBoundingClientRect();
     const x = ((event.clientX - bounds.left) / bounds.width) * 2 - 1;
     const y = ((event.clientY - bounds.top) / bounds.height) * 2 - 1;
@@ -84,43 +86,35 @@ export default function Hero({
     >
       <motion.div
         className="absolute inset-[-10%] will-change-transform"
-        style={
-          reduce
-            ? undefined
-            : {
-                x: imageX,
-                y: scrollY,
-                scale: scrollScale,
-              }
-        }
+        style={{
+          x: imageX,
+          y: scrollY,
+          scale: scrollScale,
+        }}
       >
-        <motion.div className="absolute inset-0" style={reduce ? undefined : { y: imageY }}>
+        <motion.div className="absolute inset-0" style={{ y: imageY }}>
           <Image
             src={imageUrl}
             alt={imageAlt}
             fill
             preload
             fetchPriority="high"
-            className={`object-cover ${reduce ? "" : "hero-kenburns"}`}
+            className="hero-kenburns object-cover"
             sizes="100vw"
           />
         </motion.div>
       </motion.div>
 
       <div className="hero-shade absolute inset-0" />
-      {reduce ? null : (
-        <>
-          <motion.div
-            className="hero-glow pointer-events-none absolute inset-0"
-            style={{ background: glow }}
-          />
-          <div className="hero-light pointer-events-none absolute inset-0" />
-        </>
-      )}
+      <motion.div
+        className="hero-glow pointer-events-none absolute inset-0"
+        style={{ background: glow }}
+      />
+      <div className="hero-light pointer-events-none absolute inset-0" />
 
       <div className="container-wide relative flex min-h-[72svh] flex-col justify-end pb-10 pt-24 lg:min-h-[88svh] lg:justify-center lg:pb-16 lg:pt-32">
         <motion.div
-          initial={reduce ? false : { opacity: 0, y: 28 }}
+          initial={{ opacity: 0, y: 28 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.85, ease: [0.22, 1, 0.36, 1] }}
           className="hero-copy max-w-3xl"
@@ -145,7 +139,7 @@ export default function Hero({
         </motion.div>
 
         <motion.div
-          initial={reduce ? false : { opacity: 0, y: 20 }}
+          initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.8, delay: 0.05, ease: [0.22, 1, 0.36, 1] }}
           className="mt-5 max-w-2xl lg:mt-6"

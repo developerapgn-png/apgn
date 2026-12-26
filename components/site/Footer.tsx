@@ -44,7 +44,7 @@ export default function Footer({
   ];
 
   return (
-    <footer className="mt-auto bg-black pb-28 text-white lg:pb-24">
+    <footer className="mt-auto bg-black pb-32 text-white lg:pb-28">
       <div className="border-t border-white/10">
         <div className="container-wide py-12 lg:py-14">
           <div className="flex flex-col gap-8 border-b border-white/10 pb-10 lg:flex-row lg:items-end lg:justify-between">
@@ -62,17 +62,22 @@ export default function Footer({
                   <span className="mt-1 block text-sm text-silver">{settings.tagline}</span>
                 </span>
               </Link>
-              <p className="mt-5 text-sm leading-7 text-[#d5d0c6]">
-                Established {settings.established_year}. Buy or sell property in YEIDA, Yamuna
-                Expressway and Greater Noida{dholeraEnabled ? " and Dholera" : ""}. Call or WhatsApp
-                for a callback.
+              <p className="mt-5 text-base leading-8 text-[#e4ddd0]">
+                Anupam Properties is a Greater Noida real estate dealer, established in{" "}
+                {settings.established_year}. The team helps buyers and sellers with YEIDA plots,
+                Yamuna Expressway locations and Greater Noida property
+                {dholeraEnabled ? ", and also covers Dholera" : ""}. Visit the Alpha-1 office, call,
+                or WhatsApp to discuss a published listing, arrange a site visit, or share a buying
+                or selling requirement.
               </p>
               {settings.footer_text ? (
-                <p className="mt-3 text-sm leading-7 text-[#d5d0c6]">{settings.footer_text}</p>
+                <p className="mt-3 text-base leading-8 text-[#e4ddd0]">{settings.footer_text}</p>
               ) : null}
+              <div className="mt-6">
+                <SocialLinks links={settings.social_links} branded />
+              </div>
             </div>
             <div className="flex flex-col gap-4 lg:items-end">
-              <SocialLinks links={settings.social_links} branded />
               <div className="flex flex-wrap gap-3">
                 <a href={`tel:${formatPhoneForTel(settings.phones[0] || settings.whatsapp_number)}`} className="btn btn-call">
                   <Phone className="h-4 w-4" />
@@ -186,8 +191,21 @@ export default function Footer({
       </div>
 
       <div className="border-t border-white/10">
-        <div className="container-wide flex flex-col gap-3 py-5 text-xs text-silver sm:flex-row sm:items-center sm:justify-between">
-          <p>© {settings.business_name}. All rights reserved.</p>
+        <div className="container-wide flex flex-col gap-3 py-5 pr-36 text-xs text-silver sm:flex-row sm:items-center sm:justify-between lg:pr-44">
+          <div className="space-y-1">
+            <p>© {settings.business_name}. All rights reserved.</p>
+            <p>
+              Developed by{" "}
+              <a
+                href="https://vlptechnology.com"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="text-gold hover:text-gold-bright"
+              >
+                VLP Technology Noida
+              </a>
+            </p>
+          </div>
           <nav aria-label="Legal" className="flex flex-wrap gap-x-4 gap-y-1">
             <Link href="/privacy" className="hover:text-gold">
               Privacy Policy
@@ -196,17 +214,6 @@ export default function Footer({
               Terms and Conditions
             </Link>
           </nav>
-          <p>
-            Developed by{" "}
-            <a
-              href="https://vlptechnology.com"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="text-gold hover:text-gold-bright"
-            >
-              VLP Technology Noida
-            </a>
-          </p>
         </div>
       </div>
     </footer>
