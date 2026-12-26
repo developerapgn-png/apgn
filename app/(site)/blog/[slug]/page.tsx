@@ -89,7 +89,7 @@ async function BlogDetail({ params }: { params: Promise<{ slug: string }> }) {
             fill
             className="object-cover"
             sizes="(max-width: 768px) 100vw, 80vw"
-            priority
+            preload
           />
         </div>
         {post.excerpt ? <p className="mt-6 text-lg leading-8 text-muted">{post.excerpt}</p> : null}

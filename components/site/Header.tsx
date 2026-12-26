@@ -142,7 +142,7 @@ export default function Header({
               width={96}
               height={64}
               className="h-[2.8rem] w-auto object-contain lg:h-14"
-              priority
+              preload
             />
           </Link>
           <div className="relative min-w-0" ref={officeMenuRef}>
@@ -226,7 +226,7 @@ export default function Header({
 
         <div className="flex items-center gap-2">
           <Link href="/contact" className="inline-flex" onClick={closeMenus}>
-            <span className="btn btn-gold header-enquire">Enquire</span>
+            <span className="btn btn-gold header-enquire">Enquire Now</span>
           </Link>
           <button
             type="button"
@@ -302,8 +302,8 @@ export default function Header({
                 </Link>
               );
             })}
-            <Link href="/contact" className="btn btn-gold mt-4" onClick={closeMenus}>
-              Enquire
+            <Link href="/contact" className="btn btn-gold header-enquire mt-4" onClick={closeMenus}>
+              Enquire Now
             </Link>
           </div>
         </nav>

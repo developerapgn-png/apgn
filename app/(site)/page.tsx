@@ -24,7 +24,7 @@ import {
   getSiteSettings,
 } from "@/lib/queries";
 import { formatPhoneForTel } from "@/lib/format";
-import { MEDIA } from "@/lib/media";
+import { homepageHeroUrl, MEDIA } from "@/lib/media";
 import { HOME_FAQS } from "@/lib/faqs";
 import { pageExtra, type SitePage } from "@/lib/pages";
 import { pageMetadata } from "@/lib/seo";
@@ -76,7 +76,7 @@ export async function generateMetadata() {
     title: storedCopy(page.seo_title || page.title),
     description: storedCopy(page.seo_description || page.description || ""),
     path: "/",
-    image: page.hero_image_url,
+    image: homepageHeroUrl(page.hero_image_url),
   });
 }
 
@@ -155,6 +155,7 @@ export default async function HomePage() {
         propertyTypes={heroPropertyTypes(categories)}
         phone={formatPhoneForTel(settings.phones[0] || settings.whatsapp_number)}
         whatsappHref={whatsappHref}
+        imageUrl={homepageHeroUrl(page.hero_image_url)}
       />
 
       <section className="bg-black text-white">

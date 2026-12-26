@@ -29,6 +29,8 @@ export default function Hero({
   phone,
   whatsappHref,
   propertyTypes,
+  imageUrl,
+  imageAlt = "Suburban home with a lawn and driveway",
 }: {
   year: number;
   headline: string;
@@ -36,6 +38,8 @@ export default function Hero({
   phone: string;
   whatsappHref: string;
   propertyTypes: string[];
+  imageUrl: string;
+  imageAlt?: string;
 }) {
   const reduce = useReducedMotion();
   const split = splitPropertyHeadline(headline);
@@ -92,10 +96,11 @@ export default function Hero({
       >
         <motion.div className="absolute inset-0" style={reduce ? undefined : { y: imageY }}>
           <Image
-            src="/media/hero-garden.jpg"
-            alt="Residential home with a landscaped front garden"
+            src={imageUrl}
+            alt={imageAlt}
             fill
-            priority
+            preload
+            fetchPriority="high"
             className={`object-cover ${reduce ? "" : "hero-kenburns"}`}
             sizes="100vw"
           />

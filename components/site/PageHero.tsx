@@ -18,7 +18,7 @@ export default function PageHero({
     <section className="relative overflow-hidden bg-black text-white">
       {image ? (
         <div className="absolute inset-0">
-          <Image src={image} alt="" fill className="object-cover" sizes="100vw" priority />
+          <Image src={image} alt="" fill className="object-cover" sizes="100vw" preload fetchPriority="high" />
           <div className="absolute inset-0 bg-[linear-gradient(90deg,rgb(22_22_22_/_0.58)_0%,rgb(22_22_22_/_0.28)_48%,rgb(22_22_22_/_0.12)_100%)]" />
         </div>
       ) : (

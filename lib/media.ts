@@ -1,3 +1,18 @@
+export const HOME_HERO = "/media/hero-lawn.jpg";
+
+const LEGACY_HOME_HEROES = new Set([
+  "/media/hero-day.jpg",
+  "/media/hero-garden.jpg",
+  "/media/hero-home.jpg",
+  "/media/hero.jpg",
+]);
+
+export function homepageHeroUrl(url?: string | null) {
+  const value = (url || "").trim();
+  if (!value || LEGACY_HOME_HEROES.has(value)) return HOME_HERO;
+  return value;
+}
+
 export const MEDIA = {
   hero: "/media/hero-day.jpg",
   residentialPlots: "/media/residential-plots.jpg",

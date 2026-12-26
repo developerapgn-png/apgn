@@ -31,7 +31,7 @@ export default function Gallery({
           fill
           className="object-cover"
           sizes="(max-width: 768px) 100vw, 70vw"
-          priority
+          preload
         />
         <p className="absolute bottom-3 right-3 rounded-lg bg-black/70 px-2 py-1 text-xs text-white">
           {active + 1} / {images.length}

@@ -1,4 +1,4 @@
-import { MEDIA } from "@/lib/media";
+import { HOME_HERO, MEDIA } from "@/lib/media";
 import { storedCopy } from "@/lib/seo-copy";
 
 export type SitePage = {
@@ -39,7 +39,7 @@ export const DEFAULT_PAGES: SitePage[] = [
     description:
       "Anupam Properties is a Greater Noida real estate dealer for YEIDA plots, Yamuna Expressway and Greater Noida property. Search current listings or send your requirement.",
     body: null,
-    hero_image_url: MEDIA.hero,
+    hero_image_url: HOME_HERO,
     seo_title: "YEIDA Plots and Greater Noida Property Dealer | Anupam Properties",
     seo_description:
       "Anupam Properties helps buyers and sellers with YEIDA plots, Greater Noida property and Yamuna Expressway real estate. Greater Noida office, established 2005.",

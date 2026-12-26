@@ -2,8 +2,10 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import AdminPageHeader from "@/components/admin/AdminPageHeader";
 import AdminSuspense from "@/components/admin/AdminSuspense";
+import HomepageHeroManager from "@/components/admin/HomepageHeroManager";
 import PageForm from "@/components/admin/PageForm";
 import { requireAdmin } from "@/lib/auth";
+import { homepageHeroUrl } from "@/lib/media";
 import { defaultPage, mergePage } from "@/lib/pages";
 
 export default function AdminPageEditor({
@@ -46,7 +48,8 @@ async function AdminPageEditorContent({
         extra={<Link href={page.path} className="btn btn-outline">View page</Link>}
       />
       {query.saved ? <p className="mt-3 text-sm text-green-800">Page saved.</p> : null}
-      <PageForm page={page} />
+      {slug === "home" ? <HomepageHeroManager currentUrl={homepageHeroUrl(page.hero_image_url)} /> : null}
+      <PageForm page={page} hideHero={slug === "home"} />
     </div>
   );
 }

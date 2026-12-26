@@ -5,7 +5,7 @@ import { saveSitePage } from "@/app/actions/admin";
 import ImageUploader from "@/components/admin/ImageUploader";
 import { PAGE_EXTRA_FIELDS, type SitePage } from "@/lib/pages";
 
-export default function PageForm({ page }: { page: SitePage }) {
+export default function PageForm({ page, hideHero = false }: { page: SitePage; hideHero?: boolean }) {
   const [heroUrl, setHeroUrl] = useState(page.hero_image_url || "");
   const extras = PAGE_EXTRA_FIELDS[page.slug] || [];
 
@@ -50,19 +50,23 @@ export default function PageForm({ page }: { page: SitePage }) {
       ) : (
         <input type="hidden" name="body" value={page.body || ""} />
       )}
-      <div>
-        <span className="mb-1 block text-sm font-medium">Hero image</span>
+      {hideHero ? (
         <input type="hidden" name="hero_image_url" value={heroUrl} />
-        <ImageUploader folder="pages" multiple={false} onUploaded={({ url }) => setHeroUrl(url)} />
-        <input
-          className="field mt-2"
-          value={heroUrl}
-          onChange={(event) => setHeroUrl(event.target.value)}
-          aria-label="Hero image URL"
-          placeholder="/media/hero-day.jpg"
-        />
-        <p className="mt-1 text-xs text-muted">Use a local /media path or a Cloudinary URL.</p>
-      </div>
+      ) : (
+        <div>
+          <span className="mb-1 block text-sm font-medium">Hero image</span>
+          <input type="hidden" name="hero_image_url" value={heroUrl} />
+          <ImageUploader folder="pages" multiple={false} onUploaded={({ url }) => setHeroUrl(url)} />
+          <input
+            className="field mt-2"
+            value={heroUrl}
+            onChange={(event) => setHeroUrl(event.target.value)}
+            aria-label="Hero image URL"
+            placeholder="/media/hero-day.jpg"
+          />
+          <p className="mt-1 text-xs text-muted">Use a local /media path or a Cloudinary URL.</p>
+        </div>
+      )}
       <label>
         <span className="mb-1 block text-sm font-medium">Search title (optional)</span>
         <input className="field" name="seo_title" defaultValue={page.seo_title || ""} />

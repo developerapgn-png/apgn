@@ -7,6 +7,7 @@ import { deleteCloudinaryImage } from "@/lib/cloudinary";
 import { sendEnquiryAlert } from "@/lib/email";
 import { slugify } from "@/lib/format";
 import { parseOfficePhotos, serializeOfficePhotos, type OfficePhoto } from "@/lib/office-gallery";
+import { HOME_HERO } from "@/lib/media";
 import { defaultPage, mergePage } from "@/lib/pages";
 import { normalizeAlertEmail } from "@/lib/private-settings";
 import { revalidatePublicContent } from "@/lib/revalidate";
@@ -43,6 +44,7 @@ function refreshAdmin(path: string) {
   revalidatePath("/admin/account");
   revalidatePath("/admin/tools");
   revalidatePath("/admin/gallery");
+  revalidatePath("/admin/hero");
 }
 
 function idsFrom(formData: FormData) {
@@ -586,7 +588,11 @@ export async function saveSitePage(formData: FormData) {
   const slug = str(formData, "slug");
   const fallback = defaultPage(slug);
   if (!fallback) throw new Error("Unknown page.");
-  const { data: existing } = await supabase.from("site_pages").select("extras").eq("slug", slug).maybeSingle();
+  const { data: existing } = await supabase
+    .from("site_pages")
+    .select("extras, hero_image_url")
+    .eq("slug", slug)
+    .maybeSingle();
   const extras: Record<string, string> = {
     ...fallback.extras,
     ...((existing?.extras && typeof existing.extras === "object" ? existing.extras : {}) as Record<string, string>),
@@ -607,7 +613,10 @@ export async function saveSitePage(formData: FormData) {
     title: str(formData, "title"),
     description: optional(formData, "description"),
     body: optional(formData, "body"),
-    hero_image_url: optional(formData, "hero_image_url"),
+    hero_image_url:
+      slug === "home"
+        ? existing?.hero_image_url || fallback.hero_image_url
+        : optional(formData, "hero_image_url"),
     seo_title: optional(formData, "seo_title"),
     seo_description: optional(formData, "seo_description"),
     extras,
@@ -615,6 +624,67 @@ export async function saveSitePage(formData: FormData) {
   if (error) throw new Error(error.message);
   refreshAdmin("/admin/pages");
   redirect(`/admin/pages/${slug}?saved=1`);
+}
+
+async function writeHomePage(
+  supabase: Awaited<ReturnType<typeof requireAdmin>>["supabase"],
+  heroImageUrl: string,
+  heroPublicId: string | null,
+) {
+  const { data } = await supabase.from("site_pages").select("*").eq("slug", "home").maybeSingle();
+  const page = mergePage("home", data);
+  const extras = { ...page.extras };
+  if (heroPublicId) extras.hero_image_public_id = heroPublicId;
+  else delete extras.hero_image_public_id;
+
+  const { error } = await supabase.from("site_pages").upsert({
+    id: "home",
+    slug: "home",
+    path: page.path,
+    name: page.name,
+    nav_label: page.nav_label,
+    show_in_nav: page.show_in_nav,
+    nav_order: page.nav_order,
+    eyebrow: page.eyebrow,
+    title: page.title,
+    description: page.description,
+    body: page.body,
+    hero_image_url: heroImageUrl,
+    seo_title: page.seo_title,
+    seo_description: page.seo_description,
+    extras,
+  });
+  if (error) throw new Error(error.message);
+}
+
+export async function saveHomepageHero(input: { url: string; publicId: string }) {
+  const { supabase } = await requireAdmin();
+  const url = input.url.trim();
+  if (!isAllowedImageUrl(url)) throw new Error("Enter a valid image URL.");
+  const { data } = await supabase.from("site_pages").select("extras").eq("slug", "home").maybeSingle();
+  const previousPublicId =
+    data?.extras && typeof data.extras === "object"
+      ? String((data.extras as Record<string, string>).hero_image_public_id || "")
+      : "";
+  await writeHomePage(supabase, url, input.publicId.trim() || null);
+  if (previousPublicId && previousPublicId !== input.publicId) {
+    await deleteCloudinaryImage(previousPublicId);
+  }
+  refreshAdmin("/admin/hero");
+  revalidatePath("/");
+}
+
+export async function deleteHomepageHero() {
+  const { supabase } = await requireAdmin();
+  const { data } = await supabase.from("site_pages").select("extras").eq("slug", "home").maybeSingle();
+  const previousPublicId =
+    data?.extras && typeof data.extras === "object"
+      ? String((data.extras as Record<string, string>).hero_image_public_id || "")
+      : "";
+  await writeHomePage(supabase, HOME_HERO, null);
+  if (previousPublicId) await deleteCloudinaryImage(previousPublicId);
+  refreshAdmin("/admin/hero");
+  revalidatePath("/");
 }
 
 async function readOfficePhotos(supabase: Awaited<ReturnType<typeof requireAdmin>>["supabase"]) {
