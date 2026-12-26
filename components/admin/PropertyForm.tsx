@@ -110,7 +110,9 @@ export default function PropertyForm({
         </div>
       </FormSection>
 
-      <FormSection step={2} title="Description" help="Write in simple language. Use the buttons if you want a heading, list or starting draft.">
+      {property ? null : <NewPropertyPhotographs />}
+
+      <FormSection step={3} title="Description" help="Write in simple language. Use the buttons if you want a heading, list or starting draft.">
         <label>
           <span className="mb-1 block text-sm font-medium">Short summary</span>
           <textarea
@@ -126,7 +128,7 @@ export default function PropertyForm({
         </div>
       </FormSection>
 
-      <FormSection step={3} title="Price and size" help="Leave the price empty if you want buyers to enquire first.">
+      <FormSection step={4} title="Price and size" help="Leave the price empty if you want buyers to enquire first.">
         <div className="grid gap-4 md:grid-cols-3">
           <label>
             <span className="mb-1 block text-sm font-medium">Price in rupees</span>
@@ -157,7 +159,7 @@ export default function PropertyForm({
         </div>
       </FormSection>
 
-      <FormSection step={4} title="Availability" help="Choose whether this listing is available, reserved or sold.">
+      <FormSection step={5} title="Availability" help="Choose whether this listing is available, reserved or sold.">
         <label>
           <span className="mb-1 block text-sm font-medium">Property status</span>
           <select className="field" name="property_status" defaultValue={property?.property_status || "available"}>
@@ -171,8 +173,6 @@ export default function PropertyForm({
           Use the buttons below to keep this as a draft or show it on the website.
         </p>
       </FormSection>
-
-      {property ? null : <NewPropertyPhotographs />}
 
       {(categorySlug === "residential-plots" || categorySlug === "commercial-plots") && (
         <FormSection title="Plot details" help="Add only the details you have verified.">
@@ -355,6 +355,7 @@ function NewPropertyPhotographs() {
 
   return (
     <FormSection
+      step={2}
       title="Photographs"
       help="Upload photos or paste an image URL now. They are saved with the listing. The first photograph becomes the cover image."
     >

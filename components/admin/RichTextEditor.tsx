@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { Bold, Heading2, Italic, Link, List, ListOrdered } from "lucide-react";
 import { plainTextToHtml } from "@/lib/sanitize-html";
 
 const HELPERS: Record<string, { label: string; html: string }[]> = {
@@ -98,12 +99,12 @@ export default function RichTextEditor({
     <div className="border border-line bg-white">
       <input type="hidden" name={name} value={html} />
       <div className="flex flex-wrap gap-2 border-b border-line bg-card p-2">
-        <button className="btn btn-outline min-h-9 px-3 py-1 text-xs" type="button" onClick={() => command("bold")}>Bold</button>
-        <button className="btn btn-outline min-h-9 px-3 py-1 text-xs" type="button" onClick={() => command("italic")}>Italic</button>
-        <button className="btn btn-outline min-h-9 px-3 py-1 text-xs" type="button" onClick={() => command("formatBlock", "h2")}>Heading</button>
-        <button className="btn btn-outline min-h-9 px-3 py-1 text-xs" type="button" onClick={() => command("insertUnorderedList")}>Bullet list</button>
-        <button className="btn btn-outline min-h-9 px-3 py-1 text-xs" type="button" onClick={() => command("insertOrderedList")}>Numbered list</button>
-        <button className="btn btn-outline min-h-9 px-3 py-1 text-xs" type="button" onClick={addLink}>Add link</button>
+        <EditorButton label="Bold" icon={Bold} onClick={() => command("bold")} />
+        <EditorButton label="Italic" icon={Italic} onClick={() => command("italic")} />
+        <EditorButton label="Heading" icon={Heading2} onClick={() => command("formatBlock", "h2")} />
+        <EditorButton label="Bullet list" icon={List} onClick={() => command("insertUnorderedList")} />
+        <EditorButton label="Numbered list" icon={ListOrdered} onClick={() => command("insertOrderedList")} />
+        <EditorButton label="Add link" icon={Link} onClick={addLink} />
       </div>
       <div
         ref={editorRef}
@@ -131,5 +132,22 @@ export default function RichTextEditor({
         </div>
       </div>
     </div>
+  );
+}
+
+function EditorButton({
+  label,
+  icon: Icon,
+  onClick,
+}: {
+  label: string;
+  icon: typeof Bold;
+  onClick: () => void;
+}) {
+  return (
+    <button className="btn btn-outline min-h-9 gap-1.5 px-3 py-1 text-xs" type="button" onClick={onClick}>
+      <Icon className="h-3.5 w-3.5" aria-hidden="true" />
+      {label}
+    </button>
   );
 }
