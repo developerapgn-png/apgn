@@ -92,8 +92,8 @@ export default function Hero({
       >
         <motion.div className="absolute inset-0" style={reduce ? undefined : { y: imageY }}>
           <Image
-            src="/media/hero-home.jpg"
-            alt="Residential home at dusk"
+            src="/media/hero-garden.jpg"
+            alt="Residential home with a landscaped front garden"
             fill
             priority
             className={`object-cover ${reduce ? "" : "hero-kenburns"}`}
