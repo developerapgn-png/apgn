@@ -124,7 +124,7 @@ export default function SettingsForm({
         <input className="field" name="other" defaultValue={social.other || ""} />
       </label>
       <label>
-        <span className="mb-1 block text-sm font-medium">Business hours, only if confirmed</span>
+        <span className="mb-1 block text-sm font-medium">Business hours</span>
         <input className="field" name="business_hours" defaultValue={settings.business_hours || ""} />
       </label>
       <label className="flex items-start gap-2 border border-line bg-card p-3">

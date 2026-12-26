@@ -9,6 +9,7 @@ import ProjectCard from "@/components/site/ProjectCard";
 import { pageExtra } from "@/lib/pages";
 import { notFound } from "next/navigation";
 import { getFeaturedProperties, getLocations, getProjects, getSitePage, isDholeraEnabled } from "@/lib/queries";
+import { formatListNumber } from "@/lib/format";
 import { MEDIA } from "@/lib/media";
 import { pageMetadata } from "@/lib/seo";
 
@@ -66,7 +67,7 @@ export default async function DholeraPage() {
               .filter((location) => location.kind !== "state")
               .map((location, index) => (
                 <div key={location.id} className="py-5">
-                  <p className="text-sm text-gold">0{index + 1}</p>
+                  <p className="text-sm text-gold">{formatListNumber(index)}</p>
                   <p className="mt-2 text-lg font-medium">{location.name}</p>
                   <p className="mt-2 text-sm leading-6 text-silver">{location.summary}</p>
                 </div>

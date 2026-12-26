@@ -2,6 +2,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { ArrowUpRight } from "lucide-react";
 import { CATEGORY_MEDIA, MEDIA } from "@/lib/media";
+import { formatListNumber } from "@/lib/format";
 import type { Category } from "@/lib/types";
 
 export type CategoryShowcaseItem = Category & { href: string };
@@ -34,7 +35,7 @@ export default function CategoryShowcase({
           />
           <span className="absolute inset-0 bg-[linear-gradient(180deg,transparent_42%,rgb(22_22_22_/_0.72)_100%)]" />
           <span className="relative mt-auto flex w-full flex-col p-5">
-            <span className="text-xs text-gold">0{index + 1}</span>
+            <span className="text-xs text-gold">{formatListNumber(index)}</span>
             <span className="mt-2 text-xl font-medium leading-snug">{category.name}</span>
             <span className="mt-2 line-clamp-3 text-sm leading-6 text-[#e4ddd0]">
               {category.description || "Open this category to review published listings."}

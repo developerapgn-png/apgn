@@ -2,6 +2,10 @@ export function digitsOnly(value: string) {
   return value.replace(/\D/g, "");
 }
 
+export function formatListNumber(index: number) {
+  return String(index + 1).padStart(2, "0");
+}
+
 export function formatPhoneForTel(phone: string) {
   const digits = digitsOnly(phone);
   if (digits.startsWith("91") && digits.length === 12) return `+${digits}`;

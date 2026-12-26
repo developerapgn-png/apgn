@@ -10,6 +10,7 @@ import JsonLd from "@/components/site/JsonLd";
 import PageHero from "@/components/site/PageHero";
 import { defaultPage, pageExtra } from "@/lib/pages";
 import { getCategories, getFeaturedProperties, getLocations, getProjects, getPublishedProperties, getSitePage, isDholeraEnabled } from "@/lib/queries";
+import { formatListNumber } from "@/lib/format";
 import { MEDIA } from "@/lib/media";
 import { pageMetadata } from "@/lib/seo";
 import { storedCopy } from "@/lib/seo-copy";
@@ -102,7 +103,7 @@ export default async function YeidaPage() {
                   {places.map((location, index) => (
                     <Link key={location.slug} href={`/yeida/${location.slug}`} className="flex items-start justify-between gap-4 py-4">
                       <span>
-                        <span className="text-sm text-gold">0{index + 1}</span>
+                        <span className="text-sm text-gold">{formatListNumber(index)}</span>
                         <span className="mt-1 block text-lg font-medium">{location.name}</span>
                         <span className="mt-1 block text-sm text-silver">{location.summary}</span>
                       </span>

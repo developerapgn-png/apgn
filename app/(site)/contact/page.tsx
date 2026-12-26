@@ -91,11 +91,7 @@ export default async function ContactPage() {
             <div className="mt-4">
               <SocialLinks links={settings.social_links} tone="light" labeled />
             </div>
-            {settings.business_hours ? (
-              <p className="mt-5 text-sm text-muted">{settings.business_hours}</p>
-            ) : (
-              <p className="mt-5 text-sm text-muted">Office hours will be published once confirmed.</p>
-            )}
+            <p className="mt-5 text-sm text-muted">{settings.business_hours || "10AM-6 PM"}</p>
           </div>
         </div>
       </section>

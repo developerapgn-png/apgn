@@ -45,7 +45,7 @@ export const DEFAULT_SETTINGS: SiteSettings = {
   primary_maps_embed_url: null,
   secondary_maps_embed_url: null,
   social_links: {},
-  business_hours: null,
+  business_hours: "10AM-6 PM",
   footer_text: null,
   established_year: 2005,
 };

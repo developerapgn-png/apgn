@@ -23,7 +23,7 @@ import {
   getSitePage,
   getSiteSettings,
 } from "@/lib/queries";
-import { formatPhoneForTel } from "@/lib/format";
+import { formatListNumber, formatPhoneForTel } from "@/lib/format";
 import { homepageHeroUrl, MEDIA } from "@/lib/media";
 import { HOME_FAQS } from "@/lib/faqs";
 import { pageExtra, type SitePage } from "@/lib/pages";
@@ -258,7 +258,7 @@ export default async function HomePage() {
           <div className="mt-10 grid gap-4 md:grid-cols-2 xl:grid-cols-3">
             {services.map(([title, text], index) => (
               <article key={title} className="rounded-xl border border-line bg-background p-6 md:p-8">
-                <p className="text-sm text-gold-deep">0{index + 1}</p>
+                <p className="text-sm text-gold-deep">{formatListNumber(index)}</p>
                 <h3 className="mt-3 text-xl font-medium">{title}</h3>
                 <p className="mt-3 text-sm leading-7 text-muted">{text}</p>
               </article>
@@ -290,7 +290,7 @@ export default async function HomePage() {
                     href={`/yeida/${location.slug}`}
                     className="group rounded-xl bg-black/70 p-5 transition-colors hover:bg-black"
                   >
-                    <p className="text-sm text-gold">0{index + 1}</p>
+                    <p className="text-sm text-gold">{formatListNumber(index)}</p>
                     <p className="mt-3 text-lg font-medium">{location.name}</p>
                     <p className="mt-2 text-sm leading-6 text-silver">{location.summary}</p>
                     <span className="mt-4 inline-flex items-center gap-1 text-sm text-gold">
@@ -353,7 +353,7 @@ export default async function HomePage() {
                 [pageExtra(page, "why_3_title"), pageExtra(page, "why_3_text")],
               ].map(([title, text], index) => (
                 <div key={title} className="border-t border-line pt-5">
-                  <p className="text-sm text-gold-deep">0{index + 1}</p>
+                  <p className="text-sm text-gold-deep">{formatListNumber(index)}</p>
                   <h3 className="mt-3 text-lg font-medium">{title}</h3>
                   <p className="mt-2 text-sm leading-6 text-muted">{text}</p>
                 </div>
