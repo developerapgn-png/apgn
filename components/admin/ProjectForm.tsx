@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { addProjectImage, saveProject } from "@/app/actions/admin";
+import { addProjectImage, saveProject, saveProjectMedia } from "@/app/actions/admin";
 import FormSaveBar from "@/components/admin/FormSaveBar";
 import FormSection from "@/components/admin/FormSection";
 import ImageUploader from "@/components/admin/ImageUploader";
@@ -34,7 +34,7 @@ export default function ProjectForm({
       <input type="hidden" name="cover_image_public_id" value={coverId} />
       <FormSaveBar publishLabel="Show project on website" />
 
-      <FormSection title="Project details" help="Add the project name first. The website address is created for you.">
+      <FormSection step={1} title="Project details" help="Add the project name first. The website address is created for you.">
         <label>
           <span className="mb-1 block text-sm font-medium">Project name</span>
           <input className="field" name="name" required defaultValue={project?.name} />
@@ -88,20 +88,62 @@ export default function ProjectForm({
         </label>
       </FormSection>
 
-      <FormSection title="Project description" help="Explain the project in simple language. Use the helper buttons if you need a starting draft.">
+      <FormSection step={2} title="Project description" help="Explain the project in simple language. Use the helper buttons if you need a starting draft.">
         <RichTextEditor name="description" defaultValue={project?.description} helpKind="project" />
       </FormSection>
 
-      <FormSection title="Images" help="The main image is shown on the project page. You can add more photos after saving.">
+      <FormSection
+        step={3}
+        title="Images"
+        help={
+          project
+            ? "The logo and main image save as soon as the upload finishes. Extra photographs can be added below."
+            : "The main image is shown on the project page. Save the project after uploading. You can add more photos after saving."
+        }
+      >
         <div>
           <p className="mb-2 text-sm font-medium">Logo</p>
-          <ImageUploader folder="projects" onUploaded={({ url, publicId }) => { setLogoUrl(url); setLogoId(publicId); }} />
-          {logoUrl ? <p className="mt-2 break-all text-sm text-muted">{logoUrl}</p> : null}
+          <ImageUploader
+            folder="projects"
+            multiple={false}
+            onUploaded={async ({ url, publicId }) => {
+              setLogoUrl(url);
+              setLogoId(publicId);
+              if (!project?.id) return;
+              const formData = new FormData();
+              formData.set("id", project.id);
+              formData.set("kind", "logo");
+              formData.set("url", url);
+              formData.set("public_id", publicId);
+              await saveProjectMedia(formData);
+            }}
+          />
+          {logoUrl ? (
+            // eslint-disable-next-line @next/next/no-img-element
+            <img src={logoUrl} alt="" className="mt-2 h-16 w-16 object-cover" />
+          ) : null}
         </div>
         <div>
           <p className="mb-2 text-sm font-medium">Main image</p>
-          <ImageUploader folder="projects" onUploaded={({ url, publicId }) => { setCoverUrl(url); setCoverId(publicId); }} />
-          {coverUrl ? <p className="mt-2 break-all text-sm text-muted">{coverUrl}</p> : null}
+          <ImageUploader
+            folder="projects"
+            multiple={false}
+            onUploaded={async ({ url, publicId }) => {
+              setCoverUrl(url);
+              setCoverId(publicId);
+              if (!project?.id) return;
+              const formData = new FormData();
+              formData.set("id", project.id);
+              formData.set("kind", "cover");
+              formData.set("url", url);
+              formData.set("public_id", publicId);
+              await saveProjectMedia(formData);
+            }}
+          />
+          {coverUrl ? (
+            // eslint-disable-next-line @next/next/no-img-element
+            <img src={coverUrl} alt="" className="mt-2 h-24 w-36 object-cover" />
+          ) : null}
         </div>
         <label className="flex items-center gap-2 text-sm">
           <input type="checkbox" name="featured" defaultChecked={project?.featured} />

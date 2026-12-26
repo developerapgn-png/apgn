@@ -45,7 +45,7 @@ export default function SearchForm({
       action={action}
       method="get"
       className={`grid gap-5 p-5 pr-16 md:grid-cols-4 md:p-7 ${
-        dark ? "bg-black text-white" : "bg-card text-foreground"
+        dark ? "bg-black text-white" : "rounded-xl bg-card text-foreground"
       }`}
       onSubmit={(event) => {
         const form = event.currentTarget;

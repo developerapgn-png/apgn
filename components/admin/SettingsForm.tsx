@@ -34,7 +34,7 @@ export default function SettingsForm({
       <div>
         <span className="mb-1 block text-sm font-medium">Logo</span>
         <input type="hidden" name="logo_url" value={logoUrl} />
-        <ImageUploader folder="settings" onUploaded={({ url }) => setLogoUrl(url)} />
+        <ImageUploader folder="settings" multiple={false} onUploaded={({ url }) => setLogoUrl(url)} />
         <input
           className="field mt-2"
           value={logoUrl}

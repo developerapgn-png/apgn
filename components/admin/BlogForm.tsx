@@ -28,7 +28,7 @@ export default function BlogForm({
       <input type="hidden" name="featured_image_public_id" value={imageId} />
       <FormSaveBar publishLabel="Publish article" />
 
-      <FormSection title="Article details" help="Write a clear title. The website address is created automatically.">
+      <FormSection step={1} title="Article details" help="Write a clear title. The website address is created automatically.">
         <label>
           <span className="mb-1 block text-sm font-medium">Article title</span>
           <input className="field" name="title" required defaultValue={post?.title} placeholder="Example: How to check a plot before you visit" />
@@ -64,7 +64,7 @@ export default function BlogForm({
         </label>
       </FormSection>
 
-      <FormSection title="Article text" help="Keep the language simple. Use the helper buttons if you want a starting draft.">
+      <FormSection step={2} title="Article text" help="Keep the language simple. Use the helper buttons if you want a starting draft.">
         <label>
           <span className="mb-1 block text-sm font-medium">Short intro</span>
           <textarea
@@ -80,8 +80,8 @@ export default function BlogForm({
         </div>
       </FormSection>
 
-      <FormSection title="Main photo" help="This photo appears at the top of the article.">
-        <ImageUploader folder="blogs" onUploaded={({ url, publicId }) => { setImageUrl(url); setImageId(publicId); }} />
+      <FormSection step={3} title="Main photo" help="This photo appears at the top of the article.">
+        <ImageUploader folder="blogs" multiple={false} onUploaded={({ url, publicId }) => { setImageUrl(url); setImageId(publicId); }} />
         {imageUrl ? <p className="break-all text-sm text-muted">{imageUrl}</p> : <p className="text-sm text-muted">No photo selected yet.</p>}
       </FormSection>
 

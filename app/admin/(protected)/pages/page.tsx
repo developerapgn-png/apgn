@@ -1,4 +1,5 @@
 import Link from "next/link";
+import AdminHowTo from "@/components/admin/AdminHowTo";
 import AdminPageHeader from "@/components/admin/AdminPageHeader";
 import AdminSuspense from "@/components/admin/AdminSuspense";
 import { requireAdmin } from "@/lib/auth";
@@ -21,12 +22,21 @@ async function AdminPagesContent() {
   return (
     <div>
       <AdminPageHeader
-        title="Pages"
-        description="Edit the text, headings, photos and menu names of the public website pages. Open a page, change the wording, then save."
+        title="Page text"
+        description="Change the headings and wording visitors see on each website page. Open a page, edit the text, then save."
       />
-      <ul className="mt-6 space-y-3">
+      <div className="mt-4">
+        <AdminHowTo
+          steps={[
+            "Find the page you want to change, such as Home or Contact.",
+            "Click Edit, update the heading or paragraph, then save.",
+            "Click View to check the page on the website.",
+          ]}
+        />
+      </div>
+      <ul className="mt-6 divide-y divide-line border-y border-line">
         {pages.map((page) => (
-          <li key={page.slug} className="card flex flex-wrap items-center justify-between gap-3 p-4">
+          <li key={page.slug} className="flex flex-wrap items-center justify-between gap-3 py-4">
             <div>
               <p className="font-semibold">{page.name}</p>
               <p className="text-sm text-muted">

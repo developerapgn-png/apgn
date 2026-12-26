@@ -33,7 +33,7 @@ export default function CompareTray() {
 
   return (
     <div className="fixed inset-x-0 bottom-[4.25rem] z-40 px-3 lg:bottom-6">
-      <div className="mx-auto flex max-w-5xl items-center justify-between gap-3 border border-line bg-white p-3 shadow-lg sm:p-4">
+      <div className="mx-auto flex max-w-5xl items-center justify-between gap-3 rounded-xl border border-line bg-white p-3 shadow-lg sm:p-4">
         <div className="min-w-0">
           <p className="text-sm font-medium">Compare {items.length} {items.length === 1 ? "property" : "properties"}</p>
           <p className="mt-1 truncate text-sm text-muted">{items.map((item) => item.title).join(" · ")}</p>

@@ -2,6 +2,8 @@
 
 Production website and admin dashboard for Anupam Properties. The public site covers YEIDA, Yamuna Expressway, Greater Noida and the Jewar Airport region as the primary market, with Dholera as a separate division. Faridabad is shown only as an additional office.
 
+Client handover notes, including integrations, admin use and basic instructions, are in [CLIENT-HANDOVER.md](CLIENT-HANDOVER.md).
+
 ## Stack
 
 - Next.js 16 App Router, TypeScript, Tailwind CSS 4
@@ -67,7 +69,7 @@ Public users cannot read enquiries or unpublished content. Admin access is enfor
 1. Create a Cloudinary account.
 2. Add the cloud name, API key and API secret to `.env.local`.
 3. Admin uploads are signed on the server. The API secret is never sent to the browser.
-4. Allowed files: JPG, PNG, WebP, up to 8MB.
+4. Allowed files: JPG, PNG, WebP or iPhone HEIC. Large photographs are resized automatically.
 
 ## 7. Local development
 

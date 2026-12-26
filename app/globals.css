@@ -1,18 +1,19 @@
 @import "tailwindcss";
 
 :root {
-  --background: #f3efe6;
-  --foreground: #121212;
+  --background: #f4f5f6;
+  --foreground: #333333;
   --gold: #c4a35a;
   --gold-bright: #d8b86a;
   --gold-deep: #8a6d28;
   --silver: #b7b1a6;
-  --black: #0b0b0b;
-  --soft: #e8e1d3;
-  --muted: #5c584f;
-  --line: #d8d0c2;
-  --card: #faf7f1;
-  --ink: #171717;
+  --black: #3d3d3d;
+  --black-raised: #4a4a4a;
+  --soft: #eceeef;
+  --muted: #5c5f63;
+  --line: #e1e3e6;
+  --card: #ffffff;
+  --ink: #333333;
 }
 
 @theme inline {
@@ -23,6 +24,7 @@
   --color-gold-deep: var(--gold-deep);
   --color-silver: var(--silver);
   --color-black: var(--black);
+  --color-black-raised: var(--black-raised);
   --color-soft: var(--soft);
   --color-muted: var(--muted);
   --color-line: var(--line);
@@ -74,6 +76,56 @@ body.compare-tray-open {
     padding: 0.75rem 1.25rem;
     font-size: 0.92rem;
   }
+}
+
+.gallery-lightbox {
+  position: fixed;
+  inset: 0;
+  z-index: 70;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgb(61 61 61 / 0.95);
+  padding: 1rem;
+}
+
+.gallery-lightbox-image {
+  max-height: 74vh;
+  max-width: 100%;
+  width: auto;
+  object-fit: contain;
+}
+
+.gallery-lightbox-close,
+.gallery-lightbox-nav {
+  position: absolute;
+  display: inline-flex;
+  height: 2.75rem;
+  width: 2.75rem;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid rgba(255, 255, 255, 0.24);
+  border-radius: 0.75rem;
+  background: rgb(61 61 61 / 0.72);
+  color: #fff;
+}
+
+.gallery-lightbox-close {
+  top: 1rem;
+  right: 1rem;
+}
+
+.gallery-lightbox-nav {
+  top: 50%;
+  transform: translateY(-50%);
+}
+
+.gallery-lightbox-prev {
+  left: 0.75rem;
+}
+
+.gallery-lightbox-next {
+  right: 0.75rem;
 }
 
 body {
@@ -128,6 +180,20 @@ textarea {
   min-height: 1.12em;
 }
 
+.hero-copy {
+  text-shadow: 0 1px 14px rgb(20 20 20 / 0.55);
+}
+
+.hero-heading .hero-typeword {
+  color: #f0d78a;
+  font-weight: 600;
+  text-shadow: 0 1px 16px rgb(20 20 20 / 0.7);
+}
+
+.hero-copy .typewriter-caret {
+  background: #f0d78a;
+}
+
 .hero-heading-after-desktop {
   display: none;
 }
@@ -143,9 +209,6 @@ textarea {
     font-size: 1.08rem;
   }
 
-  .hero-visual {
-    width: 7.7rem;
-  }
 }
 
 @media (min-width: 640px) and (max-width: 1023px) {
@@ -216,14 +279,22 @@ textarea {
 }
 
 .property-row-actions .btn {
+  min-height: 2.35rem;
+  padding: 0.4rem 0.75rem;
+  font-size: 0.8rem;
+}
+
+.property-card-actions .btn {
+  width: 100%;
   min-height: 2.5rem;
-  padding: 0.45rem 0.9rem;
-  font-size: 0.84rem;
+  padding: 0.45rem 0.5rem;
+  font-size: 0.8rem;
+  white-space: nowrap;
 }
 
 .btn-gold {
   background: var(--gold);
-  color: #111;
+  color: #333;
 }
 
 .btn-gold:hover {
@@ -236,7 +307,7 @@ textarea {
 }
 
 .btn-dark:hover {
-  background: #222;
+  background: var(--black-raised);
 }
 
 .btn-outline {
@@ -313,7 +384,7 @@ textarea {
   background: transparent;
   border-radius: 0;
   padding: 0.7rem 0;
-  color: #141414;
+  color: #333333;
 }
 
 .field:focus {
@@ -322,14 +393,14 @@ textarea {
 }
 
 .field option {
-  color: #141414;
+  color: #333333;
   background: #fff;
 }
 
 .field-on-dark,
 .form-dark .field {
   color: #fff;
-  background: #0b0b0b;
+  background: var(--black);
   border-bottom-color: rgb(255 255 255 / 0.22);
   color-scheme: dark;
 }
@@ -341,7 +412,7 @@ textarea {
 
 .field-on-dark option,
 .form-dark .field option {
-  color: #141414;
+  color: #333333;
   background: #fff;
 }
 
@@ -427,7 +498,7 @@ textarea {
 .card {
   background: var(--card);
   border: 1px solid var(--line);
-  border-radius: 0;
+  border-radius: 0.75rem;
 }
 
 .section {
@@ -446,15 +517,39 @@ textarea {
 }
 
 .hero-kenburns {
-  animation: hero-kenburns 18s ease-out forwards;
+  animation: hero-kenburns 22s ease-in-out infinite alternate;
 }
 
 @keyframes hero-kenburns {
   from {
-    transform: scale(1);
+    transform: scale(1.04) translate3d(0, 0, 0);
   }
   to {
-    transform: scale(1.08);
+    transform: scale(1.12) translate3d(-1.4%, -1%, 0);
+  }
+}
+
+.hero-shade {
+  background:
+    linear-gradient(90deg, rgb(22 22 22 / 0.52) 0%, rgb(22 22 22 / 0.22) 42%, rgb(22 22 22 / 0.06) 100%),
+    linear-gradient(180deg, rgb(22 22 22 / 0.16) 0%, transparent 30%, transparent 68%, rgb(22 22 22 / 0.34) 100%);
+}
+
+.hero-light {
+  background: linear-gradient(115deg, transparent 28%, rgb(216 184 106 / 0.12) 48%, transparent 64%);
+  mix-blend-mode: screen;
+  animation: hero-light 10s ease-in-out infinite;
+}
+
+@keyframes hero-light {
+  0%,
+  100% {
+    transform: translateX(-16%);
+    opacity: 0.28;
+  }
+  50% {
+    transform: translateX(16%);
+    opacity: 0.62;
   }
 }
 
@@ -530,3 +625,5 @@ textarea {
     transform: rotate(360deg);
   }
 }
+
+/* Gallery opener styles live above so the photograph viewer stays usable. */

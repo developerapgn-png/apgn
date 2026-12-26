@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { bulkProjects, duplicateProject, patchProject } from "@/app/actions/admin";
+import AdminHowTo from "@/components/admin/AdminHowTo";
 import AdminPageHeader from "@/components/admin/AdminPageHeader";
 import AdminSuspense from "@/components/admin/AdminSuspense";
 import ConfirmSubmit from "@/components/admin/ConfirmSubmit";
@@ -46,39 +47,59 @@ async function AdminProjectsContent({
     <div className="space-y-5">
       <AdminPageHeader
         title="Projects"
-        description="Create and update project pages. You can search, publish, feature, duplicate or delete projects from this page."
+        description="Project pages appear on the website with photographs and details. Add a project, then upload its photos."
         actionHref="/admin/projects/new"
         actionLabel="Add project"
       />
+      <AdminHowTo
+        steps={[
+          "Click Add project and fill the name, location and description.",
+          "Save the project, then upload the cover photo and extra photographs.",
+          "Use Show on website when the project is ready for buyers.",
+        ]}
+      />
       <p className="text-sm text-muted">{rows.length} {rows.length === 1 ? "project" : "projects"} shown</p>
-      <form className="grid gap-3 border border-line bg-card p-4 md:grid-cols-4">
-        <input className="field" name="q" placeholder="Search project name" defaultValue={params.q} />
-        <select className="field" name="publish" defaultValue={params.publish || ""}>
-          <option value="">Draft and live</option>
-          <option value="published">On website</option>
-          <option value="draft">Draft</option>
-        </select>
-        <select className="field" name="featured" defaultValue={params.featured || ""}>
-          <option value="">Featured and regular</option>
-          <option value="yes">Featured only</option>
-          <option value="no">Not featured</option>
-        </select>
-        <div className="flex flex-wrap gap-2">
-          <button className="btn btn-dark" type="submit">Apply filters</button>
+      <form className="grid gap-3 border border-line bg-white p-4 md:grid-cols-3">
+        <label>
+          <span className="mb-1 block text-sm font-medium">Search by name</span>
+          <input className="field" name="q" placeholder="Type a project name" defaultValue={params.q} />
+        </label>
+        <label>
+          <span className="mb-1 block text-sm font-medium">Website visibility</span>
+          <select className="field" name="publish" defaultValue={params.publish || ""}>
+            <option value="">Draft and live</option>
+            <option value="published">On website</option>
+            <option value="draft">Draft</option>
+          </select>
+        </label>
+        <label>
+          <span className="mb-1 block text-sm font-medium">Featured projects</span>
+          <select className="field" name="featured" defaultValue={params.featured || ""}>
+            <option value="">All projects</option>
+            <option value="yes">Featured only</option>
+            <option value="no">Not featured</option>
+          </select>
+        </label>
+        <div className="flex flex-wrap gap-2 md:col-span-3">
+          <button className="btn btn-dark" type="submit">Show matching projects</button>
           {hasFilters ? <Link href="/admin/projects" className="btn btn-outline">Clear filters</Link> : null}
         </div>
       </form>
-      <form id="bulk-projects" action={bulkProjects} className="flex flex-wrap gap-2">
+      <form id="bulk-projects" action={bulkProjects} className="border border-line bg-white p-4">
+        <p className="text-sm font-medium">Change several projects at once</p>
+        <p className="mt-1 text-sm text-muted">Tick the projects in the table, then click one of these buttons.</p>
         <input type="hidden" name="next" value={next} />
-        <button className="btn btn-outline" name="intent" value="publish" type="submit">Show selected</button>
-        <button className="btn btn-outline" name="intent" value="draft" type="submit">Hide selected</button>
-        <button className="btn btn-outline" name="intent" value="feature" type="submit">Feature selected</button>
-        <button className="btn btn-outline" name="intent" value="unfeature" type="submit">Unfeature selected</button>
-        <ConfirmSubmit className="btn btn-dark" name="intent" value="delete" message="Delete the selected projects?">
-          Delete selected
-        </ConfirmSubmit>
+        <div className="mt-3 flex flex-wrap gap-2">
+          <button className="btn btn-outline" name="intent" value="publish" type="submit">Show on website</button>
+          <button className="btn btn-outline" name="intent" value="draft" type="submit">Hide from website</button>
+          <button className="btn btn-outline" name="intent" value="feature" type="submit">Mark as featured</button>
+          <button className="btn btn-outline" name="intent" value="unfeature" type="submit">Remove featured</button>
+          <ConfirmSubmit className="btn btn-dark" name="intent" value="delete" message="Delete the selected projects?">
+            Delete selected
+          </ConfirmSubmit>
+        </div>
       </form>
-      <div className="overflow-x-auto border border-line bg-card">
+      <div className="overflow-x-auto border border-line bg-white">
         <table className="w-full min-w-[860px] text-left text-sm">
           <thead>
             <tr className="border-b border-line bg-soft/60">
@@ -109,7 +130,7 @@ async function AdminProjectsContent({
                         <input type="hidden" name="next" value={next} />
                         <input type="hidden" name="publish_status" value={project.publish_status === "published" ? "draft" : "published"} />
                         <button className="btn btn-outline min-h-9 px-3 py-1 text-xs" type="submit">
-                          {project.publish_status === "published" ? "Hide" : "Show"}
+                          {project.publish_status === "published" ? "Hide from website" : "Show on website"}
                         </button>
                       </form>
                       <form action={patchProject}>

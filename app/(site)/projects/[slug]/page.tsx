@@ -74,7 +74,7 @@ async function ProjectDetail({ params }: { params: Promise<{ slug: string }> }) 
         <div>
           <Gallery images={images} title={project.name} />
           {project.logo_url ? (
-            <div className="relative mt-6 h-16 w-16 overflow-hidden bg-soft">
+            <div className="relative mt-6 h-16 w-16 overflow-hidden rounded-xl bg-soft">
               <Image
                 src={optimizedImageUrl(project.logo_url, 160)}
                 alt={`${project.name} logo`}
@@ -96,9 +96,9 @@ async function ProjectDetail({ params }: { params: Promise<{ slug: string }> }) 
             <RichContent value={project.description} className="mt-6 leading-7 text-muted" />
           ) : null}
         </div>
-        <aside className="h-fit bg-black p-6 text-white">
+        <aside className="h-fit rounded-xl border border-line bg-card p-6 text-foreground">
           <h2 className="text-2xl font-medium">Project enquiry</h2>
-          <div className="form-dark mt-4 [&_span]:text-silver">
+          <div className="mt-4">
             <GeneralEnquiryForm market={project.markets?.slug} />
           </div>
         </aside>

@@ -170,10 +170,10 @@ function SellerEnquiryFormInner() {
         <span className="mb-1 block text-sm font-medium">Additional description</span>
         <textarea className="field min-h-28" name="description" />
       </label>
-      <label className="md:col-span-2">
+      <div className="md:col-span-2">
         <span className="mb-1 block text-sm font-medium">Photographs (optional)</span>
         <SellerPhotoUploader />
-      </label>
+      </div>
       <div className="md:col-span-2">
         <button className="btn btn-gold" disabled={pending} type="submit">
           {pending ? "Submitting..." : "Submit property details"}

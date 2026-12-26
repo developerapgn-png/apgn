@@ -9,10 +9,10 @@ export const instant = false;
 function AdminLayoutFallback() {
   return (
     <div className="admin-shell min-h-dvh bg-background lg:grid lg:grid-cols-[280px_1fr]">
-      <aside className="bg-black text-white lg:sticky lg:top-0 lg:h-dvh">
-        <div className="px-4 py-4 lg:px-5 lg:py-6">
+      <aside className="sticky top-0 z-30 bg-black text-white lg:h-dvh lg:overflow-hidden">
+        <div className="bg-black px-4 py-3 lg:px-5 lg:py-6">
           <p className="text-lg font-semibold">Anupam Properties Admin</p>
-          <p className="mt-1 text-xs text-silver">Manage the website from here</p>
+          <p className="mt-1 text-xs text-silver">Choose a menu item on the left</p>
         </div>
       </aside>
       <div className="min-w-0 p-4 sm:p-6">

@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { bulkBlogs, duplicateBlog, patchBlog } from "@/app/actions/admin";
+import AdminHowTo from "@/components/admin/AdminHowTo";
 import AdminPageHeader from "@/components/admin/AdminPageHeader";
 import AdminSuspense from "@/components/admin/AdminSuspense";
 import ConfirmSubmit from "@/components/admin/ConfirmSubmit";
@@ -44,33 +45,50 @@ async function AdminBlogsContent({
   return (
     <div className="space-y-5">
       <AdminPageHeader
-        title="Blogs"
-        description="Write news and articles for buyers. From here you can search, publish, hide, duplicate or delete articles."
+        title="Articles"
+        description="These articles appear on the Blog page. Write a new article, edit an old one, or hide it from the website."
         actionHref="/admin/blogs/new"
-        actionLabel="Add article"
+        actionLabel="Write article"
+      />
+      <AdminHowTo
+        steps={[
+          "Click Write article and add a title, short intro and full text.",
+          "Add a main photo if you have one.",
+          "Click Publish article when buyers should see it on the website.",
+        ]}
       />
       <p className="text-sm text-muted">{rows.length} {rows.length === 1 ? "article" : "articles"} shown</p>
-      <form className="grid gap-3 border border-line bg-card p-4 md:grid-cols-3">
-        <input className="field" name="q" placeholder="Search article title" defaultValue={params.q} />
-        <select className="field" name="publish" defaultValue={params.publish || ""}>
-          <option value="">Draft and live</option>
-          <option value="published">On website</option>
-          <option value="draft">Draft</option>
-        </select>
-        <div className="flex flex-wrap gap-2">
-          <button className="btn btn-dark" type="submit">Apply filters</button>
+      <form className="grid gap-3 border border-line bg-white p-4 md:grid-cols-2">
+        <label>
+          <span className="mb-1 block text-sm font-medium">Search by title</span>
+          <input className="field" name="q" placeholder="Type an article title" defaultValue={params.q} />
+        </label>
+        <label>
+          <span className="mb-1 block text-sm font-medium">Website visibility</span>
+          <select className="field" name="publish" defaultValue={params.publish || ""}>
+            <option value="">Draft and live</option>
+            <option value="published">On website</option>
+            <option value="draft">Draft</option>
+          </select>
+        </label>
+        <div className="flex flex-wrap gap-2 md:col-span-2">
+          <button className="btn btn-dark" type="submit">Show matching articles</button>
           {hasFilters ? <Link href="/admin/blogs" className="btn btn-outline">Clear filters</Link> : null}
         </div>
       </form>
-      <form id="bulk-blogs" action={bulkBlogs} className="flex flex-wrap gap-2">
+      <form id="bulk-blogs" action={bulkBlogs} className="border border-line bg-white p-4">
+        <p className="text-sm font-medium">Change several articles at once</p>
+        <p className="mt-1 text-sm text-muted">Tick the articles in the table, then click one of these buttons.</p>
         <input type="hidden" name="next" value={next} />
-        <button className="btn btn-outline" name="intent" value="publish" type="submit">Publish selected</button>
-        <button className="btn btn-outline" name="intent" value="draft" type="submit">Hide selected</button>
-        <ConfirmSubmit className="btn btn-dark" name="intent" value="delete" message="Delete the selected articles?">
-          Delete selected
-        </ConfirmSubmit>
+        <div className="mt-3 flex flex-wrap gap-2">
+          <button className="btn btn-outline" name="intent" value="publish" type="submit">Show on website</button>
+          <button className="btn btn-outline" name="intent" value="draft" type="submit">Hide from website</button>
+          <ConfirmSubmit className="btn btn-dark" name="intent" value="delete" message="Delete the selected articles?">
+            Delete selected
+          </ConfirmSubmit>
+        </div>
       </form>
-      <div className="overflow-x-auto border border-line bg-card">
+      <div className="overflow-x-auto border border-line bg-white">
         <table className="w-full min-w-[760px] text-left text-sm">
           <thead>
             <tr className="border-b border-line bg-soft/60">

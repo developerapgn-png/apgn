@@ -2,10 +2,12 @@ import Image from "next/image";
 import Link from "next/link";
 import { ArrowUpRight, Mail, Phone } from "lucide-react";
 import { GeneralEnquiryForm } from "@/components/forms/EnquiryForms";
+import BlogCard from "@/components/site/BlogCard";
 import CategoryShowcase from "@/components/site/CategoryShowcase";
 import CollapsibleSection from "@/components/site/CollapsibleSection";
 import EmptyState from "@/components/site/EmptyState";
 import FeaturedShowcase from "@/components/site/FeaturedShowcase";
+import ProjectCard from "@/components/site/ProjectCard";
 import Hero from "@/components/site/Hero";
 import JsonLd from "@/components/site/JsonLd";
 import Reveal from "@/components/site/Reveal";
@@ -21,9 +23,8 @@ import {
   getSitePage,
   getSiteSettings,
 } from "@/lib/queries";
-import { formatDate, formatPhoneForTel } from "@/lib/format";
+import { formatPhoneForTel } from "@/lib/format";
 import { MEDIA } from "@/lib/media";
-import { optimizedImageUrl } from "@/lib/image-url";
 import { HOME_FAQS } from "@/lib/faqs";
 import { pageExtra, type SitePage } from "@/lib/pages";
 import { pageMetadata } from "@/lib/seo";
@@ -98,7 +99,7 @@ export default async function HomePage() {
   );
   const searchLocations = locations.filter((location) => location.kind !== "state");
   const homepageProjects = projects.slice(0, 3);
-  const [leadPost, ...otherPosts] = blogs;
+  const journalPosts = blogs;
   const whatsappHref = whatsappUrl(
     settings.whatsapp_number,
     defaultWhatsAppMessage(settings.business_name),
@@ -253,9 +254,9 @@ export default async function HomePage() {
             <p className="eyebrow">How we help</p>
             <h2 className="headline mt-3">Our Real Estate Services</h2>
           </Reveal>
-          <div className="mt-10 grid gap-px bg-line md:grid-cols-2 xl:grid-cols-3">
+          <div className="mt-10 grid gap-4 md:grid-cols-2 xl:grid-cols-3">
             {services.map(([title, text], index) => (
-              <article key={title} className="bg-background p-6 md:p-8">
+              <article key={title} className="rounded-xl border border-line bg-background p-6 md:p-8">
                 <p className="text-sm text-gold-deep">0{index + 1}</p>
                 <h3 className="mt-3 text-xl font-medium">{title}</h3>
                 <p className="mt-3 text-sm leading-7 text-muted">{text}</p>
@@ -267,8 +268,8 @@ export default async function HomePage() {
 
       <section className="relative overflow-hidden bg-black text-white">
         <div className="absolute inset-0">
-          <Image src={MEDIA.yeida} alt="YEIDA and Yamuna Expressway corridor" fill className="object-cover opacity-40" sizes="100vw" />
-          <div className="absolute inset-0 bg-gradient-to-r from-black via-black/80 to-black/40" />
+          <Image src={MEDIA.yeida} alt="YEIDA and Yamuna Expressway corridor" fill className="object-cover" sizes="100vw" />
+          <div className="absolute inset-0 bg-[linear-gradient(90deg,rgb(22_22_22_/_0.62)_0%,rgb(22_22_22_/_0.34)_52%,rgb(22_22_22_/_0.18)_100%)]" />
         </div>
         <div className="container-wide relative py-8 lg:py-10">
           <CollapsibleSection title={pageExtra(page, "yeida_heading")}>
@@ -281,12 +282,12 @@ export default async function HomePage() {
                   {pageExtra(page, "yeida_cta")}
                 </Link>
               </div>
-              <div className="grid gap-px bg-white/10 sm:grid-cols-2">
+              <div className="grid gap-3 sm:grid-cols-2">
                 {yeidaLocations.map((location, index) => (
                   <Link
                     key={location.slug}
                     href={`/yeida/${location.slug}`}
-                    className="group bg-black/70 p-5 transition-colors hover:bg-black"
+                    className="group rounded-xl bg-black/70 p-5 transition-colors hover:bg-black"
                   >
                     <p className="text-sm text-gold">0{index + 1}</p>
                     <p className="mt-3 text-lg font-medium">{location.name}</p>
@@ -322,28 +323,9 @@ export default async function HomePage() {
             </Link>
           </div>
           {homepageProjects.length ? (
-            <div className="mt-10 grid gap-8 md:grid-cols-2 xl:grid-cols-3">
+            <div className="mt-10 grid gap-5 md:grid-cols-2 xl:grid-cols-3">
               {homepageProjects.map((project) => (
-                <Link key={project.id} href={`/projects/${project.slug}`} className="group block">
-                  <div className="image-reveal relative min-h-[220px] bg-soft">
-                    {project.cover_image_url ? (
-                      <Image
-                        src={optimizedImageUrl(project.cover_image_url, 1200)}
-                        alt={project.name}
-                        fill
-                        className="image-zoom object-cover"
-                        sizes="(max-width: 768px) 100vw, (max-width: 1280px) 50vw, 33vw"
-                      />
-                    ) : (
-                      <div className="absolute inset-0 bg-black" />
-                    )}
-                  </div>
-                  <p className="mt-4 text-sm text-muted">{project.markets?.name}</p>
-                  <p className="mt-1 text-2xl font-medium">{project.name}</p>
-                  {project.locations?.name ? (
-                    <p className="mt-1 text-sm text-muted">{project.locations.name}</p>
-                  ) : null}
-                </Link>
+                <ProjectCard key={project.id} project={project} />
               ))}
             </div>
           ) : (
@@ -393,35 +375,11 @@ export default async function HomePage() {
               View all
             </Link>
           </div>
-          {leadPost ? (
-            <div className="mt-10 grid gap-8 lg:grid-cols-[1.2fr_0.8fr]">
-              <Link href={`/blog/${leadPost.slug}`} className="group block">
-                <div className="image-reveal relative min-h-[280px] bg-[#1a1916]">
-                  {leadPost.featured_image_url ? (
-                    <Image
-                      src={optimizedImageUrl(leadPost.featured_image_url, 1400)}
-                      alt={leadPost.title}
-                      fill
-                      className="image-zoom object-cover"
-                      sizes="60vw"
-                    />
-                  ) : null}
-                </div>
-                <p className="mt-5 text-sm text-gold">
-                  {leadPost.blog_categories?.name || "Update"} · {formatDate(leadPost.published_at)}
-                </p>
-                <h3 className="mt-2 text-3xl font-medium">{leadPost.title}</h3>
-                <p className="mt-3 max-w-2xl text-sm leading-7 text-silver">{leadPost.excerpt}</p>
-              </Link>
-              <div className="divide-y divide-white/10">
-                {otherPosts.map((post) => (
-                  <Link key={post.id} href={`/blog/${post.slug}`} className="block py-5">
-                    <p className="text-sm text-gold">{post.blog_categories?.name || "Update"}</p>
-                    <h3 className="mt-2 text-xl font-medium">{post.title}</h3>
-                    <p className="mt-2 text-sm text-silver">{post.excerpt}</p>
-                  </Link>
-                ))}
-              </div>
+          {journalPosts.length ? (
+            <div className="mt-10 grid gap-5 md:grid-cols-2 xl:grid-cols-3">
+              {journalPosts.map((post) => (
+                <BlogCard key={post.id} post={post} tone="dark" />
+              ))}
             </div>
           ) : (
             <div className="mt-10">
@@ -474,7 +432,7 @@ export default async function HomePage() {
               </li>
             </ul>
           </div>
-          <div className="border border-line bg-white p-6 md:p-8">
+          <div className="rounded-xl border border-line bg-white p-6 md:p-8">
             <GeneralEnquiryForm market="yeida" />
           </div>
         </div>

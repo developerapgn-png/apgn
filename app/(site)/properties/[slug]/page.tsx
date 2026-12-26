@@ -176,7 +176,7 @@ async function PropertyDetail({ params }: { params: Promise<{ slug: string }> })
               <h2 className="text-2xl font-medium">Amenities</h2>
               <ul className="mt-4 flex flex-wrap gap-2">
                 {property.amenities.map((item) => (
-                  <li key={item} className="border border-line px-3 py-1 text-sm">
+                  <li key={item} className="rounded-lg border border-line px-3 py-1 text-sm">
                     {item}
                   </li>
                 ))}
@@ -236,10 +236,10 @@ async function PropertyDetail({ params }: { params: Promise<{ slug: string }> })
             </p>
           ) : null}
         </div>
-        <aside id="enquire" className="h-fit bg-black p-6 text-white md:p-7">
-          <p className="eyebrow text-gold">Enquiry</p>
+        <aside id="enquire" className="h-fit rounded-xl border border-line bg-card p-6 text-foreground md:p-7">
+          <p className="eyebrow text-gold-deep">Enquiry</p>
           <h2 className="mt-3 text-2xl font-medium">Enquire about this property</h2>
-          <div className="form-dark mt-5 [&_span]:text-silver">
+          <div className="mt-5">
             <PropertyEnquiryForm propertyId={property.id} />
           </div>
           <a href={wa} target="_blank" rel="noopener noreferrer" className="btn btn-gold mt-4 w-full">

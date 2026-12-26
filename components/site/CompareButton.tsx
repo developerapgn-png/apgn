@@ -14,11 +14,13 @@ export default function CompareButton({
   title,
   className = "btn btn-outline text-foreground",
   refreshCompare = false,
+  compact = false,
 }: {
   slug: string;
   title: string;
   className?: string;
   refreshCompare?: boolean;
+  compact?: boolean;
 }) {
   const [selected, setSelected] = useState(false);
   const [full, setFull] = useState(false);
@@ -57,7 +59,17 @@ export default function CompareButton({
         if (refreshCompare) window.location.assign(compareHref(next));
       }}
     >
-      {selected ? "Remove from compare" : full ? `Compare list full (${COMPARE_LIMIT})` : "Add to compare"}
+      {selected
+        ? compact
+          ? "Remove compare"
+          : "Remove from compare"
+        : full
+          ? compact
+            ? "Compare full"
+            : `Compare list full (${COMPARE_LIMIT})`
+          : compact
+            ? "Compare"
+            : "Add to compare"}
     </button>
   );
 }

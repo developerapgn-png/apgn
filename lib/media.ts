@@ -19,6 +19,17 @@ export const CATEGORY_MEDIA: Record<string, string> = {
   "agricultural-land": MEDIA.agriculturalLand,
 };
 
+export function blogCoverUrl(url?: string | null) {
+  return url || MEDIA.yeida;
+}
+
+export function projectCoverUrl(project: {
+  cover_image_url?: string | null;
+  project_images?: { url: string }[] | null;
+}) {
+  return project.cover_image_url || project.project_images?.[0]?.url || MEDIA.hero;
+}
+
 export const PHOTO_CREDITS = [
   {
     file: "hero-day.jpg",

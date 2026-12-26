@@ -1,23 +1,23 @@
 "use client";
 
 import { useState } from "react";
+import PhotoPickControl from "@/components/forms/PhotoPickControl";
+import { IMAGE_ACCEPT, prepareUploadImage } from "@/lib/prepare-upload-image";
 
 export default function ImageUploader({
   folder,
   onUploaded,
+  multiple = true,
 }: {
-  folder: "properties" | "projects" | "blogs" | "settings" | "pages";
+  folder: "properties" | "projects" | "blogs" | "settings" | "pages" | "gallery";
   onUploaded: (result: { url: string; publicId: string }) => void | Promise<void>;
+  multiple?: boolean;
 }) {
   const [status, setStatus] = useState("");
+  const [busy, setBusy] = useState(false);
 
   async function uploadFile(file: File) {
-    if (!["image/jpeg", "image/png", "image/webp"].includes(file.type)) {
-      throw new Error("Use a JPG, PNG or WebP image.");
-    }
-    if (file.size > 8 * 1024 * 1024) {
-      throw new Error("Images must be 8MB or smaller.");
-    }
+    const prepared = await prepareUploadImage(file);
 
     const signResponse = await fetch("/api/admin/cloudinary-sign", {
       method: "POST",
@@ -30,7 +30,7 @@ export default function ImageUploader({
     }
 
     const upload = new FormData();
-    upload.append("file", file);
+    upload.append("file", prepared);
     upload.append("api_key", signed.apiKey);
     upload.append("timestamp", String(signed.timestamp));
     upload.append("signature", signed.signature);
@@ -41,8 +41,8 @@ export default function ImageUploader({
       { method: "POST", body: upload },
     );
     const result = await response.json();
-    if (!response.ok) {
-      throw new Error("Upload failed.");
+    if (!response.ok || !result.secure_url || !result.public_id) {
+      throw new Error(result?.error?.message || "Upload failed.");
     }
     await onUploaded({ url: result.secure_url, publicId: result.public_id });
   }
@@ -50,28 +50,32 @@ export default function ImageUploader({
   async function onChange(event: React.ChangeEvent<HTMLInputElement>) {
     const files = Array.from(event.target.files || []);
     if (!files.length) return;
-    setStatus(files.length > 1 ? `Uploading ${files.length} images...` : "Uploading...");
+    setBusy(true);
+    setStatus(files.length > 1 ? `Uploading ${files.length} photographs...` : "Uploading photograph...");
     try {
       for (const file of files) {
         await uploadFile(file);
       }
-      setStatus(files.length > 1 ? "Images uploaded." : "Uploaded.");
+      setStatus(files.length > 1 ? "Photographs uploaded." : "Photograph uploaded.");
     } catch (error) {
       setStatus(error instanceof Error ? error.message : "Upload failed.");
     } finally {
+      setBusy(false);
       event.target.value = "";
     }
   }
 
   return (
     <div>
-      <input
-        type="file"
-        accept="image/jpeg,image/png,image/webp"
-        multiple
-        aria-label="Upload images"
+      <PhotoPickControl
+        accept={IMAGE_ACCEPT}
+        multiple={multiple}
+        disabled={busy}
         onChange={onChange}
       />
+      <p className="mt-2 text-sm text-muted">
+        Click the button to pick photographs from this computer. JPG, PNG, WebP or iPhone HEIC. Large photographs are resized automatically.
+      </p>
       {status ? <p className="mt-2 text-sm text-muted">{status}</p> : null}
     </div>
   );

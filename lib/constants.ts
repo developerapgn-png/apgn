@@ -4,9 +4,12 @@ export const NAV_ITEMS = [
   { href: "/", label: "Home" },
   { href: "/properties", label: "Buy Property" },
   { href: "/sell", label: "Sell Property" },
+  { href: "/consultation", label: "Real Estate Consultation" },
   { href: "/yeida", label: "YEIDA" },
   { href: "/dholera", label: "Dholera" },
   { href: "/projects", label: "Projects" },
+  { href: "/site-maps", label: "Site Maps" },
+  { href: "/gallery", label: "Gallery" },
   { href: "/blog", label: "Blog" },
   { href: "/contact", label: "Contact" },
 ] as const;
@@ -26,10 +29,10 @@ export const DEFAULT_SETTINGS: SiteSettings = {
   email: "anupamproperty2024@gmail.com",
   whatsapp_number: "+91 8860736000",
   phones: [
-    "+91 8860586000",
+    "+91 9911896000",
     "+91 8860736000",
     "+91 9911576000",
-    "+91 9911896000",
+    "+91 8860586000",
   ],
   primary_office_label: "Greater Noida office",
   primary_office_address:

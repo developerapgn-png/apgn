@@ -20,11 +20,11 @@ export default function SystemHealth({
     <section className="bg-black px-5 py-5 text-white">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <p className="text-xs font-semibold uppercase tracking-[0.18em] text-gold">Platform</p>
-          <h2 className="mt-1 text-xl font-semibold">System health</h2>
+          <p className="text-xs font-semibold uppercase tracking-[0.18em] text-gold">Website</p>
+          <h2 className="mt-1 text-xl font-semibold">Is everything working?</h2>
         </div>
         <p className={`text-sm ${allReady ? "text-gold" : "text-silver"}`}>
-          {allReady ? "All systems ready" : `${readyCount} of ${items.length} checks ready`}
+          {allReady ? "Everything looks ready" : `${readyCount} of ${items.length} checks ready`}
         </p>
       </div>
       <ul className="mt-5 divide-y divide-white/10 border-y border-white/10">

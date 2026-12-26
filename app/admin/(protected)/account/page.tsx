@@ -1,3 +1,4 @@
+import AdminHowTo from "@/components/admin/AdminHowTo";
 import AdminPageHeader from "@/components/admin/AdminPageHeader";
 import AdminSuspense from "@/components/admin/AdminSuspense";
 import ChangePasswordForm from "@/components/admin/ChangePasswordForm";
@@ -17,9 +18,17 @@ async function AdminAccountContent() {
   return (
     <div>
       <AdminPageHeader
-        title="Account"
-        description="Change the admin password from here. Use a password that only the website owners know, then keep it private."
+        title="Password"
+        description="Change the admin login password here. Use a password that only the website owners know, then keep it private."
       />
+      <div className="mt-4">
+        <AdminHowTo
+          steps={[
+            "Type the new password twice.",
+            "Save it, then use the new password the next time you sign in.",
+          ]}
+        />
+      </div>
       <ChangePasswordForm email={profile.email || "admin@anupam.properties"} />
     </div>
   );

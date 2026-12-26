@@ -1,25 +1,24 @@
 "use client";
 
 import { useState } from "react";
+import PhotoPickControl from "@/components/forms/PhotoPickControl";
+import { IMAGE_ACCEPT, prepareUploadImage } from "@/lib/prepare-upload-image";
 
 export default function SellerPhotoUploader() {
   const [urls, setUrls] = useState<string[]>([]);
   const [status, setStatus] = useState("");
+  const [busy, setBusy] = useState(false);
 
   async function onChange(event: React.ChangeEvent<HTMLInputElement>) {
     const files = Array.from(event.target.files || []).slice(0, 6);
     if (!files.length) return;
+    setBusy(true);
     setStatus("Uploading photographs...");
 
     try {
       const uploaded: string[] = [];
       for (const file of files) {
-        if (!["image/jpeg", "image/png", "image/webp"].includes(file.type)) {
-          throw new Error("Use JPG, PNG or WebP photographs.");
-        }
-        if (file.size > 8 * 1024 * 1024) {
-          throw new Error("Each photograph must be 8MB or smaller.");
-        }
+        const prepared = await prepareUploadImage(file);
 
         const signResponse = await fetch("/api/seller/cloudinary-sign", { method: "POST" });
         const signed = await signResponse.json();
@@ -28,7 +27,7 @@ export default function SellerPhotoUploader() {
         }
 
         const upload = new FormData();
-        upload.append("file", file);
+        upload.append("file", prepared);
         upload.append("api_key", signed.apiKey);
         upload.append("timestamp", String(signed.timestamp));
         upload.append("signature", signed.signature);
@@ -39,7 +38,9 @@ export default function SellerPhotoUploader() {
           { method: "POST", body: upload },
         );
         const result = await response.json();
-        if (!response.ok) throw new Error("Photograph upload failed.");
+        if (!response.ok || !result.secure_url) {
+          throw new Error(result?.error?.message || "Photograph upload failed.");
+        }
         uploaded.push(result.secure_url);
       }
       setUrls((current) => [...current, ...uploaded].slice(0, 6));
@@ -47,6 +48,7 @@ export default function SellerPhotoUploader() {
     } catch (error) {
       setStatus(error instanceof Error ? error.message : "Photograph upload failed.");
     } finally {
+      setBusy(false);
       event.target.value = "";
     }
   }
@@ -54,14 +56,16 @@ export default function SellerPhotoUploader() {
   return (
     <div>
       <input type="hidden" name="photoUrls" value={urls.join("\n")} />
-      <input
+      <PhotoPickControl
         id="seller-photographs"
-        type="file"
-        accept="image/jpeg,image/png,image/webp"
+        accept={IMAGE_ACCEPT}
         multiple
-        aria-label="Upload property photographs"
+        disabled={busy}
         onChange={onChange}
       />
+      <p className="mt-2 text-sm text-muted">
+        Click the button to pick photographs from this computer. JPG, PNG, WebP or iPhone HEIC. Large photographs are resized automatically.
+      </p>
       {urls.length ? (
         <p className="mt-2 text-sm text-muted">
           {urls.length} photograph{urls.length === 1 ? "" : "s"} ready to submit.

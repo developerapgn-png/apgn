@@ -14,7 +14,7 @@ export default function Gallery({
   const [active, setActive] = useState(0);
   if (!images.length) {
     return (
-      <div className="flex min-h-[280px] items-center justify-center bg-black text-silver">
+      <div className="flex min-h-[280px] items-center justify-center rounded-xl bg-black text-silver">
         Photographs will appear here once uploaded.
       </div>
     );
@@ -24,7 +24,7 @@ export default function Gallery({
 
   return (
     <div>
-      <div className="relative aspect-[16/10] overflow-hidden bg-black">
+      <div className="relative aspect-[16/10] overflow-hidden rounded-xl bg-black">
         <Image
           src={optimizedImageUrl(current.url, 1400)}
           alt={current.alt || title}
@@ -33,7 +33,7 @@ export default function Gallery({
           sizes="(max-width: 768px) 100vw, 70vw"
           priority
         />
-        <p className="absolute bottom-3 right-3 bg-black/70 px-2 py-1 text-xs text-white">
+        <p className="absolute bottom-3 right-3 rounded-lg bg-black/70 px-2 py-1 text-xs text-white">
           {active + 1} / {images.length}
         </p>
       </div>
@@ -44,7 +44,7 @@ export default function Gallery({
               key={`${image.url}-${index}`}
               type="button"
               onClick={() => setActive(index)}
-              className={`relative h-16 w-24 shrink-0 overflow-hidden border ${
+              className={`relative h-16 w-24 shrink-0 overflow-hidden rounded-lg border ${
                 index === active ? "border-gold" : "border-line"
               }`}
               aria-label={`View image ${index + 1}`}

@@ -34,8 +34,8 @@ async function AdminToolsContent({
   return (
     <div className="space-y-6">
       <AdminPageHeader
-        title="Tools"
-        description="Use this page for extra website controls. When real listings are ready, you can remove every record that starts with Sample — in one step."
+        title="Remove sample content"
+        description="This page deletes leftover sample properties, projects and articles. Use it only when those sample records should no longer appear."
       />
       {params.removed ? <p className="text-sm text-green-800">Sample records removed.</p> : null}
       <section className="card p-5">

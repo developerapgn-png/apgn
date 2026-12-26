@@ -5,10 +5,11 @@ import { GeneralEnquiryForm } from "@/components/forms/EnquiryForms";
 import CategoryShowcase from "@/components/site/CategoryShowcase";
 import CollapsibleSection from "@/components/site/CollapsibleSection";
 import FeaturedShowcase from "@/components/site/FeaturedShowcase";
+import ProjectCard from "@/components/site/ProjectCard";
 import JsonLd from "@/components/site/JsonLd";
 import PageHero from "@/components/site/PageHero";
 import { defaultPage, pageExtra } from "@/lib/pages";
-import { getCategories, getFeaturedProperties, getLocations, getProjects, getSitePage, isDholeraEnabled } from "@/lib/queries";
+import { getCategories, getFeaturedProperties, getLocations, getProjects, getPublishedProperties, getSitePage, isDholeraEnabled } from "@/lib/queries";
 import { MEDIA } from "@/lib/media";
 import { pageMetadata } from "@/lib/seo";
 import { storedCopy } from "@/lib/seo-copy";
@@ -24,13 +25,15 @@ export async function generateMetadata() {
 }
 
 export default async function YeidaPage() {
-  const [page, categories, locations, featured, projects] = await Promise.all([
+  const [page, categories, locations, featured, published, projects] = await Promise.all([
     getSitePage("yeida"),
     getCategories(),
     getLocations("yeida"),
     getFeaturedProperties("yeida", 12),
+    getPublishedProperties("yeida", 12),
     getProjects("yeida"),
   ]);
+  const yeidaListings = featured.length ? featured : published;
 
   const places = locations.filter((location) => location.kind !== "state");
   const dholeraEnabled = await isDholeraEnabled();
@@ -118,8 +121,8 @@ export default async function YeidaPage() {
           <h2 className="headline">{pageExtra(page, "featured_heading")}</h2>
           <div className="mt-8">
             <FeaturedShowcase
-              properties={featured}
-              emptyTitle="No featured YEIDA listings yet"
+              properties={yeidaListings}
+              emptyTitle="No YEIDA listings yet"
               emptyDescription="Publish YEIDA properties from admin to populate this section."
             />
           </div>
@@ -137,14 +140,9 @@ export default async function YeidaPage() {
           </div>
           <div>
             <h2 className="headline">Related YEIDA projects</h2>
-            <div className="mt-6 divide-y divide-line">
+            <div className="mt-6 grid gap-5">
               {projects.length ? (
-                projects.slice(0, 5).map((project) => (
-                  <Link key={project.id} href={`/projects/${project.slug}`} className="flex items-center justify-between py-4 font-medium">
-                    {project.name}
-                    <ArrowUpRight className="h-4 w-4 text-gold-deep" />
-                  </Link>
-                ))
+                projects.slice(0, 4).map((project) => <ProjectCard key={project.id} project={project} />)
               ) : (
                 <p className="text-sm text-muted">Published YEIDA projects will appear here.</p>
               )}
@@ -176,7 +174,7 @@ export default async function YeidaPage() {
               Search YEIDA listings
             </Link>
           </div>
-          <div className="form-dark bg-[#141414] p-6 [&_span]:text-silver">
+          <div className="form-dark rounded-xl bg-black-raised p-6 [&_span]:text-silver">
             <GeneralEnquiryForm market="yeida" />
           </div>
         </div>

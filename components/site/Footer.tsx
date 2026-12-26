@@ -4,6 +4,7 @@ import { Mail, MapPin, Phone } from "lucide-react";
 import { WhatsAppIcon } from "@/components/site/BrandIcons";
 import SocialLinks from "@/components/site/SocialLinks";
 import { formatPhoneForTel } from "@/lib/format";
+import { buildPublicNav } from "@/lib/navigation";
 import { mapsSearchUrl } from "@/lib/seo";
 import { isHttpUrl } from "@/lib/social";
 import { defaultWhatsAppMessage, whatsappUrl } from "@/lib/whatsapp";
@@ -46,25 +47,30 @@ export default function Footer({
               <p className="mt-3 max-w-md text-sm leading-7 text-[#d5d0c6]">{settings.footer_text}</p>
             ) : null}
             <div className="mt-6">
-              <SocialLinks links={settings.social_links} />
+              <SocialLinks links={settings.social_links} branded />
             </div>
           </div>
 
           <div>
             <p className="eyebrow text-gold">Navigate</p>
             <ul className="mt-4 space-y-2 text-sm">
-              {navItems.map((item) => (
-                <li key={item.href}>
-                  <Link href={item.href} className="hover:text-gold">
-                    {item.label}
-                  </Link>
-                </li>
-              ))}
-              <li>
-                <Link href="/gallery" className="hover:text-gold">
-                  Photo gallery
-                </Link>
-              </li>
+              {buildPublicNav(navItems).flatMap((item) =>
+                item.children?.length
+                  ? item.children.map((child) => (
+                      <li key={child.href}>
+                        <Link href={child.href} className="hover:text-gold">
+                          {child.label}
+                        </Link>
+                      </li>
+                    ))
+                  : [
+                      <li key={item.href}>
+                        <Link href={item.href} className="hover:text-gold">
+                          {item.label}
+                        </Link>
+                      </li>,
+                    ],
+              )}
               <li>
                 <Link href="/compare" className="hover:text-gold">
                   Compare properties

@@ -44,7 +44,7 @@ export default function CollapsibleSection({
           aria-controls={panelId}
           aria-label={toggleLabel}
           onClick={toggle}
-          className="mt-1 flex h-11 w-11 shrink-0 items-center justify-center border border-gold/70 text-gold"
+          className="mt-1 flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-gold/70 text-gold"
         >
           <ChevronDown className={`h-5 w-5 transition-transform ${open ? "rotate-180" : ""}`} />
         </button>

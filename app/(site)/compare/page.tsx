@@ -64,7 +64,7 @@ async function CompareContent({
         <div className="container-wide">
           {selected.length >= 2 ? (
             <>
-              <div className="overflow-x-auto border border-line bg-white">
+              <div className="overflow-x-auto rounded-xl border border-line bg-white">
                 <table className="min-w-full text-left text-sm">
                   <thead>
                     <tr className="border-b border-line bg-card">
@@ -105,7 +105,7 @@ async function CompareContent({
 
               <div className="mt-10 grid gap-4 lg:grid-cols-3">
                 {insights.map((item) => (
-                  <article key={item.slug} className="border border-line bg-white p-5">
+                  <article key={item.slug} className="rounded-xl border border-line bg-white p-5">
                     <h2 className="text-xl font-medium">{item.title}</h2>
                     <p className="mt-4 text-sm font-medium text-gold-deep">Pros compared with the others</p>
                     <ul className="mt-2 list-disc space-y-2 pl-5 text-sm leading-6 text-muted">
@@ -136,7 +136,7 @@ async function CompareContent({
             </p>
             <div className="mt-6 grid gap-3">
               {published.map((property) => (
-                <div key={property.id} className="flex flex-wrap items-center justify-between gap-3 border border-line bg-white p-4">
+                <div key={property.id} className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-line bg-white p-4">
                   <div>
                     <Link href={`/properties/${property.slug}`} className="font-medium">
                       {property.title}

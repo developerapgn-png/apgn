@@ -4,7 +4,8 @@ import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Check, ChevronDown, Menu, X } from "lucide-react";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type RefObject } from "react";
+import { buildPublicNav, isNavActive, type PublicNavItem } from "@/lib/navigation";
 import type { SiteSettings } from "@/lib/types";
 
 const FARIDABAD_SITE = "https://anupamproperties.com";
@@ -17,18 +18,24 @@ export default function Header({
   navItems: { href: string; label: string }[];
 }) {
   const pathname = usePathname();
+  const items = buildPublicNav(navItems);
   const isHome = pathname === "/";
   const [open, setOpen] = useState(false);
   const [officeOpen, setOfficeOpen] = useState(false);
+  const [servicesOpen, setServicesOpen] = useState(false);
+  const [mobileServicesOpen, setMobileServicesOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
   const [atTop, setAtTop] = useState(true);
   const [pathForState, setPathForState] = useState(pathname);
   const officeMenuRef = useRef<HTMLDivElement>(null);
+  const servicesMenuRef = useRef<HTMLDivElement>(null);
 
   if (pathname !== pathForState) {
     setPathForState(pathname);
     setOpen(false);
     setOfficeOpen(false);
+    setServicesOpen(false);
+    setMobileServicesOpen(false);
     setScrolled(false);
     setAtTop(true);
   }
@@ -63,16 +70,31 @@ export default function Header({
   }, [isHome, pathname]);
 
   useEffect(() => {
-    if (!officeOpen) return;
+    if (!open) return;
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") {
+        setOpen(false);
+        setMobileServicesOpen(false);
+      }
+    };
+    document.addEventListener("keydown", onKeyDown);
+    return () => document.removeEventListener("keydown", onKeyDown);
+  }, [open]);
+
+  useEffect(() => {
+    if (!officeOpen && !servicesOpen) return;
 
     const onPointerDown = (event: MouseEvent | TouchEvent) => {
       const target = event.target;
-      if (target instanceof Node && !officeMenuRef.current?.contains(target)) {
-        setOfficeOpen(false);
-      }
+      if (!(target instanceof Node)) return;
+      if (officeOpen && !officeMenuRef.current?.contains(target)) setOfficeOpen(false);
+      if (servicesOpen && !servicesMenuRef.current?.contains(target)) setServicesOpen(false);
     };
     const onKeyDown = (event: KeyboardEvent) => {
-      if (event.key === "Escape") setOfficeOpen(false);
+      if (event.key === "Escape") {
+        setOfficeOpen(false);
+        setServicesOpen(false);
+      }
     };
 
     document.addEventListener("mousedown", onPointerDown);
@@ -83,39 +105,36 @@ export default function Header({
       document.removeEventListener("touchstart", onPointerDown);
       document.removeEventListener("keydown", onKeyDown);
     };
-  }, [officeOpen]);
+  }, [officeOpen, servicesOpen]);
 
-  const overlay = isHome && !scrolled && !open;
-  const light = overlay;
-  const blend = light && atTop;
+  const overlay = isHome && !scrolled;
+  const light = false;
+  const blend = overlay && atTop;
+
+  function closeMenus() {
+    setOpen(false);
+    setOfficeOpen(false);
+    setServicesOpen(false);
+    setMobileServicesOpen(false);
+  }
 
   return (
     <header
       className={`sticky top-0 z-40 ${
-        light
-          ? blend
-            ? "bg-transparent text-ink"
-            : "text-ink"
+        overlay
+          ? blend && !open
+            ? "bg-transparent text-white"
+            : "bg-black/55 text-white"
           : "border-b border-white/10 bg-black text-white"
       }`}
     >
-      {light && !blend ? (
-        <div aria-hidden className="pointer-events-none absolute inset-0 overflow-hidden">
-          <div className="absolute left-0 top-0 h-[100dvh] w-full bg-white">
-            <div className="absolute inset-0 bg-[radial-gradient(circle_at_top_left,rgba(196,163,90,0.16),transparent_42%),radial-gradient(circle_at_85%_20%,rgba(196,163,90,0.12),transparent_36%)]" />
-          </div>
-        </div>
-      ) : null}
       <div className="container-wide relative flex items-center justify-between gap-2 py-3 sm:gap-4">
         <div className="flex min-w-0 items-center gap-2 sm:gap-3">
           <Link
             href="/"
             className="shrink-0"
             aria-label={`${settings.business_name} home`}
-            onClick={() => {
-              setOpen(false);
-              setOfficeOpen(false);
-            }}
+            onClick={closeMenus}
           >
             <Image
               src={light ? "/brand-logo-black.png" : "/brand-logo-white.png"}
@@ -130,10 +149,7 @@ export default function Header({
             <Link
               href="/"
               className="brand-wordmark block whitespace-nowrap text-[0.8rem] leading-none min-[390px]:text-[0.95rem] sm:text-[1.2rem]"
-              onClick={() => {
-                setOpen(false);
-                setOfficeOpen(false);
-              }}
+              onClick={closeMenus}
             >
               Anupam Properties
             </Link>
@@ -147,6 +163,7 @@ export default function Header({
               aria-controls="office-switcher"
               onClick={() => {
                 setOpen(false);
+                setServicesOpen(false);
                 setOfficeOpen((value) => !value);
               }}
             >
@@ -189,39 +206,26 @@ export default function Header({
           </div>
         </div>
 
-        <nav className="hidden items-center gap-6 lg:flex" aria-label="Primary">
-          {navItems.map((item) => {
-            const active =
-              item.href === "/"
-                ? pathname === "/"
-                : pathname === item.href || pathname.startsWith(`${item.href}/`);
-            return (
-              <Link
-                key={item.href}
-                href={item.href}
-                className={`relative py-2 text-sm transition-colors ${
-                  active
-                    ? light
-                      ? "text-gold-deep"
-                      : "text-gold"
-                    : light
-                      ? "text-ink hover:text-gold-deep"
-                      : "text-white hover:text-gold"
-                }`}
-              >
-                {item.label}
-                <span
-                  className={`absolute inset-x-0 -bottom-0.5 h-px origin-left bg-gold transition-transform duration-300 ${
-                    active ? "scale-x-100" : "scale-x-0"
-                  }`}
-                />
-              </Link>
-            );
-          })}
+        <nav className="hidden items-center gap-4 xl:gap-5 lg:flex" aria-label="Primary">
+          {items.map((item) => (
+            <DesktopNavItem
+              key={item.label}
+              item={item}
+              pathname={pathname}
+              light={light}
+              servicesOpen={servicesOpen}
+              servicesMenuRef={servicesMenuRef}
+              onToggleServices={() => {
+                setOfficeOpen(false);
+                setServicesOpen((value) => !value);
+              }}
+              onNavigate={closeMenus}
+            />
+          ))}
         </nav>
 
         <div className="flex items-center gap-2">
-          <Link href="/contact" className="inline-flex">
+          <Link href="/contact" className="inline-flex" onClick={closeMenus}>
             <span className="btn btn-gold header-enquire">Enquire</span>
           </Link>
           <button
@@ -233,6 +237,7 @@ export default function Header({
             aria-controls="mobile-nav"
             onClick={() => {
               setOfficeOpen(false);
+              setServicesOpen(false);
               setOpen((value) => !value);
             }}
           >
@@ -243,30 +248,166 @@ export default function Header({
       </div>
 
       {open ? (
-        <nav id="mobile-nav" className="border-t border-white/10 lg:hidden" aria-label="Mobile">
+        <nav
+          id="mobile-nav"
+          className="absolute inset-x-0 top-full z-50 max-h-[calc(100svh-7.75rem)] overflow-y-auto border-t border-white/10 bg-black shadow-lg lg:hidden"
+          aria-label="Mobile"
+        >
           <div className="container-wide flex flex-col py-3">
-            {navItems.map((item) => {
-              const active =
-                item.href === "/"
-                  ? pathname === "/"
-                  : pathname === item.href || pathname.startsWith(`${item.href}/`);
+            {items.map((item) => {
+              if (item.children?.length) {
+                const childActive = item.children.some((child) => isNavActive(pathname, child.href));
+                return (
+                  <div key={item.label} className="border-b border-white/10">
+                    <button
+                      type="button"
+                      className={`flex w-full items-center justify-between py-3 text-left text-sm ${
+                        childActive ? "text-gold" : "text-white"
+                      }`}
+                      aria-expanded={mobileServicesOpen}
+                      onClick={() => setMobileServicesOpen((value) => !value)}
+                    >
+                      {item.label}
+                      <ChevronDown className={`h-4 w-4 transition-transform ${mobileServicesOpen ? "rotate-180" : ""}`} />
+                    </button>
+                    {mobileServicesOpen ? (
+                      <div className="pb-3 pl-3">
+                        {item.children.map((child) => (
+                          <Link
+                            key={child.href}
+                            href={child.href}
+                            className={`block py-2 text-sm ${
+                              isNavActive(pathname, child.href) ? "text-gold" : "text-white/85"
+                            }`}
+                            onClick={closeMenus}
+                          >
+                            {child.label}
+                          </Link>
+                        ))}
+                      </div>
+                    ) : null}
+                  </div>
+                );
+              }
+
+              const active = isNavActive(pathname, item.href);
               return (
                 <Link
                   key={item.href}
                   href={item.href}
                   className={`border-b border-white/10 py-3 text-sm ${active ? "text-gold" : "text-white"}`}
-                  onClick={() => setOpen(false)}
+                  onClick={closeMenus}
                 >
                   {item.label}
                 </Link>
               );
             })}
-            <Link href="/contact" className="btn btn-gold mt-4" onClick={() => setOpen(false)}>
+            <Link href="/contact" className="btn btn-gold mt-4" onClick={closeMenus}>
               Enquire
             </Link>
           </div>
         </nav>
       ) : null}
     </header>
+  );
+}
+
+function DesktopNavItem({
+  item,
+  pathname,
+  light,
+  servicesOpen,
+  servicesMenuRef,
+  onToggleServices,
+  onNavigate,
+}: {
+  item: PublicNavItem;
+  pathname: string;
+  light: boolean;
+  servicesOpen: boolean;
+  servicesMenuRef: RefObject<HTMLDivElement | null>;
+  onToggleServices: () => void;
+  onNavigate: () => void;
+}) {
+  const active = item.children?.length
+    ? item.children.some((child) => isNavActive(pathname, child.href))
+    : isNavActive(pathname, item.href);
+  const tone = active
+    ? light
+      ? "text-gold-deep"
+      : "text-gold"
+    : light
+      ? "text-ink hover:text-gold-deep"
+      : "text-white hover:text-gold";
+
+  if (item.children?.length) {
+    return (
+      <div className="relative" ref={servicesMenuRef}>
+        <button
+          type="button"
+          className={`relative inline-flex items-center gap-1 py-2 text-[0.82rem] transition-colors xl:text-sm ${tone}`}
+          aria-expanded={servicesOpen}
+          aria-haspopup="menu"
+          aria-controls="services-menu"
+          onClick={onToggleServices}
+        >
+          {item.label}
+          <ChevronDown className={`h-3.5 w-3.5 transition-transform ${servicesOpen ? "rotate-180" : ""}`} />
+          <span
+            className={`absolute inset-x-0 -bottom-0.5 h-px origin-left bg-gold transition-transform duration-300 ${
+              active ? "scale-x-100" : "scale-x-0"
+            }`}
+          />
+        </button>
+        {servicesOpen ? (
+          <div
+            id="services-menu"
+            role="menu"
+            aria-label="Services"
+            className={`absolute left-0 top-[calc(100%+0.45rem)] z-50 min-w-[17.5rem] border py-1 shadow-lg ${
+              light ? "border-line bg-white text-ink" : "border-white/10 bg-black text-white"
+            }`}
+          >
+            {item.children.map((child) => {
+              const childActive = isNavActive(pathname, child.href);
+              return (
+                <Link
+                  key={child.href}
+                  href={child.href}
+                  role="menuitem"
+                  className={`block whitespace-nowrap px-4 py-2.5 text-sm ${
+                    childActive
+                      ? light
+                        ? "bg-soft text-gold-deep"
+                        : "bg-white/10 text-gold"
+                      : light
+                        ? "hover:bg-soft"
+                        : "hover:bg-white/10 hover:text-gold"
+                  }`}
+                  onClick={onNavigate}
+                >
+                  {child.label}
+                </Link>
+              );
+            })}
+          </div>
+        ) : null}
+      </div>
+    );
+  }
+
+  return (
+    <Link
+      href={item.href}
+      className={`relative py-2 text-[0.82rem] transition-colors xl:text-sm ${tone}`}
+      onClick={onNavigate}
+    >
+      {item.label}
+      <span
+        className={`absolute inset-x-0 -bottom-0.5 h-px origin-left bg-gold transition-transform duration-300 ${
+          active ? "scale-x-100" : "scale-x-0"
+        }`}
+      />
+    </Link>
   );
 }

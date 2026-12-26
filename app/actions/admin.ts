@@ -6,7 +6,8 @@ import { requireAdmin } from "@/lib/auth";
 import { deleteCloudinaryImage } from "@/lib/cloudinary";
 import { sendEnquiryAlert } from "@/lib/email";
 import { slugify } from "@/lib/format";
-import { defaultPage } from "@/lib/pages";
+import { parseOfficePhotos, serializeOfficePhotos, type OfficePhoto } from "@/lib/office-gallery";
+import { defaultPage, mergePage } from "@/lib/pages";
 import { normalizeAlertEmail } from "@/lib/private-settings";
 import { revalidatePublicContent } from "@/lib/revalidate";
 import { sanitizeRichText } from "@/lib/sanitize-html";
@@ -41,6 +42,7 @@ function refreshAdmin(path: string) {
   revalidatePath("/admin/pages");
   revalidatePath("/admin/account");
   revalidatePath("/admin/tools");
+  revalidatePath("/admin/gallery");
 }
 
 function idsFrom(formData: FormData) {
@@ -331,6 +333,25 @@ export async function deleteProject(formData: FormData) {
   redirect("/admin/projects");
 }
 
+export async function saveProjectMedia(formData: FormData) {
+  const { supabase } = await requireAdmin();
+  const id = str(formData, "id");
+  const kind = str(formData, "kind");
+  const url = str(formData, "url");
+  if (!id || (kind !== "logo" && kind !== "cover")) {
+    throw new Error("Unable to save this project photograph.");
+  }
+  if (!isAllowedImageUrl(url)) throw new Error("Enter a valid image URL.");
+
+  const payload =
+    kind === "logo"
+      ? { logo_url: url, logo_public_id: optional(formData, "public_id") }
+      : { cover_image_url: url, cover_image_public_id: optional(formData, "public_id") };
+  const { error } = await supabase.from("projects").update(payload).eq("id", id);
+  if (error) throw new Error(error.message);
+  refreshAdmin(`/admin/projects/${id}`);
+}
+
 export async function addProjectImage(formData: FormData) {
   const { supabase } = await requireAdmin();
   const projectId = str(formData, "project_id");
@@ -340,9 +361,11 @@ export async function addProjectImage(formData: FormData) {
     .eq("project_id", projectId)
     .order("sort_order", { ascending: false })
     .limit(1);
+  const imageUrl = str(formData, "url");
+  if (!isAllowedImageUrl(imageUrl)) throw new Error("Enter a valid image URL.");
   const { error } = await supabase.from("project_images").insert({
     project_id: projectId,
-    url: str(formData, "url"),
+    url: imageUrl,
     public_id: optional(formData, "public_id"),
     alt: optional(formData, "alt"),
     sort_order: (existing?.[0]?.sort_order || 0) + 1,
@@ -563,7 +586,11 @@ export async function saveSitePage(formData: FormData) {
   const slug = str(formData, "slug");
   const fallback = defaultPage(slug);
   if (!fallback) throw new Error("Unknown page.");
-  const extras: Record<string, string> = { ...fallback.extras };
+  const { data: existing } = await supabase.from("site_pages").select("extras").eq("slug", slug).maybeSingle();
+  const extras: Record<string, string> = {
+    ...fallback.extras,
+    ...((existing?.extras && typeof existing.extras === "object" ? existing.extras : {}) as Record<string, string>),
+  };
   for (const [key, value] of formData.entries()) {
     if (key.startsWith("extra_")) extras[key.slice(6)] = String(value || "").trim();
   }
@@ -588,6 +615,81 @@ export async function saveSitePage(formData: FormData) {
   if (error) throw new Error(error.message);
   refreshAdmin("/admin/pages");
   redirect(`/admin/pages/${slug}?saved=1`);
+}
+
+async function readOfficePhotos(supabase: Awaited<ReturnType<typeof requireAdmin>>["supabase"]) {
+  const { data } = await supabase.from("site_pages").select("*").eq("slug", "gallery").maybeSingle();
+  const page = mergePage("gallery", data);
+  return { page, photos: parseOfficePhotos(page.extras.office_photos) };
+}
+
+async function writeOfficePhotos(
+  supabase: Awaited<ReturnType<typeof requireAdmin>>["supabase"],
+  photos: OfficePhoto[],
+) {
+  const { page } = await readOfficePhotos(supabase);
+  const extras = { ...page.extras, office_photos: serializeOfficePhotos(photos) };
+  const { error } = await supabase.from("site_pages").upsert({
+    id: "gallery",
+    slug: "gallery",
+    path: page.path,
+    name: page.name,
+    nav_label: page.nav_label,
+    show_in_nav: page.show_in_nav,
+    nav_order: page.nav_order,
+    eyebrow: page.eyebrow,
+    title: page.title,
+    description: page.description,
+    body: page.body,
+    hero_image_url: page.hero_image_url,
+    seo_title: page.seo_title,
+    seo_description: page.seo_description,
+    extras,
+  });
+  if (error) throw new Error(error.message);
+}
+
+export async function addOfficeGalleryPhoto(input: { url: string; publicId: string; title?: string }) {
+  const { supabase } = await requireAdmin();
+  const url = input.url.trim();
+  if (!url) throw new Error("Photograph URL is missing.");
+  const { photos } = await readOfficePhotos(supabase);
+  photos.push({
+    id: crypto.randomUUID(),
+    url,
+    public_id: input.publicId || null,
+    alt: input.title?.trim() || "Anupam Properties office photograph",
+    title: input.title?.trim() || "Office photograph",
+  });
+  await writeOfficePhotos(supabase, photos);
+  refreshAdmin("/admin/gallery");
+}
+
+export async function updateOfficeGalleryPhoto(formData: FormData) {
+  const { supabase } = await requireAdmin();
+  const id = str(formData, "id");
+  const title = str(formData, "title") || "Office photograph";
+  const { photos } = await readOfficePhotos(supabase);
+  const next = photos.map((photo) =>
+    photo.id === id ? { ...photo, title, alt: title } : photo,
+  );
+  await writeOfficePhotos(supabase, next);
+  refreshAdmin("/admin/gallery");
+  redirect("/admin/gallery?saved=1");
+}
+
+export async function deleteOfficeGalleryPhoto(formData: FormData) {
+  const { supabase } = await requireAdmin();
+  const id = str(formData, "id");
+  const { photos } = await readOfficePhotos(supabase);
+  const photo = photos.find((item) => item.id === id);
+  await writeOfficePhotos(
+    supabase,
+    photos.filter((item) => item.id !== id),
+  );
+  await deleteCloudinaryImage(photo?.public_id);
+  refreshAdmin("/admin/gallery");
+  redirect("/admin/gallery?saved=1");
 }
 
 export async function removeSampleContent() {

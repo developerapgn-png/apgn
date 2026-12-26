@@ -4,6 +4,7 @@ import {
   saveBlogCategory,
   savePropertyCategory,
 } from "@/app/actions/admin";
+import AdminHowTo from "@/components/admin/AdminHowTo";
 import AdminPageHeader from "@/components/admin/AdminPageHeader";
 import AdminSuspense from "@/components/admin/AdminSuspense";
 import ConfirmSubmit from "@/components/admin/ConfirmSubmit";
@@ -39,8 +40,15 @@ async function CategoriesContent({
   return (
     <div className="space-y-8">
       <AdminPageHeader
-        title="Categories"
-        description="Add or rename property types and blog categories. These names are used when staff add listings and articles, and when buyers filter the website."
+        title="Property types"
+        description="These are the types buyers can filter by, such as residential plots or flats. Article types are listed further down."
+      />
+      <AdminHowTo
+        steps={[
+          "Add a property type only if the website needs a new filter.",
+          "Use a clear name, such as Residential plots.",
+          "Article types are used when writing blog posts.",
+        ]}
       />
 
       <form action={savePropertyCategory} className="card grid gap-3 p-5 md:grid-cols-2">

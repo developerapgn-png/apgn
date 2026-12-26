@@ -4,7 +4,7 @@ import { cloudinaryFolder, getCloudinary } from "@/lib/cloudinary";
 import { hasCloudinaryEnv } from "@/lib/env";
 import { isSameOrigin } from "@/lib/security";
 
-const ALLOWED = new Set(["properties", "projects", "blogs", "settings", "pages"]);
+const ALLOWED = new Set(["properties", "projects", "blogs", "settings", "pages", "gallery"]);
 
 export async function POST(request: Request) {
   if (!isSameOrigin(request)) {

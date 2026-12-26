@@ -1,4 +1,5 @@
 import { sendTestEnquiryAlert } from "@/app/actions/admin";
+import AdminHowTo from "@/components/admin/AdminHowTo";
 import AdminPageHeader from "@/components/admin/AdminPageHeader";
 import AdminSuspense from "@/components/admin/AdminSuspense";
 import HashScroll from "@/components/admin/HashScroll";
@@ -43,9 +44,18 @@ async function AdminSettingsContent({
     <div>
       <HashScroll />
       <AdminPageHeader
-        title="Settings"
-        description="Update the business name, phone numbers, WhatsApp, office addresses, maps, social links, enquiry alerts and footer text used across the website."
+        title="Phone and office"
+        description="Update the phone numbers, WhatsApp, office addresses, maps, social links and enquiry email used across the website."
       />
+      <div className="mt-4">
+        <AdminHowTo
+          steps={[
+            "Change only the details that should appear on the website.",
+            "Put one phone number on each line.",
+            "Click Save settings at the bottom when you are finished.",
+          ]}
+        />
+      </div>
       {params.saved ? <p className="mt-3 text-sm text-green-800">Settings saved.</p> : null}
       {params.alert === "sent" ? (
         <p className="mt-3 text-sm text-green-800">Test enquiry alert sent.</p>

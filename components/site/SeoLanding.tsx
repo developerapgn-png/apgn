@@ -85,7 +85,7 @@ export default function SeoLanding({
               ))}
             </div>
           </div>
-          <div className="bg-card p-6">
+          <div className="rounded-xl bg-card p-6">
             <h2 className="text-2xl font-medium">Send a requirement</h2>
             <p className="mt-2 text-sm leading-7 text-muted">
               Share the location, plot size or budget you want to discuss. The Greater Noida team will respond with the published contact details.

@@ -7,7 +7,7 @@ import { formatPhoneForTel } from "@/lib/format";
 import { MEDIA } from "@/lib/media";
 import { pageExtra } from "@/lib/pages";
 import { getSitePage, getSiteSettings } from "@/lib/queries";
-import { mapsSearchUrl, pageMetadata } from "@/lib/seo";
+import { mapsEmbedUrl, mapsSearchUrl, pageMetadata } from "@/lib/seo";
 import { isHttpUrl } from "@/lib/social";
 import { defaultWhatsAppMessage, whatsappUrl } from "@/lib/whatsapp";
 
@@ -36,6 +36,71 @@ export default async function ContactPage() {
       />
 
       <section className="section">
+        <div className="container-wide">
+          <p className="eyebrow">{pageExtra(page, "info_eyebrow")}</p>
+          <h2 className="headline mt-3">{pageExtra(page, "info_heading")}</h2>
+          <div className="mt-8 grid gap-4 md:grid-cols-2">
+            <div className="rounded-xl border border-line bg-card p-6">
+              <p className="text-sm font-medium text-gold-deep">Phone numbers</p>
+              <ul className="mt-4 space-y-3">
+                {settings.phones.map((phone) => (
+                  <li key={phone}>
+                    <a
+                      href={`tel:${formatPhoneForTel(phone)}`}
+                      className="inline-flex items-center gap-2 text-base hover:text-gold-deep"
+                    >
+                      <Phone className="h-4 w-4 text-gold-deep" />
+                      {phone}
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            </div>
+            <div className="rounded-xl border border-line bg-card p-6">
+              <p className="text-sm font-medium text-gold-deep">Email and WhatsApp</p>
+              <ul className="mt-4 space-y-3">
+                <li>
+                  <a
+                    href={`mailto:${settings.email}`}
+                    className="inline-flex items-center gap-2 break-all text-base hover:text-gold-deep"
+                  >
+                    <Mail className="h-4 w-4 shrink-0 text-gold-deep" />
+                    {settings.email}
+                  </a>
+                </li>
+                <li>
+                  <a
+                    href={wa}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-2 text-base hover:text-gold-deep"
+                  >
+                    <WhatsAppIcon className="h-4 w-4 text-gold-deep" />
+                    WhatsApp {settings.whatsapp_number}
+                  </a>
+                </li>
+              </ul>
+              <a href={wa} target="_blank" rel="noopener noreferrer" className="btn btn-gold mt-6">
+                <WhatsAppIcon className="h-4 w-4" />
+                Chat on WhatsApp
+              </a>
+            </div>
+          </div>
+          <div className="mt-4 rounded-xl border border-line bg-card p-6">
+            <p className="text-sm font-medium text-gold-deep">Social media</p>
+            <div className="mt-4">
+              <SocialLinks links={settings.social_links} tone="light" labeled />
+            </div>
+            {settings.business_hours ? (
+              <p className="mt-5 text-sm text-muted">{settings.business_hours}</p>
+            ) : (
+              <p className="mt-5 text-sm text-muted">Office hours will be published once confirmed.</p>
+            )}
+          </div>
+        </div>
+      </section>
+
+      <section className="pb-16">
         <div className="container-wide grid gap-8 lg:grid-cols-2">
           <OfficePanel
             label={settings.primary_office_label}
@@ -57,40 +122,8 @@ export default async function ContactPage() {
       </section>
 
       <section className="bg-black py-16 text-white">
-        <div className="container-wide grid gap-10 lg:grid-cols-2">
-          <div>
-            <p className="eyebrow text-gold">{pageExtra(page, "info_eyebrow")}</p>
-            <h2 className="headline mt-3">{pageExtra(page, "info_heading")}</h2>
-            <ul className="mt-8 space-y-3">
-              {settings.phones.map((phone) => (
-                <li key={phone}>
-                  <a href={`tel:${formatPhoneForTel(phone)}`} className="inline-flex items-center gap-2 hover:text-gold">
-                    <Phone className="h-4 w-4 text-gold" />
-                    {phone}
-                  </a>
-                </li>
-              ))}
-              <li>
-                <a href={`mailto:${settings.email}`} className="inline-flex items-center gap-2 hover:text-gold">
-                  <Mail className="h-4 w-4 text-gold" />
-                  {settings.email}
-                </a>
-              </li>
-            </ul>
-            {settings.business_hours ? (
-              <p className="mt-6 text-sm text-silver">{settings.business_hours}</p>
-            ) : (
-              <p className="mt-6 text-sm text-silver">Office hours will be published once confirmed.</p>
-            )}
-            <div className="mt-6">
-              <SocialLinks links={settings.social_links} />
-            </div>
-            <a href={wa} target="_blank" rel="noopener noreferrer" className="btn btn-gold mt-8">
-              <WhatsAppIcon className="h-4 w-4" />
-              WhatsApp
-            </a>
-          </div>
-          <div className="form-dark bg-[#141414] p-6 [&_span]:text-silver">
+        <div className="container-wide max-w-3xl">
+          <div className="form-dark rounded-xl bg-black-raised p-6 [&_span]:text-silver">
             <h2 className="text-2xl font-medium">{pageExtra(page, "form_heading")}</h2>
             <div className="mt-5">
               <GeneralEnquiryForm />
@@ -118,7 +151,7 @@ function OfficePanel({
   mapCta: string;
 }) {
   return (
-    <div className="bg-card p-6 md:p-8">
+    <div className="rounded-xl bg-card p-6 md:p-8">
       <p className="eyebrow">{label}</p>
       <p className="mt-4 flex gap-2 leading-7">
         <MapPin className="mt-1 h-4 w-4 shrink-0 text-gold-deep" />
@@ -132,9 +165,13 @@ function OfficePanel({
       >
         {mapCta}
       </a>
-      {isHttpUrl(embedUrl) ? (
-        <iframe title={mapTitle} src={embedUrl!} className="mt-5 h-56 w-full border border-line" loading="lazy" />
-      ) : null}
+      <iframe
+        title={mapTitle}
+        src={isHttpUrl(embedUrl) ? embedUrl! : mapsEmbedUrl(address)}
+        className="mt-5 h-56 w-full rounded-xl border border-line"
+        loading="lazy"
+        referrerPolicy="no-referrer-when-downgrade"
+      />
     </div>
   );
 }

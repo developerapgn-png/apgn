@@ -18,14 +18,12 @@ export default function CategoryShowcase({
   if (!categories.length) return null;
 
   return (
-    <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-6">
+    <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
       {categories.map((category, index) => (
         <Link
           key={category.slug}
           href={category.href}
-          className={`group relative isolate flex min-h-[300px] overflow-hidden bg-black text-white sm:min-h-[340px] ${
-            index < 2 ? "xl:col-span-3 xl:min-h-[420px]" : "xl:col-span-2 xl:min-h-[360px]"
-          }`}
+          className="group relative isolate flex min-h-[300px] overflow-hidden rounded-xl bg-black text-white sm:min-h-[320px]"
         >
           <Image
             src={categoryImage(category.slug)}
@@ -34,7 +32,7 @@ export default function CategoryShowcase({
             className="object-cover transition-transform duration-700 group-hover:scale-105"
             sizes="(max-width: 640px) 100vw, (max-width: 1280px) 50vw, 33vw"
           />
-          <span className="absolute inset-0 bg-gradient-to-t from-black via-black/45 to-black/10" />
+          <span className="absolute inset-0 bg-[linear-gradient(180deg,transparent_42%,rgb(22_22_22_/_0.72)_100%)]" />
           <span className="relative mt-auto flex w-full flex-col p-5">
             <span className="text-xs text-gold">0{index + 1}</span>
             <span className="mt-2 text-xl font-medium leading-snug">{category.name}</span>

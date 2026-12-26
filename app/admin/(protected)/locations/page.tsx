@@ -1,4 +1,5 @@
 import { deleteLocation, deleteMarket, saveLocation, saveMarket, toggleLocationPublished } from "@/app/actions/admin";
+import AdminHowTo from "@/components/admin/AdminHowTo";
 import AdminPageHeader from "@/components/admin/AdminPageHeader";
 import AdminSuspense from "@/components/admin/AdminSuspense";
 import ConfirmSubmit from "@/components/admin/ConfirmSubmit";
@@ -40,8 +41,15 @@ async function AdminLocationsContent({
   return (
     <div className="space-y-8">
       <AdminPageHeader
-        title="Locations"
-        description="Add markets, cities, sectors and localities. These names appear on listings and location pages. Website addresses are created from the name."
+        title="Areas and sectors"
+        description="These names appear when staff add a listing and when buyers filter the website. Add a city, sector or locality here."
+      />
+      <AdminHowTo
+        steps={[
+          "Use the location form to add a sector or city.",
+          "Choose the market, type the name, then save.",
+          "Hide a location if it should not appear on the website.",
+        ]}
       />
 
       <form action={saveMarket} className="card grid gap-3 p-5 md:grid-cols-2">

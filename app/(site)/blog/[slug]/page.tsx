@@ -1,13 +1,14 @@
 import Image from "next/image";
-import Link from "next/link";
 import { Suspense } from "react";
 import { notFound } from "next/navigation";
+import BlogCard from "@/components/site/BlogCard";
 import Breadcrumbs from "@/components/site/Breadcrumbs";
 import JsonLd from "@/components/site/JsonLd";
 import RichContent from "@/components/site/RichContent";
 import ShareArticle from "@/components/site/ShareArticle";
 import { optimizedImageUrl } from "@/lib/image-url";
 import { formatDate } from "@/lib/format";
+import { blogCoverUrl } from "@/lib/media";
 import { getBlogBySlug, getBlogs } from "@/lib/queries";
 import { stripHtml } from "@/lib/sanitize-html";
 import { pageMetadata } from "@/lib/seo";
@@ -81,29 +82,25 @@ async function BlogDetail({ params }: { params: Promise<{ slug: string }> }) {
           {post.author_name ? ` · ${post.author_name}` : ""}
         </p>
         <h1 className="headline mt-3">{post.title}</h1>
-        {post.featured_image_url ? (
-          <div className="relative mt-8 aspect-[16/9] overflow-hidden bg-black">
-            <Image
-              src={optimizedImageUrl(post.featured_image_url, 1400)}
-              alt={post.title}
-              fill
-              className="object-cover"
-              sizes="(max-width: 768px) 100vw, 80vw"
-              priority
-            />
-          </div>
-        ) : null}
+        <div className="relative mt-8 aspect-[16/9] overflow-hidden rounded-xl bg-black">
+          <Image
+            src={optimizedImageUrl(blogCoverUrl(post.featured_image_url), 1400)}
+            alt={post.title}
+            fill
+            className="object-cover"
+            sizes="(max-width: 768px) 100vw, 80vw"
+            priority
+          />
+        </div>
         {post.excerpt ? <p className="mt-6 text-lg leading-8 text-muted">{post.excerpt}</p> : null}
         <ShareArticle title={post.title} path={`/blog/${post.slug}`} />
         <RichContent value={post.content} className="mt-6 leading-8" />
         {related.length ? (
           <div className="mt-14">
             <h2 className="text-2xl font-medium">Related posts</h2>
-            <div className="mt-5 divide-y divide-line border-y border-line">
+            <div className="mt-5 grid gap-5">
               {related.map((item) => (
-                <Link key={item.id} href={`/blog/${item.slug}`} className="block py-4 font-medium">
-                  {item.title}
-                </Link>
+                <BlogCard key={item.id} post={item} />
               ))}
             </div>
           </div>

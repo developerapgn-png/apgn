@@ -5,6 +5,7 @@ import { GeneralEnquiryForm } from "@/components/forms/EnquiryForms";
 import EmptyState from "@/components/site/EmptyState";
 import FeaturedShowcase from "@/components/site/FeaturedShowcase";
 import PageHero from "@/components/site/PageHero";
+import ProjectCard from "@/components/site/ProjectCard";
 import { pageExtra } from "@/lib/pages";
 import { notFound } from "next/navigation";
 import { getFeaturedProperties, getLocations, getProjects, getSitePage, isDholeraEnabled } from "@/lib/queries";
@@ -44,7 +45,7 @@ export default async function DholeraPage() {
       <section className="grid lg:grid-cols-2">
         <div className="relative min-h-[380px] overflow-hidden bg-black">
           <Image src={MEDIA.dholera} alt="" fill className="object-cover" sizes="50vw" />
-          <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/20 to-transparent" />
+          <div className="absolute inset-0 bg-[linear-gradient(180deg,transparent_50%,rgb(22_22_22_/_0.45)_100%)]" />
         </div>
         <div className="bg-black px-6 py-12 text-white md:px-12">
           <p className="eyebrow text-gold">{page.eyebrow || "Dholera"}</p>
@@ -93,14 +94,9 @@ export default async function DholeraPage() {
       <section className="section">
         <div className="container-wide">
           <h2 className="headline">{pageExtra(page, "projects_heading")}</h2>
-          <div className="mt-8 grid gap-4 md:grid-cols-2">
+          <div className="mt-8 grid gap-5 md:grid-cols-2">
             {projects.length ? (
-              projects.map((project) => (
-                <Link key={project.id} href={`/projects/${project.slug}`} className="border-t border-line py-5">
-                  <p className="text-xl font-medium">{project.name}</p>
-                  <p className="mt-1 text-sm text-muted">{project.locations?.name || "Dholera"}</p>
-                </Link>
-              ))
+              projects.map((project) => <ProjectCard key={project.id} project={project} />)
             ) : (
               <div className="md:col-span-2">
                 <EmptyState
@@ -120,7 +116,7 @@ export default async function DholeraPage() {
             <h2 className="headline mt-3">{pageExtra(page, "enquiry_heading")}</h2>
             <p className="mt-3 text-sm leading-7 text-silver">{pageExtra(page, "enquiry_text")}</p>
           </div>
-          <div className="form-dark bg-[#141414] p-6 [&_span]:text-silver">
+          <div className="form-dark rounded-xl bg-black-raised p-6 [&_span]:text-silver">
             <GeneralEnquiryForm market="dholera" />
           </div>
         </div>

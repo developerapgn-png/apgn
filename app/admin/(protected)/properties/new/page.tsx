@@ -25,7 +25,7 @@ async function NewPropertyContent() {
     <div>
       <AdminPageHeader
         title="Add property"
-        description="Fill the listing details in simple language. The website address is created from the title. You can add photographs before the first save."
+        description="Fill each numbered section. Save as draft while you work, or show the listing on the website when it is ready."
       />
       <div className="card mt-6 p-5">
         <PropertyForm

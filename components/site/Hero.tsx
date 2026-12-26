@@ -3,7 +3,16 @@
 import Image from "next/image";
 import Link from "next/link";
 import { Phone } from "lucide-react";
-import { motion, useReducedMotion } from "motion/react";
+import {
+  motion,
+  useMotionTemplate,
+  useMotionValue,
+  useReducedMotion,
+  useScroll,
+  useSpring,
+  useTransform,
+} from "motion/react";
+import { useRef, type MouseEvent } from "react";
 import { WhatsAppIcon } from "@/components/site/BrandIcons";
 import TypewriterWord from "@/components/site/TypewriterWord";
 
@@ -31,21 +40,88 @@ export default function Hero({
   const reduce = useReducedMotion();
   const split = splitPropertyHeadline(headline);
   const showTypewriter = Boolean(split && propertyTypes.length > 0);
+  const sectionRef = useRef<HTMLElement>(null);
+  const pointerX = useMotionValue(0);
+  const pointerY = useMotionValue(0);
+  const smoothX = useSpring(pointerX, { stiffness: 50, damping: 18, mass: 0.4 });
+  const smoothY = useSpring(pointerY, { stiffness: 50, damping: 18, mass: 0.4 });
+  const { scrollYProgress } = useScroll({
+    target: sectionRef,
+    offset: ["start start", "end start"],
+  });
+  const scrollY = useTransform(scrollYProgress, [0, 1], ["0%", "22%"]);
+  const scrollScale = useTransform(scrollYProgress, [0, 1], [1.08, 1.2]);
+  const imageX = useTransform(smoothX, [-1, 1], [-28, 28]);
+  const imageY = useTransform(smoothY, [-1, 1], [-18, 18]);
+  const glowX = useTransform(smoothX, [-1, 1], ["38%", "62%"]);
+  const glowY = useTransform(smoothY, [-1, 1], ["28%", "52%"]);
+  const glow = useMotionTemplate`radial-gradient(circle at ${glowX} ${glowY}, rgba(216,184,106,0.14), transparent 34%)`;
+
+  function handlePointerMove(event: MouseEvent<HTMLElement>) {
+    if (reduce) return;
+    const bounds = event.currentTarget.getBoundingClientRect();
+    const x = ((event.clientX - bounds.left) / bounds.width) * 2 - 1;
+    const y = ((event.clientY - bounds.top) / bounds.height) * 2 - 1;
+    pointerX.set(x);
+    pointerY.set(y);
+  }
+
+  function handlePointerLeave() {
+    pointerX.set(0);
+    pointerY.set(0);
+  }
 
   return (
-    <section className="relative -mt-20 overflow-hidden bg-white text-ink">
-      <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_top_left,rgba(196,163,90,0.16),transparent_42%),radial-gradient(circle_at_85%_20%,rgba(196,163,90,0.12),transparent_36%)]" />
-      <div className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-gold to-transparent" />
+    <section
+      ref={sectionRef}
+      className="relative -mt-20 min-h-[72svh] overflow-hidden bg-black text-white lg:min-h-[88svh]"
+      onMouseMove={handlePointerMove}
+      onMouseLeave={handlePointerLeave}
+    >
+      <motion.div
+        className="absolute inset-[-10%] will-change-transform"
+        style={
+          reduce
+            ? undefined
+            : {
+                x: imageX,
+                y: scrollY,
+                scale: scrollScale,
+              }
+        }
+      >
+        <motion.div className="absolute inset-0" style={reduce ? undefined : { y: imageY }}>
+          <Image
+            src="/media/hero-home.jpg"
+            alt="Residential home at dusk"
+            fill
+            priority
+            className={`object-cover ${reduce ? "" : "hero-kenburns"}`}
+            sizes="100vw"
+          />
+        </motion.div>
+      </motion.div>
 
-      <div className="container-wide relative grid grid-cols-[minmax(0,1fr)_auto] items-end gap-x-2 pb-8 pt-24 sm:gap-x-3 lg:grid-cols-[1.05fr_0.95fr] lg:items-center lg:gap-x-12 lg:pb-12 lg:pt-28">
+      <div className="hero-shade absolute inset-0" />
+      {reduce ? null : (
+        <>
+          <motion.div
+            className="hero-glow pointer-events-none absolute inset-0"
+            style={{ background: glow }}
+          />
+          <div className="hero-light pointer-events-none absolute inset-0" />
+        </>
+      )}
+
+      <div className="container-wide relative flex min-h-[72svh] flex-col justify-end pb-10 pt-24 lg:min-h-[88svh] lg:justify-center lg:pb-16 lg:pt-32">
         <motion.div
           initial={reduce ? false : { opacity: 0, y: 28 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.85, ease: [0.22, 1, 0.36, 1] }}
-          className="hero-copy min-w-0"
+          className="hero-copy max-w-3xl"
         >
-          <p className="text-sm font-medium text-gold-deep">Trusted since {year}</p>
-          <h1 className="hero-heading mt-3 max-w-3xl font-medium text-ink lg:mt-5" aria-label={headline}>
+          <p className="text-sm font-medium text-gold">Trusted since {year}</p>
+          <h1 className="hero-heading mt-3 font-medium text-white lg:mt-5" aria-label={headline}>
             {showTypewriter && split ? (
               <span aria-hidden="true">
                 <span className="hero-heading-before">{split.before.trim()}</span>
@@ -56,42 +132,25 @@ export default function Hero({
               headline
             )}
           </h1>
+          {showTypewriter && split ? (
+            <p className="hero-heading-after hero-heading-after-mobile mt-1 font-medium text-white lg:hidden" aria-hidden="true">
+              {split.after.trim()}
+            </p>
+          ) : null}
         </motion.div>
-
-        <motion.div
-          initial={reduce ? false : { opacity: 0, y: 24 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.9, delay: 0.08, ease: [0.22, 1, 0.36, 1] }}
-          className="hero-visual relative w-[8.55rem] shrink-0 self-end sm:w-[11.55rem] lg:row-span-2 lg:mx-auto lg:w-full lg:self-center"
-        >
-          <Image
-            src="/ownership-journey.gif"
-            alt=""
-            width={382}
-            height={339}
-            unoptimized
-            className="h-auto w-full object-contain lg:mx-auto lg:max-w-[28rem]"
-          />
-        </motion.div>
-
-        {showTypewriter && split ? (
-          <p className="hero-heading-after hero-heading-after-mobile col-span-2 mt-1 font-medium text-ink lg:hidden" aria-hidden="true">
-            {split.after.trim()}
-          </p>
-        ) : null}
 
         <motion.div
           initial={reduce ? false : { opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.8, delay: 0.05, ease: [0.22, 1, 0.36, 1] }}
-          className="col-span-2 mt-4 lg:col-span-1 lg:mt-5"
+          className="mt-5 max-w-2xl lg:mt-6"
         >
-          <p className="max-w-2xl text-sm leading-6 text-muted sm:text-base sm:leading-7 lg:text-lg">{intro}</p>
+          <p className="text-sm leading-6 text-white sm:text-base sm:leading-7 lg:text-lg">{intro}</p>
           <div className="mt-5 flex flex-wrap gap-3 lg:mt-8">
             <Link href="/properties" className="btn btn-gold">
               Buy Property
             </Link>
-            <Link href="/sell" className="btn btn-outline text-ink">
+            <Link href="/sell" className="btn btn-ghost">
               Sell Property
             </Link>
             <div className="hidden lg:contents">

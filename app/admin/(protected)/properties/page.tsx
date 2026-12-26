@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { bulkProperties, duplicateProperty, patchProperty } from "@/app/actions/admin";
+import AdminHowTo from "@/components/admin/AdminHowTo";
 import AdminPageHeader from "@/components/admin/AdminPageHeader";
 import AdminSuspense from "@/components/admin/AdminSuspense";
 import ConfirmSubmit from "@/components/admin/ConfirmSubmit";
@@ -74,70 +75,100 @@ async function AdminPropertiesContent({
   return (
     <div className="space-y-5">
       <AdminPageHeader
-        title="Properties"
-        description="Add, edit, publish or hide property listings. You can also search, feature, mark sold, duplicate or delete listings from this page."
+        title="Property listings"
+        description="This is the list of properties on the website. Add a new listing, edit an existing one, or hide it from buyers."
         actionHref="/admin/properties/new"
         actionLabel="Add property"
       />
+      <AdminHowTo
+        steps={[
+          "Click Add property to create a new listing.",
+          "Click Edit on a listing to change its details or photographs.",
+          "Use Show or Hide to put a listing on the website or take it off.",
+          "To change several listings at once, tick the boxes, then choose an action below.",
+        ]}
+      />
       <p className="text-sm text-muted">{rows.length} {rows.length === 1 ? "listing" : "listings"} shown</p>
 
-      <form className="grid gap-3 border border-line bg-card p-4 md:grid-cols-3 xl:grid-cols-6">
-        <input className="field md:col-span-3 xl:col-span-2" name="q" placeholder="Search by title" defaultValue={params.q} />
-        <select className="field" name="market" defaultValue={params.market || ""}>
-          <option value="">All markets</option>
-          {(markets || []).map((market: { id: string; short_name: string }) => (
-            <option key={market.id} value={market.id}>{market.short_name}</option>
-          ))}
-        </select>
-        <select className="field" name="category" defaultValue={params.category || ""}>
-          <option value="">All property types</option>
-          {(categories || []).map((category: { id: string; name: string }) => (
-            <option key={category.id} value={category.id}>{category.name}</option>
-          ))}
-        </select>
-        <select className="field" name="publish" defaultValue={params.publish || ""}>
-          <option value="">Draft and live</option>
-          <option value="published">On website</option>
-          <option value="draft">Draft</option>
-        </select>
-        <select className="field" name="status" defaultValue={params.status || ""}>
-          <option value="">Any status</option>
-          <option value="available">Available</option>
-          <option value="upcoming">Upcoming</option>
-          <option value="reserved">Reserved</option>
-          <option value="sold">Sold</option>
-        </select>
-        <select className="field" name="featured" defaultValue={params.featured || ""}>
-          <option value="">Featured and regular</option>
-          <option value="yes">Featured only</option>
-          <option value="no">Not featured</option>
-        </select>
-        <div className="flex flex-wrap gap-2 md:col-span-3 xl:col-span-6">
-          <button className="btn btn-dark" type="submit">Apply filters</button>
+      <form className="grid gap-3 border border-line bg-white p-4 md:grid-cols-2 xl:grid-cols-3">
+        <label>
+          <span className="mb-1 block text-sm font-medium">Search by name</span>
+          <input className="field" name="q" placeholder="Type a property name" defaultValue={params.q} />
+        </label>
+        <label>
+          <span className="mb-1 block text-sm font-medium">Market</span>
+          <select className="field" name="market" defaultValue={params.market || ""}>
+            <option value="">All markets</option>
+            {(markets || []).map((market: { id: string; short_name: string }) => (
+              <option key={market.id} value={market.id}>{market.short_name}</option>
+            ))}
+          </select>
+        </label>
+        <label>
+          <span className="mb-1 block text-sm font-medium">Property type</span>
+          <select className="field" name="category" defaultValue={params.category || ""}>
+            <option value="">All property types</option>
+            {(categories || []).map((category: { id: string; name: string }) => (
+              <option key={category.id} value={category.id}>{category.name}</option>
+            ))}
+          </select>
+        </label>
+        <label>
+          <span className="mb-1 block text-sm font-medium">Website visibility</span>
+          <select className="field" name="publish" defaultValue={params.publish || ""}>
+            <option value="">Draft and live</option>
+            <option value="published">On website</option>
+            <option value="draft">Draft</option>
+          </select>
+        </label>
+        <label>
+          <span className="mb-1 block text-sm font-medium">Availability</span>
+          <select className="field" name="status" defaultValue={params.status || ""}>
+            <option value="">Any status</option>
+            <option value="available">Available</option>
+            <option value="upcoming">Upcoming</option>
+            <option value="reserved">Reserved</option>
+            <option value="sold">Sold</option>
+          </select>
+        </label>
+        <label>
+          <span className="mb-1 block text-sm font-medium">Featured listings</span>
+          <select className="field" name="featured" defaultValue={params.featured || ""}>
+            <option value="">All listings</option>
+            <option value="yes">Featured only</option>
+            <option value="no">Not featured</option>
+          </select>
+        </label>
+        <div className="flex flex-wrap gap-2 md:col-span-2 xl:col-span-3">
+          <button className="btn btn-dark" type="submit">Show matching listings</button>
           {hasFilters ? <Link href="/admin/properties" className="btn btn-outline">Clear filters</Link> : null}
         </div>
       </form>
 
-      <form id="bulk-properties" action={bulkProperties} className="flex flex-wrap gap-2">
+      <form id="bulk-properties" action={bulkProperties} className="border border-line bg-white p-4">
+        <p className="text-sm font-medium">Change several listings at once</p>
+        <p className="mt-1 text-sm text-muted">Tick the listings in the table, then click one of these buttons.</p>
         <input type="hidden" name="next" value={next} />
-        <button className="btn btn-outline" name="intent" value="publish" type="submit">Show selected</button>
-        <button className="btn btn-outline" name="intent" value="draft" type="submit">Hide selected</button>
-        <button className="btn btn-outline" name="intent" value="feature" type="submit">Feature selected</button>
-        <button className="btn btn-outline" name="intent" value="unfeature" type="submit">Unfeature selected</button>
-        <button className="btn btn-outline" name="intent" value="available" type="submit">Mark available</button>
-        <button className="btn btn-outline" name="intent" value="reserved" type="submit">Mark reserved</button>
-        <button className="btn btn-outline" name="intent" value="sold" type="submit">Mark sold</button>
-        <ConfirmSubmit
-          className="btn btn-dark"
-          name="intent"
-          value="delete"
-          message="Delete the selected properties? This cannot be undone."
-        >
-          Delete selected
-        </ConfirmSubmit>
+        <div className="mt-3 flex flex-wrap gap-2">
+          <button className="btn btn-outline" name="intent" value="publish" type="submit">Show on website</button>
+          <button className="btn btn-outline" name="intent" value="draft" type="submit">Hide from website</button>
+          <button className="btn btn-outline" name="intent" value="feature" type="submit">Mark as featured</button>
+          <button className="btn btn-outline" name="intent" value="unfeature" type="submit">Remove featured</button>
+          <button className="btn btn-outline" name="intent" value="available" type="submit">Mark available</button>
+          <button className="btn btn-outline" name="intent" value="reserved" type="submit">Mark reserved</button>
+          <button className="btn btn-outline" name="intent" value="sold" type="submit">Mark sold</button>
+          <ConfirmSubmit
+            className="btn btn-dark"
+            name="intent"
+            value="delete"
+            message="Delete the selected properties? This cannot be undone."
+          >
+            Delete selected
+          </ConfirmSubmit>
+        </div>
       </form>
 
-      <div className="overflow-x-auto border border-line bg-card">
+      <div className="overflow-x-auto border border-line bg-white">
         <table className="w-full min-w-[980px] text-left text-sm">
           <thead>
             <tr className="border-b border-line bg-soft/60">
@@ -192,7 +223,7 @@ async function AdminPropertiesContent({
                         <input type="hidden" name="next" value={next} />
                         <input type="hidden" name="publish_status" value={property.publish_status === "published" ? "draft" : "published"} />
                         <button className="btn btn-outline min-h-9 px-3 py-1 text-xs" type="submit">
-                          {property.publish_status === "published" ? "Hide" : "Show"}
+                          {property.publish_status === "published" ? "Hide from website" : "Show on website"}
                         </button>
                       </form>
                       <form action={patchProperty}>

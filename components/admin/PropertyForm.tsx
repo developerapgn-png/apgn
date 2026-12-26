@@ -36,10 +36,10 @@ export default function PropertyForm({
       {property ? <input type="hidden" name="id" value={property.id} /> : null}
       <FormSaveBar />
 
-      <FormSection title="Basic details" help="Start with the listing name and where it belongs. The website address is created for you.">
+      <FormSection step={1} title="Basic details" help="Start with the listing name and where it belongs. The website address is created for you.">
         <label>
           <span className="mb-1 block text-sm font-medium">Property title</span>
-          <input className="field" name="title" required defaultValue={property?.title} placeholder="Example: Sample — YEIDA residential plot" />
+          <input className="field" name="title" required defaultValue={property?.title} placeholder="Example: YEIDA Sector 18 residential plot" />
         </label>
         <SlugField sourceName="title" defaultValue={property?.slug} prefix="/properties/" />
         <div className="grid gap-4 md:grid-cols-2">
@@ -110,7 +110,7 @@ export default function PropertyForm({
         </div>
       </FormSection>
 
-      <FormSection title="Description" help="Write in simple language. Use the buttons if you want a heading, list or starting draft.">
+      <FormSection step={2} title="Description" help="Write in simple language. Use the buttons if you want a heading, list or starting draft.">
         <label>
           <span className="mb-1 block text-sm font-medium">Short summary</span>
           <textarea
@@ -126,7 +126,7 @@ export default function PropertyForm({
         </div>
       </FormSection>
 
-      <FormSection title="Price and size" help="Leave the price empty if you want buyers to enquire first.">
+      <FormSection step={3} title="Price and size" help="Leave the price empty if you want buyers to enquire first.">
         <div className="grid gap-4 md:grid-cols-3">
           <label>
             <span className="mb-1 block text-sm font-medium">Price in rupees</span>
@@ -157,7 +157,7 @@ export default function PropertyForm({
         </div>
       </FormSection>
 
-      <FormSection title="Availability" help="Choose whether this listing is available, reserved or sold.">
+      <FormSection step={4} title="Availability" help="Choose whether this listing is available, reserved or sold.">
         <label>
           <span className="mb-1 block text-sm font-medium">Property status</span>
           <select className="field" name="property_status" defaultValue={property?.property_status || "available"}>

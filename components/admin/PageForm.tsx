@@ -53,7 +53,7 @@ export default function PageForm({ page }: { page: SitePage }) {
       <div>
         <span className="mb-1 block text-sm font-medium">Hero image</span>
         <input type="hidden" name="hero_image_url" value={heroUrl} />
-        <ImageUploader folder="pages" onUploaded={({ url }) => setHeroUrl(url)} />
+        <ImageUploader folder="pages" multiple={false} onUploaded={({ url }) => setHeroUrl(url)} />
         <input
           className="field mt-2"
           value={heroUrl}

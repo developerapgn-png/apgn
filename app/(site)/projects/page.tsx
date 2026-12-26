@@ -1,9 +1,8 @@
-import Image from "next/image";
 import Link from "next/link";
 import { Suspense } from "react";
 import EmptyState from "@/components/site/EmptyState";
 import PageHero from "@/components/site/PageHero";
-import { optimizedImageUrl } from "@/lib/image-url";
+import ProjectCard from "@/components/site/ProjectCard";
 import { MEDIA } from "@/lib/media";
 import { publicPageText } from "@/lib/pages";
 import { getProjects, getSitePage, isDholeraEnabled } from "@/lib/queries";
@@ -47,8 +46,6 @@ async function ProjectsContent({
     getSitePage("projects"),
     getProjects(market === "dholera" && !dholeraEnabled ? "yeida" : market),
   ]);
-  const [lead, ...rest] = projects;
-
   return (
     <>
       <PageHero
@@ -73,33 +70,11 @@ async function ProjectsContent({
           ) : null}
         </div>
 
-        {lead ? (
-          <div className="mt-10 grid gap-8 lg:grid-cols-[1.3fr_0.7fr]">
-            <Link href={`/projects/${lead.slug}`} className="group block">
-              <div className="image-reveal relative min-h-[320px] bg-black">
-                {lead.cover_image_url ? (
-                  <Image
-                    src={optimizedImageUrl(lead.cover_image_url, 1400)}
-                    alt={lead.name}
-                    fill
-                    className="image-zoom object-cover"
-                    sizes="70vw"
-                  />
-                ) : null}
-              </div>
-              <p className="mt-4 text-sm text-gold-deep">{lead.markets?.name}</p>
-              <h2 className="mt-2 text-3xl font-medium">{lead.name}</h2>
-              <p className="mt-2 text-sm text-muted">{lead.locations?.name}</p>
-            </Link>
-            <div className="divide-y divide-line border-y border-line">
-              {rest.map((project) => (
-                <Link key={project.id} href={`/projects/${project.slug}`} className="block py-5">
-                  <p className="text-sm text-muted">{project.markets?.name}</p>
-                  <h2 className="mt-1 text-xl font-medium">{project.name}</h2>
-                  <p className="mt-1 text-sm text-muted">{project.locations?.name}</p>
-                </Link>
-              ))}
-            </div>
+        {projects.length ? (
+          <div className="mt-10 grid gap-5 md:grid-cols-2 xl:grid-cols-3">
+            {projects.map((project) => (
+              <ProjectCard key={project.id} project={project} />
+            ))}
           </div>
         ) : (
           <div className="mt-10">

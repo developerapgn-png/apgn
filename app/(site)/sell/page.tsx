@@ -32,7 +32,7 @@ export default async function SellPage() {
           <h2 className="headline mt-3">{pageExtra(page, "body_heading")}</h2>
           <p className="mt-4 text-sm leading-7 text-muted">{page.body}</p>
         </div>
-        <div className="bg-card p-6 md:p-8">
+        <div className="rounded-xl bg-card p-6 md:p-8">
           <SellerEnquiryForm />
         </div>
       </div>

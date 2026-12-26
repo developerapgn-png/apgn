@@ -1,6 +1,7 @@
 import Link from "next/link";
 import AdminSuspense from "@/components/admin/AdminSuspense";
 import { bulkEnquiries } from "@/app/actions/admin";
+import AdminHowTo from "@/components/admin/AdminHowTo";
 import AdminPageHeader from "@/components/admin/AdminPageHeader";
 import ConfirmSubmit from "@/components/admin/ConfirmSubmit";
 import SelectAll from "@/components/admin/SelectAll";
@@ -81,52 +82,89 @@ async function AdminEnquiriesContent({
   return (
     <div>
       <AdminPageHeader
-        title="Enquiries"
-        description="Read incoming buyer, seller and general messages. Call or WhatsApp the person, update the status, add a private note, or export the list."
-        extra={<a href={exportHref} className="btn btn-outline">Export CSV</a>}
+        title="Messages"
+        description="People who filled a form on the website appear here. Open a message, call or WhatsApp the person, then mark it as contacted."
+        extra={<a href={exportHref} className="btn btn-outline">Download list</a>}
       />
-      <p className="mt-3 text-sm text-muted">{rows.length} {rows.length === 1 ? "enquiry" : "enquiries"} shown</p>
-      <form className="mt-4 grid gap-3 border border-line bg-card p-4 md:grid-cols-5">
-        <select className="field" name="kind" defaultValue={kind}>
-          <option value="all">All types</option>
-          <option value="property">Property</option>
-          <option value="general">General</option>
-          <option value="seller">Seller</option>
-        </select>
-        <select className="field" name="status" defaultValue={params.status || ""}>
-          <option value="">Any status</option>
-          <option value="new">New</option>
-          <option value="contacted">Contacted</option>
-          <option value="interested">Interested</option>
-          <option value="follow_up">Follow-up</option>
-          <option value="closed">Closed</option>
-        </select>
-        <select className="field" name="market" defaultValue={params.market || ""}>
-          <option value="">Any market</option>
-          <option value="yeida">YEIDA</option>
-          <option value="dholera">Dholera</option>
-        </select>
-        <input className="field" name="q" placeholder="Search name or phone" defaultValue={params.q} />
-        <div className="flex flex-wrap gap-2">
-          <button className="btn btn-gold" type="submit">Apply filters</button>
+      <div className="mt-4">
+        <AdminHowTo
+          steps={[
+            "New messages are the ones that still need a call.",
+            "Click the person's name to open the full message.",
+            "Use Call or WhatsApp, then save the status as Contacted.",
+          ]}
+        />
+      </div>
+      <div className="mt-4 flex flex-wrap gap-2">
+        {[
+          ["all", "All messages"],
+          ["property", "Property"],
+          ["general", "General"],
+          ["seller", "Seller"],
+        ].map(([value, label]) => {
+          const href = value === "all" ? "/admin/enquiries" : `/admin/enquiries?kind=${value}`;
+          const active = kind === value;
+          return (
+            <Link
+              key={value}
+              href={href}
+              className={`btn ${active ? "btn-dark" : "btn-outline"}`}
+            >
+              {label}
+            </Link>
+          );
+        })}
+      </div>
+      <p className="mt-3 text-sm text-muted">{rows.length} {rows.length === 1 ? "message" : "messages"} shown</p>
+      <form className="mt-4 grid gap-3 border border-line bg-white p-4 md:grid-cols-2 xl:grid-cols-4">
+        <input type="hidden" name="kind" value={kind === "all" ? "" : kind} />
+        <label>
+          <span className="mb-1 block text-sm font-medium">Status</span>
+          <select className="field" name="status" defaultValue={params.status || ""}>
+            <option value="">Any status</option>
+            <option value="new">New</option>
+            <option value="contacted">Contacted</option>
+            <option value="interested">Interested</option>
+            <option value="follow_up">Follow-up</option>
+            <option value="closed">Closed</option>
+          </select>
+        </label>
+        <label>
+          <span className="mb-1 block text-sm font-medium">Market</span>
+          <select className="field" name="market" defaultValue={params.market || ""}>
+            <option value="">Any market</option>
+            <option value="yeida">YEIDA</option>
+            <option value="dholera">Dholera</option>
+          </select>
+        </label>
+        <label>
+          <span className="mb-1 block text-sm font-medium">Search name or phone</span>
+          <input className="field" name="q" placeholder="Type a name or phone number" defaultValue={params.q} />
+        </label>
+        <div className="flex flex-wrap items-end gap-2">
+          <button className="btn btn-gold" type="submit">Show matching messages</button>
           <Link href="/admin/enquiries" className="btn btn-outline">Clear filters</Link>
         </div>
       </form>
 
       {kind !== "all" ? (
-        <form id="bulk-enquiries" action={bulkEnquiries} className="mt-5 flex flex-wrap gap-2">
+        <form id="bulk-enquiries" action={bulkEnquiries} className="mt-5 border border-line bg-white p-4">
+          <p className="text-sm font-medium">Update several messages at once</p>
+          <p className="mt-1 text-sm text-muted">Tick the messages in the table, then choose a status.</p>
           <input type="hidden" name="kind" value={kind} />
           <input type="hidden" name="next" value={next} />
-          <button className="btn btn-outline" name="intent" value="contacted" type="submit">Mark contacted</button>
-          <button className="btn btn-outline" name="intent" value="interested" type="submit">Mark interested</button>
-          <button className="btn btn-outline" name="intent" value="follow_up" type="submit">Mark follow-up</button>
-          <button className="btn btn-outline" name="intent" value="closed" type="submit">Mark closed</button>
-          <ConfirmSubmit className="btn btn-dark" name="intent" value="delete" message="Delete the selected enquiries?">
-            Delete selected
-          </ConfirmSubmit>
+          <div className="mt-3 flex flex-wrap gap-2">
+            <button className="btn btn-outline" name="intent" value="contacted" type="submit">Mark contacted</button>
+            <button className="btn btn-outline" name="intent" value="interested" type="submit">Mark interested</button>
+            <button className="btn btn-outline" name="intent" value="follow_up" type="submit">Mark follow-up</button>
+            <button className="btn btn-outline" name="intent" value="closed" type="submit">Mark closed</button>
+            <ConfirmSubmit className="btn btn-dark" name="intent" value="delete" message="Delete the selected enquiries?">
+              Delete selected
+            </ConfirmSubmit>
+          </div>
         </form>
       ) : (
-        <p className="mt-4 text-sm text-muted">Choose one enquiry type to use bulk actions.</p>
+        <p className="mt-4 text-sm text-muted">To update several messages at once, first open Property, General or Seller.</p>
       )}
 
       <div className="mt-4 overflow-x-auto">

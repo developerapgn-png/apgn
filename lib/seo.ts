@@ -42,6 +42,10 @@ export function mapsSearchUrl(address: string) {
   return `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(address)}`;
 }
 
+export function mapsEmbedUrl(query: string) {
+  return `https://maps.google.com/maps?q=${encodeURIComponent(query)}&z=12&output=embed`;
+}
+
 export function breadcrumbJsonLd(items: { name: string; path?: string }[]) {
   const site = getSiteUrl();
   return {

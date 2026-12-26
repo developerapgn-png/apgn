@@ -1,7 +1,9 @@
 import { cacheLife, cacheTag } from "next/cache";
 import { DEFAULT_SETTINGS, PAGE_SIZE } from "@/lib/constants";
+import { displayPhones } from "@/lib/phones";
 import { FALLBACK_LOCATIONS } from "@/lib/fallback-locations";
 import { createPublicClient } from "@/lib/supabase/public";
+import { parseOfficePhotos } from "@/lib/office-gallery";
 import { DEFAULT_PAGES, mergePage, navItemsFromPages, type SitePage } from "@/lib/pages";
 import type {
   BlogRecord,
@@ -36,15 +38,15 @@ export async function getSiteSettings(): Promise<SiteSettings> {
   cacheTag("settings");
 
   const supabase = createPublicClient();
-  if (!supabase) return DEFAULT_SETTINGS;
+  if (!supabase) return { ...DEFAULT_SETTINGS, phones: displayPhones(DEFAULT_SETTINGS.phones) };
 
   const { data } = await supabase.from("site_settings").select("*").eq("id", 1).maybeSingle();
-  if (!data) return DEFAULT_SETTINGS;
+  if (!data) return { ...DEFAULT_SETTINGS, phones: displayPhones(DEFAULT_SETTINGS.phones) };
 
   return {
     ...DEFAULT_SETTINGS,
     ...data,
-    phones: data.phones?.length ? data.phones : DEFAULT_SETTINGS.phones,
+    phones: displayPhones(data.phones?.length ? data.phones : DEFAULT_SETTINGS.phones),
     social_links: data.social_links || {},
   };
 }
@@ -487,27 +489,25 @@ export type GalleryItem = {
   url: string;
   alt: string;
   title: string;
-  href: string;
-  kind: "property" | "project";
+  href: string | null;
+  kind: "office" | "project";
 };
 
 export async function getGalleryItems(): Promise<GalleryItem[]> {
-  const [properties, projects] = await Promise.all([getPublishedProperties(undefined, 80), getProjects()]);
-  const items: GalleryItem[] = [];
+  "use cache";
+  cacheLife("minutes");
+  cacheTag("pages");
+  cacheTag("projects");
 
-  for (const property of properties) {
-    const images = [...(property.property_images || [])].sort((a, b) => a.sort_order - b.sort_order);
-    for (const image of images) {
-      items.push({
-        id: `property-${image.id}`,
-        url: image.url,
-        alt: image.alt || property.title,
-        title: property.title,
-        href: `/properties/${property.slug}`,
-        kind: "property",
-      });
-    }
-  }
+  const [page, projects] = await Promise.all([getSitePage("gallery"), getProjects()]);
+  const items: GalleryItem[] = parseOfficePhotos(page.extras.office_photos).map((photo) => ({
+    id: `office-${photo.id}`,
+    url: photo.url,
+    alt: photo.alt,
+    title: photo.title,
+    href: null,
+    kind: "office",
+  }));
 
   for (const project of projects) {
     const images = [...(project.project_images || [])].sort((a, b) => a.sort_order - b.sort_order);

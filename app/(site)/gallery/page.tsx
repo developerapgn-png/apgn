@@ -1,25 +1,29 @@
 import PageHero from "@/components/site/PageHero";
 import GalleryBrowser from "@/components/site/GalleryBrowser";
 import { MEDIA } from "@/lib/media";
-import { getGalleryItems } from "@/lib/queries";
+import { getGalleryItems, getSitePage } from "@/lib/queries";
 import { pageMetadata } from "@/lib/seo";
 
-export const metadata = pageMetadata({
-  title: "Photo Gallery | Anupam Properties",
-  description: "Browse photographs from published Anupam Properties listings and projects.",
-  path: "/gallery",
-});
+export async function generateMetadata() {
+  const page = await getSitePage("gallery");
+  return pageMetadata({
+    title: page.seo_title || page.title,
+    description: page.seo_description || page.description || "",
+    path: "/gallery",
+    image: page.hero_image_url,
+  });
+}
 
 export default async function GalleryPage() {
-  const items = await getGalleryItems();
+  const [page, items] = await Promise.all([getSitePage("gallery"), getGalleryItems()]);
 
   return (
     <>
       <PageHero
-        eyebrow="Gallery"
-        title="Photographs from published listings and projects"
-        description="Open a photograph to browse the gallery, then continue to the property or project page."
-        image={MEDIA.hero}
+        eyebrow={page.eyebrow || "Gallery"}
+        title={page.title}
+        description={page.description || undefined}
+        image={page.hero_image_url || MEDIA.contact}
         crumbs={[{ href: "/", label: "Home" }, { label: "Gallery" }]}
       />
       <section className="container-wide py-12 md:py-16">

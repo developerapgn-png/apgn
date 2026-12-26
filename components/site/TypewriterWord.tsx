@@ -65,7 +65,7 @@ export default function TypewriterWord({
   if (!safeWords.length) return null;
 
   return (
-    <span className={`whitespace-nowrap align-baseline text-gold-deep ${className}`.trim()}>
+    <span className={`whitespace-nowrap align-baseline text-[#f0d78a] ${className}`.trim()}>
       {text}
       <span className="typewriter-caret" aria-hidden="true" />
     </span>

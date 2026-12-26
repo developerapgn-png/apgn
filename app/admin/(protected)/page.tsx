@@ -1,4 +1,5 @@
 import Link from "next/link";
+import AdminHowTo from "@/components/admin/AdminHowTo";
 import AdminPageHeader from "@/components/admin/AdminPageHeader";
 import AdminSuspense from "@/components/admin/AdminSuspense";
 import StatusPill from "@/components/admin/StatusPill";
@@ -14,13 +15,13 @@ const QUICK_LINKS = [
     label: "Daily work",
     items: [
       { href: "/admin/properties/new", label: "Add property", hint: "Create a new listing" },
-      { href: "/admin/properties", label: "Manage properties", hint: "Edit, publish or feature listings" },
+      { href: "/admin/properties", label: "Manage property listings", hint: "Edit, show or hide listings" },
       { href: "/admin/projects/new", label: "Add project", hint: "Create a project page" },
       { href: "/admin/projects", label: "Manage projects", hint: "Update project details and photos" },
       { href: "/admin/blogs/new", label: "Write article", hint: "Add a blog post" },
       { href: "/admin/blogs", label: "Manage articles", hint: "Edit or publish blog posts" },
-      { href: "/admin/enquiries?status=new", label: "New enquiries", hint: "Open leads that still need a call" },
-      { href: "/admin/enquiries", label: "All enquiries", hint: "Review buyer, seller and contact messages" },
+      { href: "/admin/enquiries?status=new", label: "New messages", hint: "Open messages that still need a call" },
+      { href: "/admin/enquiries", label: "All messages", hint: "Review buyer, seller and contact messages" },
     ],
   },
   {
@@ -28,7 +29,8 @@ const QUICK_LINKS = [
     items: [
       { href: "/admin/settings#enquiry-alert", label: "Update alert email", hint: "Choose where enquiry emails arrive" },
       { href: "/admin/account", label: "Change password", hint: "Update the admin password" },
-      { href: "/admin/pages", label: "Edit pages", hint: "Change website text, photos and menus" },
+      { href: "/admin/pages", label: "Edit page text", hint: "Change website headings and wording" },
+      { href: "/admin/gallery", label: "Upload gallery photos", hint: "Add office and site photographs" },
       { href: "/admin/settings", label: "Phone and office", hint: "Update contact details and branding" },
       { href: "/", label: "View website", hint: "Open the public site" },
     ],
@@ -138,8 +140,8 @@ async function AdminDashboardContent() {
   ];
 
   const summary = [
-    { href: "/admin/enquiries?status=new", label: "New enquiries", value: newEnquiries },
-    { href: "/admin/properties", label: "Properties", value: properties.count || 0 },
+    { href: "/admin/enquiries?status=new", label: "New messages", value: newEnquiries },
+    { href: "/admin/properties", label: "Property listings", value: properties.count || 0 },
     { href: "/admin/properties?publish=draft", label: "Property drafts", value: drafts.count || 0 },
     { href: "/admin/projects", label: "Projects", value: projects.count || 0 },
     { href: "/admin/blogs", label: "Articles", value: blogs.count || 0 },
@@ -153,32 +155,32 @@ async function AdminDashboardContent() {
     href?: string;
   }> = [
     {
-      label: "Data store",
-      status: dataReady ? "Online" : "Check",
-      detail: liveData ? "Listings, pages and enquiries are reading from the live database." : "Local preview store is active on this machine.",
+      label: "Listings and pages",
+      status: dataReady ? "Working" : "Check",
+      detail: liveData ? "Properties, pages and messages are loading from the website database." : "Local preview store is active on this machine.",
       ready: dataReady,
     },
     {
-      label: "Media uploads",
-      status: mediaReady ? "Ready" : "Setup needed",
-      detail: mediaReady ? "Property, project and page photos can be uploaded." : "Add Cloudinary keys before uploading photos.",
+      label: "Photo uploads",
+      status: mediaReady ? "Working" : "Setup needed",
+      detail: mediaReady ? "Property, project and gallery photos can be uploaded." : "Photo upload is not connected yet.",
       ready: mediaReady,
     },
     {
-      label: "Enquiry alerts",
-      status: alertsReady ? "Ready" : "Setup needed",
+      label: "Message emails",
+      status: alertsReady ? "Working" : "Setup needed",
       detail: alertsReady ? `New enquiries send an email to ${alertEmail}.` : "Add the Resend API key before alert emails can send.",
       ready: alertsReady,
     },
     {
-      label: "Admin access",
-      status: "Secure",
-      detail: "This panel is signed in and hidden from search engines.",
+      label: "Admin login",
+      status: "Working",
+      detail: "You are signed in. This panel is hidden from Google.",
       ready: true,
     },
     {
-      label: "Public site",
-      status: localSite ? "Local" : "Live",
+      label: "Website address",
+      status: localSite ? "Local preview" : "Live",
       detail: siteUrl.replace(/^https?:\/\//, ""),
       ready: true,
     },
@@ -197,9 +199,16 @@ async function AdminDashboardContent() {
   return (
     <div className="space-y-8">
       <AdminPageHeader
-        title="Dashboard"
-        description="Open daily work, check new enquiries, update the alert email or password, and see whether the platform is ready."
+        title="Home"
+        description="Start here. Check new messages, add a property, or open any other admin page from the left menu."
         extra={<Link href="/admin/properties/new" className="btn btn-gold">Add property</Link>}
+      />
+      <AdminHowTo
+        steps={[
+          "Open Messages when a buyer or seller has written in.",
+          "Open Property listings to add or edit a property.",
+          "Open Gallery photos to upload office and site photographs.",
+        ]}
       />
 
       <section>
@@ -217,7 +226,7 @@ async function AdminDashboardContent() {
 
       <section>
         <h2 className="text-xl font-semibold">Quick links</h2>
-        <p className="mt-1 text-sm text-muted">Useful tasks stay one click away. Locations, categories and other setup pages remain in the sidebar.</p>
+        <p className="mt-1 text-sm text-muted">Use these shortcuts for daily work. Areas, property types and other setup pages stay in the left menu.</p>
         <div className="mt-4 grid gap-8 lg:grid-cols-2">
           {QUICK_LINKS.map((group) => (
             <div key={group.label}>

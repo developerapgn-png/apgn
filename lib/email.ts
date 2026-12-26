@@ -64,7 +64,7 @@ function htmlValue(value: string) {
 function phoneCell(phone: string) {
   const href = phone.replace(/[^\d+]/g, "");
   if (!href) return htmlValue(phone);
-  return `<a href="tel:${escapeHtml(href)}" style="color:#171717;text-decoration:none;">${htmlValue(phone)}</a>`;
+  return `<a href="tel:${escapeHtml(href)}" style="color:#333333;text-decoration:none;">${htmlValue(phone)}</a>`;
 }
 
 function emailCell(email: string) {
@@ -90,8 +90,8 @@ function detailRows(input: EnquiryAlertInput) {
     .map(
       ([label, value], index) => `
         <tr>
-          <td style="padding:14px 0;border-top:${index === 0 ? "0" : "1px solid #e8e1d3"};width:132px;color:#5c584f;font-size:13px;letter-spacing:0.04em;text-transform:uppercase;vertical-align:top;">${escapeHtml(label)}</td>
-          <td style="padding:14px 0;border-top:${index === 0 ? "0" : "1px solid #e8e1d3"};color:#171717;font-size:16px;line-height:1.5;vertical-align:top;">${value}</td>
+          <td style="padding:14px 0;border-top:${index === 0 ? "0" : "1px solid #e1e3e6"};width:132px;color:#5c5f63;font-size:13px;letter-spacing:0.04em;text-transform:uppercase;vertical-align:top;">${escapeHtml(label)}</td>
+          <td style="padding:14px 0;border-top:${index === 0 ? "0" : "1px solid #e1e3e6"};color:#333333;font-size:16px;line-height:1.5;vertical-align:top;">${value}</td>
         </tr>`,
     )
     .join("");
@@ -107,7 +107,7 @@ function buildHtml(input: EnquiryAlertInput, adminUrl: string, siteUrl: string) 
       <tr>
         <td style="padding:8px 32px 0;">
           <p style="margin:0 0 8px;color:#5c584f;font-size:13px;letter-spacing:0.04em;text-transform:uppercase;">Message</p>
-          <div style="padding:16px 18px;background:#faf7f1;border:1px solid #e8e1d3;color:#171717;font-size:16px;line-height:1.6;">${htmlValue(String(input.message))}</div>
+          <div style="padding:16px 18px;background:#ffffff;border:1px solid #e1e3e6;color:#333333;font-size:16px;line-height:1.6;">${htmlValue(String(input.message))}</div>
         </td>
       </tr>`
     : "";
@@ -115,13 +115,13 @@ function buildHtml(input: EnquiryAlertInput, adminUrl: string, siteUrl: string) 
   return `
 <!DOCTYPE html>
 <html lang="en">
-  <body style="margin:0;padding:0;background:#f3efe6;">
-    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#f3efe6;padding:28px 12px;">
+  <body style="margin:0;padding:0;background:#f4f5f6;">
+    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#f4f5f6;padding:28px 12px;">
       <tr>
         <td align="center">
           <table role="presentation" width="600" cellpadding="0" cellspacing="0" style="width:100%;max-width:600px;background:#ffffff;border:1px solid #d8d0c2;">
             <tr>
-              <td style="padding:28px 32px 24px;background:#0b0b0b;">
+              <td style="padding:28px 32px 24px;background:#3d3d3d;">
                 <p style="margin:0;color:#c4a35a;font-family:Georgia,'Times New Roman',serif;font-size:13px;letter-spacing:0.18em;text-transform:uppercase;">${brand}</p>
                 <p style="margin:8px 0 0;color:#b7b1a6;font-family:Arial,sans-serif;font-size:13px;">${tagline}</p>
               </td>
@@ -132,7 +132,7 @@ function buildHtml(input: EnquiryAlertInput, adminUrl: string, siteUrl: string) 
             <tr>
               <td style="padding:28px 32px 8px;font-family:Arial,sans-serif;">
                 <p style="margin:0 0 8px;color:#8a6d28;font-size:12px;letter-spacing:0.16em;text-transform:uppercase;">New website alert</p>
-                <h1 style="margin:0 0 10px;color:#121212;font-family:Georgia,'Times New Roman',serif;font-size:28px;line-height:1.25;font-weight:normal;">${label}</h1>
+                <h1 style="margin:0 0 10px;color:#333333;font-family:Georgia,'Times New Roman',serif;font-size:28px;line-height:1.25;font-weight:normal;">${label}</h1>
                 <p style="margin:0;color:#5c584f;font-size:15px;line-height:1.6;">${intro}</p>
               </td>
             </tr>
@@ -146,11 +146,11 @@ function buildHtml(input: EnquiryAlertInput, adminUrl: string, siteUrl: string) 
             ${message}
             <tr>
               <td style="padding:28px 32px 32px;font-family:Arial,sans-serif;">
-                <a href="${escapeHtml(adminUrl)}" style="display:inline-block;padding:12px 22px;background:#c4a35a;color:#0b0b0b;font-size:14px;font-weight:bold;text-decoration:none;">Open enquiries in admin</a>
+                <a href="${escapeHtml(adminUrl)}" style="display:inline-block;padding:12px 22px;background:#c4a35a;color:#333333;font-size:14px;font-weight:bold;text-decoration:none;">Open enquiries in admin</a>
               </td>
             </tr>
             <tr>
-              <td style="padding:18px 32px;background:#0b0b0b;font-family:Arial,sans-serif;">
+              <td style="padding:18px 32px;background:#3d3d3d;font-family:Arial,sans-serif;">
                 <p style="margin:0;color:#b7b1a6;font-size:12px;line-height:1.6;">
                   ${brand}<br />
                   <a href="${escapeHtml(siteUrl)}" style="color:#c4a35a;text-decoration:none;">${escapeHtml(siteUrl.replace(/^https?:\/\//, ""))}</a>
