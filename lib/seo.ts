@@ -3,31 +3,56 @@ import { getSiteUrl } from "@/lib/env";
 import { DEFAULT_SETTINGS } from "@/lib/constants";
 import { storedCopy } from "@/lib/seo-copy";
 
+export function absoluteUrl(pathOrUrl: string) {
+  if (/^https?:\/\//i.test(pathOrUrl)) return pathOrUrl;
+  const path = pathOrUrl.startsWith("/") ? pathOrUrl : `/${pathOrUrl}`;
+  return `${getSiteUrl()}${path}`;
+}
+
 export function pageMetadata(input: {
   title: string;
   description: string;
   path: string;
   image?: string | null;
   index?: boolean;
+  type?: "website" | "article";
 }): Metadata {
   const url = `${getSiteUrl()}${input.path === "/" ? "" : input.path}` || getSiteUrl();
-  const image = input.image || "/brand-logo-white.png";
+  const image = absoluteUrl(input.image || "/brand-logo-white.png");
   const title = storedCopy(input.title);
   const description = storedCopy(input.description);
+  const index = input.index !== false;
 
   return {
     title,
     description,
+    applicationName: DEFAULT_SETTINGS.business_name,
+    authors: [{ name: DEFAULT_SETTINGS.business_name, url: getSiteUrl() }],
+    creator: DEFAULT_SETTINGS.business_name,
+    publisher: DEFAULT_SETTINGS.business_name,
+    category: "Real estate",
     alternates: { canonical: input.path === "/" ? getSiteUrl() : url },
-    robots: input.index === false ? { index: false, follow: false } : { index: true, follow: true },
+    robots: index
+      ? {
+          index: true,
+          follow: true,
+          googleBot: {
+            index: true,
+            follow: true,
+            "max-image-preview": "large",
+            "max-snippet": -1,
+            "max-video-preview": -1,
+          },
+        }
+      : { index: false, follow: true },
     openGraph: {
       title,
       description,
       url: input.path === "/" ? getSiteUrl() : url,
       siteName: DEFAULT_SETTINGS.business_name,
-      images: [{ url: image }],
+      images: [{ url: image, alt: title }],
       locale: "en_IN",
-      type: "website",
+      type: input.type || "website",
     },
     twitter: {
       card: "summary_large_image",
@@ -56,6 +81,25 @@ export function breadcrumbJsonLd(items: { name: string; path?: string }[]) {
       position: index + 1,
       name: item.name,
       ...(item.path ? { item: `${site}${item.path === "/" ? "" : item.path}` } : {}),
+    })),
+  };
+}
+
+export function itemListJsonLd(
+  name: string,
+  items: { name: string; path: string }[],
+) {
+  const site = getSiteUrl();
+  return {
+    "@context": "https://schema.org",
+    "@type": "ItemList",
+    name,
+    numberOfItems: items.length,
+    itemListElement: items.map((item, index) => ({
+      "@type": "ListItem",
+      position: index + 1,
+      name: item.name,
+      url: `${site}${item.path}`,
     })),
   };
 }

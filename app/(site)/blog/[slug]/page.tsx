@@ -9,9 +9,10 @@ import ShareArticle from "@/components/site/ShareArticle";
 import { optimizedImageUrl } from "@/lib/image-url";
 import { formatDate } from "@/lib/format";
 import { blogCoverUrl } from "@/lib/media";
+import { getSiteUrl } from "@/lib/env";
 import { getBlogBySlug, getBlogs } from "@/lib/queries";
 import { stripHtml } from "@/lib/sanitize-html";
-import { pageMetadata } from "@/lib/seo";
+import { breadcrumbJsonLd, pageMetadata } from "@/lib/seo";
 
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
@@ -22,6 +23,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
     description: post.seo_description || post.excerpt || stripHtml(post.content) || post.title,
     path: `/blog/${post.slug}`,
     image: post.featured_image_url,
+    type: "article",
   });
 }
 
@@ -53,6 +55,13 @@ async function BlogDetail({ params }: { params: Promise<{ slug: string }> }) {
   return (
     <article>
       <JsonLd
+        data={breadcrumbJsonLd([
+          { name: "Home", path: "/" },
+          { name: "Blog", path: "/blog" },
+          { name: post.title, path: `/blog/${post.slug}` },
+        ])}
+      />
+      <JsonLd
         data={{
           "@context": "https://schema.org",
           "@type": "Article",
@@ -60,8 +69,13 @@ async function BlogDetail({ params }: { params: Promise<{ slug: string }> }) {
           datePublished: post.published_at,
           dateModified: post.updated_at || post.published_at,
           image: post.featured_image_url,
+          mainEntityOfPage: `${getSiteUrl()}/blog/${post.slug}`,
           author: { "@type": "Organization", name: post.author_name || "Anupam Properties" },
-          publisher: { "@type": "Organization", name: "Anupam Properties" },
+          publisher: {
+            "@type": "Organization",
+            name: "Anupam Properties",
+            logo: { "@type": "ImageObject", url: "/icon-512.png" },
+          },
         }}
       />
       <div className="bg-black py-8 text-white">

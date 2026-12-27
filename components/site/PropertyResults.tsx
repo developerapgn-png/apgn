@@ -1,8 +1,10 @@
 import Link from "next/link";
 import EmptyState from "@/components/site/EmptyState";
+import JsonLd from "@/components/site/JsonLd";
 import PropertyCard from "@/components/site/PropertyCard";
 import SearchForm from "@/components/site/SearchForm";
 import { getCategories, getLocations, getMarkets, searchProperties } from "@/lib/queries";
+import { itemListJsonLd } from "@/lib/seo";
 import type { PropertySearchParams } from "@/lib/types";
 
 export default async function PropertyResults({
@@ -39,6 +41,17 @@ export default async function PropertyResults({
 
   return (
     <div className="space-y-8">
+      {results.items.length ? (
+        <JsonLd
+          data={itemListJsonLd(
+            "Published property listings",
+            results.items.map((property) => ({
+              name: property.title,
+              path: `/properties/${property.slug}`,
+            })),
+          )}
+        />
+      ) : null}
       <SearchForm
         markets={markets}
         categories={categories}

@@ -9,9 +9,9 @@ import { pageMetadata } from "@/lib/seo";
 import { defaultWhatsAppMessage, whatsappUrl } from "@/lib/whatsapp";
 
 export const metadata = pageMetadata({
-  title: "Real Estate Consultation | Anupam Properties",
+  title: "Real Estate Consultation in Greater Noida | Anupam Properties",
   description:
-    "Share a buy or sell requirement with Anupam Properties. The Greater Noida team will review the details and contact you.",
+    "Share a YEIDA, Yamuna Expressway or Greater Noida buy or sell requirement with Anupam Properties. The Greater Noida team will review the details and contact you.",
   path: "/consultation",
 });
 

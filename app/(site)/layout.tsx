@@ -28,16 +28,25 @@ export default async function SiteLayout({ children }: { children: React.ReactNo
           "@type": "RealEstateAgent",
           name: settings.business_name,
           url: getSiteUrl(),
+          "@id": `${getSiteUrl()}#business`,
           logo: `${getSiteUrl()}/icon-512.png`,
-          image: `${getSiteUrl()}/icon-512.png`,
+          image: [`${getSiteUrl()}/icon-512.png`, `${getSiteUrl()}/brand-logo-white.png`],
           email: settings.email,
-          telephone: settings.phones,
+          telephone: settings.phones[0] || settings.whatsapp_number,
           foundingDate: String(settings.established_year),
+          currenciesAccepted: "INR",
           openingHoursSpecification: {
             "@type": "OpeningHoursSpecification",
             opens: "10:00",
             closes: "18:00",
           },
+          contactPoint: settings.phones.map((phone) => ({
+            "@type": "ContactPoint",
+            telephone: phone,
+            contactType: "sales",
+            areaServed: "IN",
+            availableLanguage: ["en", "hi"],
+          })),
           areaServed: [
             "YEIDA",
             "Greater Noida",
@@ -50,7 +59,7 @@ export default async function SiteLayout({ children }: { children: React.ReactNo
             "Greater Noida property",
             "Yamuna Expressway real estate",
           ],
-          sameAs: socialUrls,
+          ...(socialUrls.length ? { sameAs: socialUrls } : {}),
           address: {
             "@type": "PostalAddress",
             streetAddress: settings.primary_office_address,
@@ -90,8 +99,11 @@ export default async function SiteLayout({ children }: { children: React.ReactNo
         data={{
           "@context": "https://schema.org",
           "@type": "WebSite",
+          "@id": `${getSiteUrl()}#website`,
           name: settings.business_name,
           url: getSiteUrl(),
+          inLanguage: "en-IN",
+          publisher: { "@id": `${getSiteUrl()}#business` },
           potentialAction: {
             "@type": "SearchAction",
             target: `${getSiteUrl()}/properties?q={search_term_string}`,

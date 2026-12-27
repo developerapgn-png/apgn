@@ -12,6 +12,7 @@ import type { SiteSettings } from "@/lib/types";
 
 const PAGE_LINKS = [
   { href: "/", label: "Home" },
+  { href: "/properties", label: "Buy Property" },
   { href: "/yeida", label: "YEIDA" },
   { href: "/projects", label: "Projects" },
   { href: "/site-maps", label: "Site Maps" },

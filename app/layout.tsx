@@ -24,6 +24,22 @@ export const metadata: Metadata = {
   },
   description:
     "Anupam Properties is a Greater Noida real estate dealer for YEIDA plots, Yamuna Expressway and Greater Noida property. Established 2005.",
+  applicationName: "Anupam Properties",
+  authors: [{ name: "Anupam Properties" }],
+  creator: "Anupam Properties",
+  publisher: "Anupam Properties",
+  category: "Real estate",
+  robots: {
+    index: true,
+    follow: true,
+    googleBot: {
+      index: true,
+      follow: true,
+      "max-image-preview": "large",
+      "max-snippet": -1,
+      "max-video-preview": -1,
+    },
+  },
   icons: {
     icon: [
       { url: "/favicon.ico", sizes: "48x48" },

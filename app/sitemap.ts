@@ -23,7 +23,6 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const staticPaths = [
     "",
     "/properties",
-    "/compare",
     "/sell",
     "/consultation",
     "/yeida",
@@ -47,8 +46,12 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     ...staticPaths.map((path) => ({
       url: `${site}${path || "/"}`,
       changeFrequency: "weekly" as const,
-      lastModified: new Date(),
-      priority: path === "" ? 1 : path === "/yeida-plots" || path === "/greater-noida-property" || path === "/yeida" ? 0.9 : 0.7,
+      priority:
+        path === ""
+          ? 1
+          : path === "/properties" || path === "/yeida-plots" || path === "/greater-noida-property" || path === "/yeida"
+            ? 0.9
+            : 0.7,
     })),
     ...properties.map((item) => ({
       url: `${site}/properties/${item.slug}`,

@@ -29,7 +29,7 @@ export default function Hero({
   whatsappHref,
   propertyTypes,
   imageUrl,
-  imageAlt = "Suburban home with a lawn and driveway",
+  imageAlt = "Anupam Properties home in the Greater Noida and YEIDA market",
 }: {
   year: number;
   headline: string;

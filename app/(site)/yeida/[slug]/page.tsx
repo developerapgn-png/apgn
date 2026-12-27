@@ -7,7 +7,8 @@ import RichContent from "@/components/site/RichContent";
 import { CATEGORY_MEDIA, MEDIA } from "@/lib/media";
 import { getCategories, getLocationBySlug } from "@/lib/queries";
 import { stripHtml } from "@/lib/sanitize-html";
-import { pageMetadata } from "@/lib/seo";
+import JsonLd from "@/components/site/JsonLd";
+import { breadcrumbJsonLd, pageMetadata } from "@/lib/seo";
 import type { PropertySearchParams } from "@/lib/types";
 
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }) {
@@ -66,6 +67,13 @@ async function YeidaSlugContent({
 
   return (
     <>
+      <JsonLd
+        data={breadcrumbJsonLd([
+          { name: "Home", path: "/" },
+          { name: "YEIDA", path: "/yeida" },
+          { name: category?.name || location?.name || slug, path: `/yeida/${slug}` },
+        ])}
+      />
       <PageHero
         eyebrow="YEIDA"
         title={

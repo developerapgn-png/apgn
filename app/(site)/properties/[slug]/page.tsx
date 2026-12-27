@@ -120,6 +120,11 @@ async function PropertyDetailContent({
             addressRegion: "Uttar Pradesh",
             addressCountry: "IN",
           },
+          broker: {
+            "@type": "RealEstateAgent",
+            name: "Anupam Properties",
+            url: getSiteUrl(),
+          },
           offers: {
             "@type": "Offer",
             priceCurrency: "INR",
@@ -127,6 +132,7 @@ async function PropertyDetailContent({
               property.property_status === "sold"
                 ? "https://schema.org/SoldOut"
                 : "https://schema.org/InStock",
+            url: `${getSiteUrl()}/properties/${property.slug}`,
             ...(property.price != null && property.price_visible && !property.price_on_request
               ? { price: property.price }
               : {}),

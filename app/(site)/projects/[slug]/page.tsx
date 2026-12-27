@@ -9,9 +9,10 @@ import JsonLd from "@/components/site/JsonLd";
 import PropertyCard from "@/components/site/PropertyCard";
 import RichContent from "@/components/site/RichContent";
 import { optimizedImageUrl } from "@/lib/image-url";
+import { getSiteUrl } from "@/lib/env";
 import { getProjectBySlug, getPropertiesForProject } from "@/lib/queries";
 import { stripHtml } from "@/lib/sanitize-html";
-import { pageMetadata } from "@/lib/seo";
+import { breadcrumbJsonLd, pageMetadata } from "@/lib/seo";
 
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
@@ -51,11 +52,20 @@ async function ProjectDetail({ params }: { params: Promise<{ slug: string }> }) 
   return (
     <div>
       <JsonLd
+        data={breadcrumbJsonLd([
+          { name: "Home", path: "/" },
+          { name: "Projects", path: "/projects" },
+          { name: project.name, path: `/projects/${project.slug}` },
+        ])}
+      />
+      <JsonLd
         data={{
           "@context": "https://schema.org",
           "@type": "Residence",
           name: project.name,
           description: project.description,
+          url: `${getSiteUrl()}/projects/${project.slug}`,
+          image: project.cover_image_url,
         }}
       />
       <div className="bg-black py-8 text-white">

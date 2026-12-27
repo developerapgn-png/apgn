@@ -1,5 +1,6 @@
 import { Suspense } from "react";
 import Link from "next/link";
+import JsonLd from "@/components/site/JsonLd";
 import PageHero from "@/components/site/PageHero";
 import PropertyAccessGate from "@/components/site/PropertyAccessGate";
 import PropertyQuoteRotator from "@/components/site/PropertyQuoteRotator";
@@ -7,12 +8,24 @@ import PropertyResults from "@/components/site/PropertyResults";
 import { MEDIA } from "@/lib/media";
 import { publicPageText } from "@/lib/pages";
 import { getSitePage, isDholeraEnabled } from "@/lib/queries";
-import { pageMetadata } from "@/lib/seo";
+import { breadcrumbJsonLd, pageMetadata } from "@/lib/seo";
 import { storedCopy } from "@/lib/seo-copy";
 import type { PropertySearchParams } from "@/lib/types";
 
-export async function generateMetadata() {
-  const [page, dholeraEnabled] = await Promise.all([getSitePage("properties"), isDholeraEnabled()]);
+function hasListingFilters(params: PropertySearchParams) {
+  return Object.values(params).some((value) => Boolean(value && String(value).trim()));
+}
+
+export async function generateMetadata({
+  searchParams,
+}: {
+  searchParams: Promise<PropertySearchParams>;
+}) {
+  const [page, dholeraEnabled, params] = await Promise.all([
+    getSitePage("properties"),
+    isDholeraEnabled(),
+    searchParams,
+  ]);
   return pageMetadata({
     title: publicPageText("properties", page.seo_title || page.title, "seo_title", dholeraEnabled),
     description: publicPageText(
@@ -23,6 +36,7 @@ export async function generateMetadata() {
     ),
     path: "/properties",
     image: page.hero_image_url,
+    index: !hasListingFilters(params),
   });
 }
 
@@ -34,6 +48,12 @@ export default async function PropertiesPage({
   const page = await getSitePage("properties");
   return (
     <>
+      <JsonLd
+        data={breadcrumbJsonLd([
+          { name: "Home", path: "/" },
+          { name: "Buy Property", path: "/properties" },
+        ])}
+      />
       <PageHero
         eyebrow={page.eyebrow || undefined}
         title={storedCopy(page.title)}

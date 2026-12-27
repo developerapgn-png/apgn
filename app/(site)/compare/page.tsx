@@ -19,6 +19,7 @@ export const metadata = pageMetadata({
   description: "Compare published Anupam Properties listings side by side, including price, area, location and the details stored for each property.",
   path: "/compare",
   image: MEDIA.hero,
+  index: false,
 });
 
 export default function ComparePage({

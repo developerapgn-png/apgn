@@ -6,8 +6,10 @@ import SocialLinks from "@/components/site/SocialLinks";
 import { formatPhoneForTel } from "@/lib/format";
 import { MEDIA } from "@/lib/media";
 import { pageExtra } from "@/lib/pages";
+import { getSiteUrl } from "@/lib/env";
 import { getSitePage, getSiteSettings } from "@/lib/queries";
-import { mapsEmbedUrl, mapsSearchUrl, pageMetadata } from "@/lib/seo";
+import JsonLd from "@/components/site/JsonLd";
+import { breadcrumbJsonLd, mapsEmbedUrl, mapsSearchUrl, pageMetadata } from "@/lib/seo";
 import { isHttpUrl } from "@/lib/social";
 import { defaultWhatsAppMessage, whatsappUrl } from "@/lib/whatsapp";
 
@@ -27,6 +29,20 @@ export default async function ContactPage() {
 
   return (
     <>
+      <JsonLd
+        data={breadcrumbJsonLd([
+          { name: "Home", path: "/" },
+          { name: "Contact", path: "/contact" },
+        ])}
+      />
+      <JsonLd
+        data={{
+          "@context": "https://schema.org",
+          "@type": "ContactPage",
+          name: "Contact Anupam Properties",
+          url: `${getSiteUrl()}/contact`,
+        }}
+      />
       <PageHero
         eyebrow={page.eyebrow || undefined}
         title={page.title}
