@@ -17,8 +17,6 @@ export async function generateMetadata() {
 
 export default async function SiteMapsPage() {
   const [page, tree] = await Promise.all([getSitePage("site-maps"), getPublicSiteMapTree()]);
-  const childless = tree.filter((item) => item.children.length === 0);
-  const nested = tree.filter((item) => item.children.length > 0);
 
   return (
     <>
@@ -29,32 +27,16 @@ export default async function SiteMapsPage() {
         image={page.hero_image_url || MEDIA.yeida}
         crumbs={[{ href: "/", label: "Home" }, { label: "Site Maps" }]}
       />
-      <div className="container-wide space-y-12 py-12 md:py-16">
+      <div className="container-wide py-12 md:py-16">
         {tree.length === 0 ? (
           <p className="text-sm text-muted">Site maps will appear here once they are published.</p>
-        ) : null}
-        {childless.length ? (
+        ) : (
           <section className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
-            {childless.map((map) => (
-              <SiteMapCard key={map.id} item={map} />
+            {tree.map((map) => (
+              <SiteMapCard key={map.id} item={map} sectorCount={map.children.length} />
             ))}
           </section>
-        ) : null}
-        {nested.map((parent) => (
-          <section key={parent.id} id={parent.slug} className="space-y-4">
-            <div className="max-w-sm">
-              <SiteMapCard item={parent} sectorCount={parent.children.length} />
-            </div>
-            <div>
-              <p className="text-sm font-medium text-gold">Sectors in {parent.heading}</p>
-              <div className="mt-3 grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
-                {parent.children.map((map) => (
-                  <SiteMapCard key={map.id} item={map} />
-                ))}
-              </div>
-            </div>
-          </section>
-        ))}
+        )}
       </div>
     </>
   );
