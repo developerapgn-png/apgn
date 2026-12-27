@@ -30,9 +30,14 @@ async function AdminSiteMapsContent({
   const params = await searchParams;
   let rows = await listSiteMaps();
   if (!rows.length) {
-    rows = DEFAULT_SITE_MAPS.map((item, index) => ({ ...item, id: randomUUID(), sort_order: index + 1 }));
-    await saveSiteMaps(rows);
-    rows = await listSiteMaps();
+    const seeded = DEFAULT_SITE_MAPS.map((item, index) => ({ ...item, id: randomUUID(), sort_order: index + 1 }));
+    try {
+      await saveSiteMaps(seeded);
+      rows = await listSiteMaps();
+    } catch {
+      rows = seeded;
+    }
+    if (!rows.length) rows = seeded;
   }
 
   return (

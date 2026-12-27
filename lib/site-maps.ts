@@ -131,12 +131,14 @@ async function writeExtrasMaps(items: SiteMapItem[]) {
     return;
   }
   const { error } = await supabase.from("site_pages").insert({
+    id: "site-maps",
     slug: "site-maps",
     path: "/site-maps",
     name: "Site Maps",
     nav_label: "Site Maps",
     show_in_nav: false,
-    nav_order: 20,
+    nav_order: 11,
+    eyebrow: "Site Maps",
     title: "Maps for Greater Noida, Noida and YEIDA",
     extras,
   });
