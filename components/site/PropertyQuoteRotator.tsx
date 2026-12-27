@@ -27,16 +27,21 @@ export default function PropertyQuoteRotator() {
 
   return (
     <div className="border-y border-line bg-card">
-      <div className="container-wide py-6 md:py-7">
-        <p className="text-xs font-medium uppercase tracking-[0.18em] text-gold-deep">Jewar</p>
-        <p
-          className={`mt-2 max-w-4xl text-xl font-medium leading-8 text-ink transition-opacity duration-300 md:text-2xl ${
+      <figure className="container-wide py-4 md:py-5">
+        <blockquote
+          className={`relative max-w-4xl pl-8 text-xl font-medium italic leading-8 text-ink transition-opacity duration-300 md:pl-10 md:text-2xl ${
             visible ? "opacity-100" : "opacity-0"
           }`}
         >
+          <span
+            aria-hidden="true"
+            className="absolute left-0 top-[-0.35rem] font-serif text-5xl leading-none text-gold-deep md:text-6xl"
+          >
+            “
+          </span>
           {QUOTES[index]}
-        </p>
-      </div>
+        </blockquote>
+      </figure>
     </div>
   );
 }

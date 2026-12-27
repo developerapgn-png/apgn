@@ -1,9 +1,11 @@
 import { z } from "zod";
+import { normalizeIndianMobile } from "@/lib/indian-mobile";
 
 const phoneSchema = z
   .string()
   .trim()
-  .regex(/^(?:\+91[\s-]?)?[6-9]\d{9}$/, "Enter a valid 10-digit Indian mobile number");
+  .transform((value) => normalizeIndianMobile(value))
+  .refine((value) => /^[6-9]\d{9}$/.test(value), "Enter a valid 10-digit Indian mobile number");
 
 export const propertyEnquirySchema = z.object({
   name: z.string().trim().min(2, "Enter your name").max(80),

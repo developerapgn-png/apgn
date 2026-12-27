@@ -4,6 +4,7 @@ import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { sendEnquiryAlert } from "@/lib/email";
 import { requestIp, safeInternalPath, tooManyHits } from "@/lib/security";
+import { normalizeIndianMobile } from "@/lib/indian-mobile";
 import { visitorLeadSchema } from "@/lib/validations";
 import {
   createVisitorAccessToken,
@@ -25,7 +26,7 @@ export async function submitVisitorLead(
   const parsed = visitorLeadSchema.safeParse({
     name: formData.get("name"),
     email: formData.get("email"),
-    phone: formData.get("phone"),
+    phone: normalizeIndianMobile(String(formData.get("phone") || "")),
     sourcePath: formData.get("sourcePath"),
     sourceLabel: formData.get("sourceLabel"),
     propertySlug: formData.get("propertySlug") || "",

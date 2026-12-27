@@ -17,11 +17,14 @@ export default async function PropertyAccessGate({
 }) {
   if (await hasVisitorAccess()) return children;
   return (
-    <PropertyAccessForm
-      sourcePath={sourcePath}
-      sourceLabel={sourceLabel}
-      propertySlug={propertySlug}
-      propertyTitle={propertyTitle}
-    />
+    <>
+      {children}
+      <PropertyAccessForm
+        sourcePath={sourcePath}
+        sourceLabel={sourceLabel}
+        propertySlug={propertySlug}
+        propertyTitle={propertyTitle}
+      />
+    </>
   );
 }
