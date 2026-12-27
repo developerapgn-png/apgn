@@ -7,7 +7,7 @@ import AdminSuspense from "@/components/admin/AdminSuspense";
 import ConfirmSubmit from "@/components/admin/ConfirmSubmit";
 import StatusPill from "@/components/admin/StatusPill";
 import { requireAdmin } from "@/lib/auth";
-import { DEFAULT_SITE_MAPS, listSiteMaps, saveSiteMaps } from "@/lib/site-maps";
+import { DEFAULT_SITE_MAPS, listSiteMaps, nestSiteMaps, saveSiteMaps, type SiteMapItem } from "@/lib/site-maps";
 
 export default function AdminSiteMapsPage({
   searchParams,
@@ -18,6 +18,85 @@ export default function AdminSiteMapsPage({
     <AdminSuspense>
       <AdminSiteMapsContent searchParams={searchParams} />
     </AdminSuspense>
+  );
+}
+
+function MapActions({
+  item,
+  index,
+  total,
+  kind,
+}: {
+  item: SiteMapItem;
+  index: number;
+  total: number;
+  kind: "category" | "sector";
+}) {
+  const deleteMessage =
+    kind === "category"
+      ? "Delete this parent category? Sector cards under it will also be deleted."
+      : "Delete this sector map?";
+
+  return (
+    <div className="mt-4 flex flex-wrap gap-2">
+      <Link href={`/admin/site-maps/${item.id}`} className="btn btn-gold">
+        Edit
+      </Link>
+      {kind === "category" ? (
+        <Link href={`/admin/site-maps/new?parent=${item.id}`} className="btn btn-outline">
+          Add sector
+        </Link>
+      ) : null}
+      <form action={moveSiteMap}>
+        <input type="hidden" name="id" value={item.id} />
+        <button className="btn btn-outline" name="direction" value="up" type="submit" disabled={index === 0}>
+          Move up
+        </button>
+      </form>
+      <form action={moveSiteMap}>
+        <input type="hidden" name="id" value={item.id} />
+        <button className="btn btn-outline" name="direction" value="down" type="submit" disabled={index === total - 1}>
+          Move down
+        </button>
+      </form>
+      <form action={toggleSiteMap}>
+        <input type="hidden" name="id" value={item.id} />
+        <button className="btn btn-outline" type="submit">
+          {item.is_published ? "Hide" : "Show"}
+        </button>
+      </form>
+      <form action={deleteSiteMap}>
+        <input type="hidden" name="id" value={item.id} />
+        <ConfirmSubmit className="btn btn-dark" message={deleteMessage}>
+          Delete
+        </ConfirmSubmit>
+      </form>
+    </div>
+  );
+}
+
+function MapSummary({ item, label }: { item: SiteMapItem; label: string }) {
+  return (
+    <>
+      <div className="flex flex-wrap items-start justify-between gap-3">
+        <div>
+          <p className="text-xs text-muted">{label}</p>
+          <h2 className="mt-1 text-xl font-medium">{item.heading}</h2>
+          {item.description ? <p className="mt-2 max-w-3xl text-sm leading-6 text-muted">{item.description}</p> : null}
+        </div>
+        <StatusPill value={item.is_published ? "published" : "draft"} />
+      </div>
+      {item.image_url ? (
+        // eslint-disable-next-line @next/next/no-img-element
+        <img src={item.image_url} alt="" className="mt-4 max-h-48 rounded-xl border border-line object-contain" />
+      ) : null}
+      {item.parent_id ? (
+        <p className="mt-3 text-sm text-muted">Google Map: {item.google_map_location || "Not added"}</p>
+      ) : null}
+      <p className={`${item.parent_id ? "mt-1" : "mt-3"} text-sm text-muted`}>
+        Button: {item.cta_text && item.cta_url ? `${item.cta_text} → ${item.cta_url}` : "Not added"}
+      </p>
+    </>
   );
 }
 
@@ -39,14 +118,15 @@ async function AdminSiteMapsContent({
     }
     if (!rows.length) rows = seeded;
   }
+  const tree = nestSiteMaps(rows);
 
   return (
     <div>
       <AdminPageHeader
         title="Site maps"
-        description="Add the maps buyers see on the Site Maps page. Each card can have a heading, description, map photograph, Google Map location and an optional button."
+        description="Add parent categories first. Then add sector cards under each category, with the same heading, map photograph, Google Map location and optional button."
         actionHref="/admin/site-maps/new"
-        actionLabel="Add map"
+        actionLabel="Add parent category"
         extra={
           <Link href="/site-maps" className="btn btn-outline">
             View Site Maps
@@ -56,62 +136,41 @@ async function AdminSiteMapsContent({
       <div className="mt-4">
         <AdminHowTo
           steps={[
-            "Click Add map and fill the heading, description and map photograph.",
-            "Add a Google Map location if you want the live map under the photograph.",
-            "Use Move up or Move down to change the order, Hide to take a map off the website, or Delete to remove it.",
+            "Click Add parent category for Greater Noida, Noida, YEIDA or any other area card.",
+            "Open a parent category and click Add sector to nest a sector card under it.",
+            "Each card can have a heading, description, map photograph and a button. Google Map location is only used on sector cards.",
+            "Use Move up or Move down to change order within the same level, Hide to take a card off the website, or Delete to remove it.",
           ]}
         />
       </div>
       {params.saved ? <p className="mt-3 text-sm text-green-800">Site maps updated.</p> : null}
       <div className="mt-6 grid gap-4">
-        {rows.map((item, index) => (
+        {tree.map((item, index) => (
           <article key={item.id} className="border border-line bg-white p-5">
-            <div className="flex flex-wrap items-start justify-between gap-3">
-              <div>
-                <p className="text-xs text-muted">Map {index + 1}</p>
-                <h2 className="mt-1 text-xl font-medium">{item.heading}</h2>
-                {item.description ? <p className="mt-2 max-w-3xl text-sm leading-6 text-muted">{item.description}</p> : null}
+            <MapSummary item={item} label={`Parent category ${index + 1}`} />
+            <MapActions item={item} index={index} total={tree.length} kind="category" />
+            <div className="mt-5 space-y-3 border-t border-line pt-4">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <p className="text-sm font-medium">Sectors in {item.heading}</p>
+                <Link href={`/admin/site-maps/new?parent=${item.id}`} className="text-sm text-gold hover:underline">
+                  Add sector
+                </Link>
               </div>
-              <StatusPill value={item.is_published ? "published" : "draft"} />
-            </div>
-            {item.image_url ? (
-              // eslint-disable-next-line @next/next/no-img-element
-              <img src={item.image_url} alt="" className="mt-4 max-h-48 rounded-xl border border-line object-contain" />
-            ) : null}
-            <p className="mt-3 text-sm text-muted">
-              Google Map: {item.google_map_location || "Not added"}
-            </p>
-            <p className="mt-1 text-sm text-muted">
-              Button: {item.cta_text && item.cta_url ? `${item.cta_text} → ${item.cta_url}` : "Not added"}
-            </p>
-            <div className="mt-4 flex flex-wrap gap-2">
-              <Link href={`/admin/site-maps/${item.id}`} className="btn btn-gold">
-                Edit
-              </Link>
-              <form action={moveSiteMap}>
-                <input type="hidden" name="id" value={item.id} />
-                <button className="btn btn-outline" name="direction" value="up" type="submit" disabled={index === 0}>
-                  Move up
-                </button>
-              </form>
-              <form action={moveSiteMap}>
-                <input type="hidden" name="id" value={item.id} />
-                <button className="btn btn-outline" name="direction" value="down" type="submit" disabled={index === rows.length - 1}>
-                  Move down
-                </button>
-              </form>
-              <form action={toggleSiteMap}>
-                <input type="hidden" name="id" value={item.id} />
-                <button className="btn btn-outline" type="submit">
-                  {item.is_published ? "Hide" : "Show"}
-                </button>
-              </form>
-              <form action={deleteSiteMap}>
-                <input type="hidden" name="id" value={item.id} />
-                <ConfirmSubmit className="btn btn-dark" message="Delete this map?">
-                  Delete
-                </ConfirmSubmit>
-              </form>
+              {item.children.length ? (
+                item.children.map((child, childIndex) => (
+                  <article key={child.id} className="rounded-xl border border-line bg-soft p-4">
+                    <MapSummary item={child} label={`Sector ${childIndex + 1}`} />
+                    <MapActions
+                      item={child}
+                      index={childIndex}
+                      total={item.children.length}
+                      kind="sector"
+                    />
+                  </article>
+                ))
+              ) : (
+                <p className="text-sm text-muted">No sector cards yet. Add the sectors that belong under this category.</p>
+              )}
             </div>
           </article>
         ))}

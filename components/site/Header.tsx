@@ -40,6 +40,7 @@ export default function Header({
   const [scrolled, setScrolled] = useState(false);
   const [atTop, setAtTop] = useState(true);
   const [pathForState, setPathForState] = useState(pathname);
+  const headerRef = useRef<HTMLElement>(null);
   const officeMenuRef = useRef<HTMLDivElement>(null);
   const servicesMenuRef = useRef<HTMLDivElement>(null);
 
@@ -53,6 +54,24 @@ export default function Header({
     setAtTop(true);
     setHasHero(pathHasHero(pathname));
   }
+
+  useEffect(() => {
+    const header = headerRef.current;
+    if (!header) return;
+
+    const applyHeight = () => {
+      document.documentElement.style.setProperty("--header-height", `${header.getBoundingClientRect().height}px`);
+    };
+
+    applyHeight();
+    const observer = new ResizeObserver(applyHeight);
+    observer.observe(header);
+    window.addEventListener("resize", applyHeight);
+    return () => {
+      observer.disconnect();
+      window.removeEventListener("resize", applyHeight);
+    };
+  }, []);
 
   useEffect(() => {
     const update = () => {
@@ -133,6 +152,7 @@ export default function Header({
 
   return (
     <header
+      ref={headerRef}
       className={`sticky top-0 z-40 ${
         overlay
           ? blend && !open

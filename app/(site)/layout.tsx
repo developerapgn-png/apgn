@@ -5,6 +5,7 @@ import Footer from "@/components/site/Footer";
 import SiteHeader from "@/components/site/SiteHeader";
 import JsonLd from "@/components/site/JsonLd";
 import MobileContactBar from "@/components/site/MobileContactBar";
+import ScrollToTop from "@/components/site/ScrollToTop";
 import SiteLoader from "@/components/site/SiteLoader";
 import WhatsAppButton from "@/components/site/WhatsAppButton";
 import { getNavItems, getSiteSettings, isDholeraEnabled } from "@/lib/queries";
@@ -21,6 +22,7 @@ export default async function SiteLayout({ children }: { children: React.ReactNo
 
   return (
     <>
+      <ScrollToTop />
       <SiteLoader />
       <JsonLd
         data={{

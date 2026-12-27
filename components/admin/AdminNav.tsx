@@ -13,7 +13,7 @@ const GROUPS = [
       { href: "/admin/properties", label: "Property listings", hint: "Add, edit, show or hide properties." },
       { href: "/admin/projects", label: "Projects", hint: "Add project pages and project photos." },
       { href: "/admin/gallery", label: "Gallery photos", hint: "Upload office and site photographs." },
-      { href: "/admin/site-maps", label: "Site maps", hint: "Add headings, map photos, Google Maps and buttons." },
+      { href: "/admin/site-maps", label: "Site maps", hint: "Add parent categories and nested sector maps." },
       { href: "/admin/hero", label: "Homepage photo", hint: "Change, crop or remove the homepage picture." },
       { href: "/admin/blogs", label: "Articles", hint: "Write news and buyer guides." },
       { href: "/admin/enquiries", label: "Messages", hint: "Call or WhatsApp people who enquired." },

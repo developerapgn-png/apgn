@@ -8,16 +8,18 @@ import {
   getPublishedPropertySlugs,
   isDholeraEnabled,
 } from "@/lib/queries";
+import { getPublicSiteMapTree } from "@/lib/site-maps";
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const site = getSiteUrl();
-  const [properties, projects, blogs, yeidaLocations, categories, dholeraEnabled] = await Promise.all([
+  const [properties, projects, blogs, yeidaLocations, categories, dholeraEnabled, siteMaps] = await Promise.all([
     getPublishedPropertySlugs(),
     getPublishedProjectSlugs(),
     getPublishedBlogSlugs(),
     getLocations("yeida"),
     getCategories(),
     isDholeraEnabled(),
+    getPublicSiteMapTree(),
   ]);
 
   const staticPaths = [
@@ -71,5 +73,12 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       changeFrequency: "monthly" as const,
       priority: 0.6,
     })),
+    ...siteMaps
+      .filter((item) => item.children.length > 0)
+      .map((item) => ({
+        url: `${site}/site-maps/${item.slug}`,
+        changeFrequency: "weekly" as const,
+        priority: 0.6,
+      })),
   ];
 }

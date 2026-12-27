@@ -3,27 +3,26 @@ import { cacheLife, cacheTag } from "next/cache";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { createPublicClient } from "@/lib/supabase/public";
 import { hasServiceRoleEnv, hasSupabaseEnv } from "@/lib/env";
-import { mapsEmbedUrl, mapsSearchUrl } from "@/lib/seo";
-import { isHttpUrl } from "@/lib/social";
+import { slugify } from "@/lib/format";
+import { mapsEmbedUrl } from "@/lib/seo";
+import {
+  googleMapsOpenUrl,
+  isSafeCtaUrl,
+  siteMapPath,
+  type SiteMapItem,
+  type SiteMapNode,
+} from "@/lib/site-map-display";
 
 export const SITE_MAPS_EXTRAS_KEY = "site_maps_json";
 
-export type SiteMapItem = {
-  id: string;
-  heading: string;
-  description: string;
-  image_url: string | null;
-  image_public_id: string | null;
-  google_map_location: string | null;
-  cta_text: string | null;
-  cta_url: string | null;
-  sort_order: number;
-  is_published: boolean;
-};
+export type { SiteMapItem, SiteMapNode };
+export { googleMapsOpenUrl, isSafeCtaUrl, siteMapPath };
 
 export const DEFAULT_SITE_MAPS: SiteMapItem[] = [
   {
     id: "default-greater-noida",
+    parent_id: null,
+    slug: "greater-noida",
     heading: "Greater Noida",
     description: "Open the Greater Noida office area map, then call the team if you want to discuss a listing or site visit.",
     image_url: null,
@@ -36,6 +35,8 @@ export const DEFAULT_SITE_MAPS: SiteMapItem[] = [
   },
   {
     id: "default-noida",
+    parent_id: null,
+    slug: "noida",
     heading: "Noida",
     description: "Review the Noida corridor before you plan a visit or compare nearby listings.",
     image_url: null,
@@ -48,6 +49,8 @@ export const DEFAULT_SITE_MAPS: SiteMapItem[] = [
   },
   {
     id: "default-yeida",
+    parent_id: null,
+    slug: "yeida-and-yamuna-expressway",
     heading: "YEIDA and Yamuna Expressway",
     description: "See the YEIDA and Yamuna Expressway stretch that buyers usually ask about around Jewar.",
     image_url: null,
@@ -69,11 +72,34 @@ function missingTable(error: { message?: string; code?: string } | null) {
   );
 }
 
+function missingNestingColumn(error: { message?: string; code?: string } | null) {
+  const message = error?.message || "";
+  return (
+    error?.code === "PGRST204" ||
+    (/(parent_id|slug)/i.test(message) && /schema cache|does not exist|could not find|column/i.test(message))
+  );
+}
+
+function uniqueSlug(heading: string, id: string, used: Set<string>, preferred?: string | null) {
+  const base = slugify(preferred || heading) || `map-${id.slice(0, 8)}`;
+  let slug = base;
+  let n = 2;
+  while (used.has(slug)) {
+    slug = `${base}-${n}`;
+    n += 1;
+  }
+  used.add(slug);
+  return slug;
+}
+
 function asItem(row: Record<string, unknown>, index = 0): SiteMapItem | null {
   const heading = String(row.heading || "").trim();
   if (!heading) return null;
+  const parentRaw = row.parent_id == null || row.parent_id === "" ? null : String(row.parent_id);
   return {
     id: String(row.id || `map-${index}`),
+    parent_id: parentRaw,
+    slug: String(row.slug || ""),
     heading,
     description: String(row.description || ""),
     image_url: row.image_url ? String(row.image_url) : null,
@@ -93,8 +119,7 @@ export function parseSiteMapsJson(value: string | null | undefined): SiteMapItem
     if (!Array.isArray(parsed)) return [];
     return parsed
       .map((row, index) => asItem((row || {}) as Record<string, unknown>, index))
-      .filter((row): row is SiteMapItem => Boolean(row))
-      .sort((a, b) => a.sort_order - b.sort_order);
+      .filter((row): row is SiteMapItem => Boolean(row));
   } catch {
     return [];
   }
@@ -102,6 +127,72 @@ export function parseSiteMapsJson(value: string | null | undefined): SiteMapItem
 
 export function serializeSiteMaps(items: SiteMapItem[]) {
   return JSON.stringify(items);
+}
+
+export function normalizeSiteMaps(items: SiteMapItem[]): SiteMapItem[] {
+  const used = new Set<string>();
+  const withSlugs = items.map((item) => ({
+    ...item,
+    parent_id: item.parent_id || null,
+    slug: uniqueSlug(item.heading, item.id, used, item.slug),
+  }));
+  const parentIds = new Set(withSlugs.filter((item) => !item.parent_id).map((item) => item.id));
+  const hasChildren = new Set(withSlugs.filter((item) => item.parent_id).map((item) => item.parent_id as string));
+
+  const flattened = withSlugs.map((item) => {
+    if (!item.parent_id) return item;
+    if (item.parent_id === item.id || hasChildren.has(item.id) || !parentIds.has(item.parent_id)) {
+      return { ...item, parent_id: null };
+    }
+    return item;
+  });
+
+  const groups = new Map<string, SiteMapItem[]>();
+  for (const item of flattened) {
+    const key = item.parent_id || "";
+    const list = groups.get(key) || [];
+    list.push(item);
+    groups.set(key, list);
+  }
+
+  const ordered: SiteMapItem[] = [];
+  const parents = (groups.get("") || []).sort((a, b) => a.sort_order - b.sort_order || a.heading.localeCompare(b.heading));
+  parents.forEach((parent, index) => {
+    ordered.push({ ...parent, sort_order: index + 1, parent_id: null });
+    const children = (groups.get(parent.id) || []).sort((a, b) => a.sort_order - b.sort_order || a.heading.localeCompare(b.heading));
+    children.forEach((child, childIndex) => {
+      ordered.push({ ...child, parent_id: parent.id, sort_order: childIndex + 1 });
+    });
+  });
+  return ordered;
+}
+
+export function nestSiteMaps(items: SiteMapItem[]): SiteMapNode[] {
+  const normalized = normalizeSiteMaps(items);
+  const childrenByParent = new Map<string, SiteMapItem[]>();
+  for (const item of normalized) {
+    if (!item.parent_id) continue;
+    const list = childrenByParent.get(item.parent_id) || [];
+    list.push(item);
+    childrenByParent.set(item.parent_id, list);
+  }
+  return normalized
+    .filter((item) => !item.parent_id)
+    .map((item) => ({ ...item, children: childrenByParent.get(item.id) || [] }));
+}
+
+function mergeHierarchy(tableRows: SiteMapItem[], extras: SiteMapItem[]) {
+  if (!extras.length) return tableRows;
+  const extraById = new Map(extras.map((item) => [item.id, item]));
+  return tableRows.map((row) => {
+    const extra = extraById.get(row.id);
+    if (!extra) return row;
+    return {
+      ...row,
+      parent_id: row.parent_id || extra.parent_id,
+      slug: row.slug || extra.slug,
+    };
+  });
 }
 
 function writer() {
@@ -145,37 +236,72 @@ async function writeExtrasMaps(items: SiteMapItem[]) {
   if (error) throw new Error(error.message);
 }
 
+function tablePayload(item: SiteMapItem, withNesting: boolean) {
+  const payload: Record<string, unknown> = {
+    heading: item.heading,
+    description: item.description || null,
+    image_url: item.image_url,
+    image_public_id: item.image_public_id,
+    google_map_location: item.google_map_location,
+    cta_text: item.cta_text,
+    cta_url: item.cta_url,
+    sort_order: item.sort_order,
+    is_published: item.is_published,
+  };
+  if (withNesting) {
+    payload.parent_id = item.parent_id;
+    payload.slug = item.slug;
+  }
+  return payload;
+}
+
 export async function listSiteMaps(options: { publishedOnly?: boolean } = {}) {
   const supabase = options.publishedOnly ? createPublicClient() : writer();
+  let tableRows: SiteMapItem[] | null = null;
   if (supabase) {
     const query = supabase.from("site_maps").select("*").order("sort_order", { ascending: true });
     const { data, error } = options.publishedOnly ? await query.eq("is_published", true) : await query;
     if (!error) {
-      const rows = ((data || []) as Record<string, unknown>[])
+      tableRows = ((data || []) as Record<string, unknown>[])
         .map((row, index) => asItem(row, index))
         .filter((row): row is SiteMapItem => Boolean(row));
-      if (rows.length || !missingTable(error)) {
-        return options.publishedOnly ? rows.filter((row) => row.is_published) : rows;
-      }
     } else if (!missingTable(error)) {
       return [] as SiteMapItem[];
     }
   }
 
   const extras = await readExtrasMaps();
-  if (extras.length) {
-    return options.publishedOnly ? extras.filter((row) => row.is_published) : extras;
+  const rows = tableRows ? mergeHierarchy(tableRows, extras) : extras;
+  const normalized = normalizeSiteMaps(rows);
+  if (normalized.length) {
+    return options.publishedOnly ? normalized.filter((row) => row.is_published) : normalized;
   }
   return options.publishedOnly ? DEFAULT_SITE_MAPS : [];
 }
 
-export async function getPublicSiteMaps() {
+export async function getPublicSiteMapTree() {
   "use cache";
   cacheLife("minutes");
   cacheTag("site-maps");
   cacheTag("pages");
-  const rows = await listSiteMaps({ publishedOnly: true });
-  return rows.length ? rows : DEFAULT_SITE_MAPS;
+  const rows = await listSiteMaps();
+  const source = rows.some((row) => row.heading) ? rows : DEFAULT_SITE_MAPS;
+  return nestSiteMaps(source)
+    .filter((item) => item.is_published)
+    .map((item) => ({
+      ...item,
+      children: item.children.filter((child) => child.is_published),
+    }));
+}
+
+export async function getPublicSiteMaps() {
+  const tree = await getPublicSiteMapTree();
+  return tree.flatMap((item) => [item, ...item.children]);
+}
+
+export async function getPublicSiteMapBySlug(slug: string) {
+  const tree = await getPublicSiteMapTree();
+  return tree.find((item) => item.slug === slug) || null;
 }
 
 export async function getSiteMap(id: string) {
@@ -184,9 +310,7 @@ export async function getSiteMap(id: string) {
 }
 
 export async function saveSiteMaps(items: SiteMapItem[]) {
-  const normalized = items
-    .map((item, index) => ({ ...item, sort_order: index + 1 }))
-    .sort((a, b) => a.sort_order - b.sort_order);
+  const normalized = normalizeSiteMaps(items);
   const supabase = writer();
   if (!supabase) throw new Error("Unable to save site maps right now.");
 
@@ -198,26 +322,30 @@ export async function saveSiteMaps(items: SiteMapItem[]) {
       const { error } = await supabase.from("site_maps").delete().in("id", remove);
       if (error) throw new Error(error.message);
     }
-    for (const item of normalized) {
-      const payload = {
-        heading: item.heading,
-        description: item.description || null,
-        image_url: item.image_url,
-        image_public_id: item.image_public_id,
-        google_map_location: item.google_map_location,
-        cta_text: item.cta_text,
-        cta_url: item.cta_url,
-        sort_order: item.sort_order,
-        is_published: item.is_published,
-      };
-      if (item.id.startsWith("default-") || item.id.startsWith("map-")) {
-        const { error } = await supabase.from("site_maps").insert(payload);
-        if (error) throw new Error(error.message);
-      } else {
-        const { error } = await supabase.from("site_maps").upsert({ id: item.id, ...payload });
-        if (error) throw new Error(error.message);
+
+    let withNesting = true;
+    const parentsFirst = [
+      ...normalized.filter((item) => !item.parent_id),
+      ...normalized.filter((item) => item.parent_id),
+    ];
+    for (const item of parentsFirst) {
+      const payload = tablePayload(item, withNesting);
+      const isPlaceholder = item.id.startsWith("default-") || item.id.startsWith("map-");
+      const result = isPlaceholder
+        ? await supabase.from("site_maps").insert(payload)
+        : await supabase.from("site_maps").upsert({ id: item.id, ...payload });
+      if (result.error && withNesting && missingNestingColumn(result.error)) {
+        withNesting = false;
+        const fallback = tablePayload(item, false);
+        const retry = isPlaceholder
+          ? await supabase.from("site_maps").insert(fallback)
+          : await supabase.from("site_maps").upsert({ id: item.id, ...fallback });
+        if (retry.error) throw new Error(retry.error.message);
+        continue;
       }
+      if (result.error) throw new Error(result.error.message);
     }
+    await writeExtrasMaps(normalized);
     return;
   }
 
@@ -241,14 +369,3 @@ export function googleMapsEmbedFromLocation(location: string | null | undefined)
   return mapsEmbedUrl(value);
 }
 
-export function googleMapsOpenUrl(location: string | null | undefined) {
-  const value = location?.trim();
-  if (!value) return null;
-  if (isHttpUrl(value)) return value;
-  return mapsSearchUrl(value);
-}
-
-export function isSafeCtaUrl(value: string) {
-  if (value.startsWith("/") && !value.startsWith("//")) return true;
-  return isHttpUrl(value);
-}

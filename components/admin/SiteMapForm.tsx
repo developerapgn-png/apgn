@@ -2,23 +2,59 @@
 
 import { useState } from "react";
 import ImageUploader from "@/components/admin/ImageUploader";
-import type { SiteMapItem } from "@/lib/site-maps";
+import type { SiteMapItem } from "@/lib/site-map-display";
 
 export default function SiteMapForm({
   action,
   item,
+  parents = [],
+  defaultParentId = "",
+  hasChildren = false,
 }: {
   action: (formData: FormData) => void | Promise<void>;
   item?: SiteMapItem | null;
+  parents?: { id: string; heading: string }[];
+  defaultParentId?: string;
+  hasChildren?: boolean;
 }) {
   const [imageUrl, setImageUrl] = useState(item?.image_url || "");
   const [imagePublicId, setImagePublicId] = useState(item?.image_public_id || "");
+  const selectedParent = item?.parent_id || defaultParentId || "";
+  const parentOptions = parents.filter((parent) => parent.id !== item?.id);
+  const lockedParent = hasChildren ? "" : selectedParent;
+  const [parentId, setParentId] = useState(lockedParent);
+  const isSector = Boolean(parentId) && !hasChildren;
 
   return (
     <form action={action} className="mt-6 grid gap-4 border border-line bg-white p-5">
       {item ? <input type="hidden" name="id" value={item.id} /> : null}
       <input type="hidden" name="image_url" value={imageUrl} />
       <input type="hidden" name="image_public_id" value={imagePublicId} />
+      {hasChildren ? (
+        <p className="rounded-xl border border-line bg-soft px-4 py-3 text-sm text-muted">
+          This is a parent category because it already has sector cards under it. Move or delete those sectors first if you want to nest this card somewhere else.
+        </p>
+      ) : (
+        <label>
+          <span className="mb-1 block text-sm font-medium">Show under</span>
+          <select
+            className="field"
+            name="parent_id"
+            value={parentId}
+            onChange={(event) => setParentId(event.target.value)}
+          >
+            <option value="">Parent category (top level)</option>
+            {parentOptions.map((parent) => (
+              <option key={parent.id} value={parent.id}>
+                {parent.heading}
+              </option>
+            ))}
+          </select>
+          <span className="mt-1 block text-xs text-muted">
+            Choose a parent category to add this as a sector card inside it.
+          </span>
+        </label>
+      )}
       <label>
         <span className="mb-1 block text-sm font-medium">Heading</span>
         <input className="field" name="heading" required minLength={2} maxLength={120} defaultValue={item?.heading} />
@@ -55,16 +91,18 @@ export default function SiteMapForm({
           </button>
         ) : null}
       </div>
-      <label>
-        <span className="mb-1 block text-sm font-medium">Google Map location</span>
-        <input
-          className="field"
-          name="google_map_location"
-          placeholder="Place name, address, or Google Maps link"
-          defaultValue={item?.google_map_location || ""}
-        />
-        <span className="mt-1 block text-xs text-muted">Leave empty if this card should not show a Google Map.</span>
-      </label>
+      {isSector ? (
+        <label>
+          <span className="mb-1 block text-sm font-medium">Google Map location</span>
+          <input
+            className="field"
+            name="google_map_location"
+            placeholder="Place name, address, or Google Maps link"
+            defaultValue={item?.google_map_location || ""}
+          />
+          <span className="mt-1 block text-xs text-muted">Leave empty if this card should not show a Google Map.</span>
+        </label>
+      ) : null}
       <div className="grid gap-4 md:grid-cols-2">
         <label>
           <span className="mb-1 block text-sm font-medium">Button text</span>
