@@ -3,6 +3,7 @@ import AdminNav from "@/components/admin/AdminNav";
 import { requireAdmin } from "@/lib/auth";
 import { hasSupabaseEnv } from "@/lib/env";
 import { getSampleContent } from "@/lib/sample-content";
+import { countNewVisitorLeads } from "@/lib/visitor-leads";
 
 export const instant = false;
 
@@ -24,18 +25,22 @@ function AdminLayoutFallback() {
 
 async function ProtectedAdminContent({ children }: { children: React.ReactNode }) {
   const { supabase } = await requireAdmin();
-  const [propertyEnquiries, generalEnquiries, sellerEnquiries, sampleContent] = await Promise.all([
+  const [propertyEnquiries, generalEnquiries, sellerEnquiries, sampleContent, newLeads] = await Promise.all([
     supabase.from("property_enquiries").select("id", { count: "exact", head: true }).eq("status", "new"),
-    supabase.from("general_enquiries").select("id", { count: "exact", head: true }).eq("status", "new"),
+    supabase.from("general_enquiries").select("id, subject").eq("status", "new"),
     supabase.from("seller_enquiries").select("id", { count: "exact", head: true }).eq("status", "new"),
     getSampleContent(supabase),
+    countNewVisitorLeads(supabase),
   ]);
+  const newGeneral = ((generalEnquiries.data || []) as { subject?: string | null }[]).filter(
+    (item) => !String(item.subject || "").startsWith("Lead · "),
+  ).length;
   const newEnquiries =
-    (propertyEnquiries.count || 0) + (generalEnquiries.count || 0) + (sellerEnquiries.count || 0);
+    (propertyEnquiries.count || 0) + newGeneral + (sellerEnquiries.count || 0);
 
   return (
     <div className="admin-shell min-h-dvh bg-background lg:grid lg:grid-cols-[280px_1fr]">
-      <AdminNav newEnquiries={newEnquiries} showTools={sampleContent.total > 0} />
+      <AdminNav newEnquiries={newEnquiries} newLeads={newLeads} showTools={sampleContent.total > 0} />
       <div className="min-w-0 p-4 sm:p-6">
         {!hasSupabaseEnv() ? (
           <p className="mb-4 border border-line bg-card px-4 py-3 text-sm">

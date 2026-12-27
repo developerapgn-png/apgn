@@ -6,7 +6,7 @@ import { getEnquiryAlertEmail } from "@/lib/private-settings";
 import { escapeHtml } from "@/lib/sanitize-html";
 
 type EnquiryAlertInput = {
-  kind: "property" | "general" | "seller" | "test";
+  kind: "property" | "general" | "seller" | "lead" | "test";
   name?: string | null;
   phone?: string | null;
   email?: string | null;
@@ -37,6 +37,7 @@ function publicSiteUrl() {
 function kindLabel(kind: EnquiryAlertInput["kind"]) {
   if (kind === "property") return "Property enquiry";
   if (kind === "seller") return "Seller enquiry";
+  if (kind === "lead") return "Property access lead";
   if (kind === "test") return "Test enquiry alert";
   return "General enquiry";
 }
@@ -44,6 +45,7 @@ function kindLabel(kind: EnquiryAlertInput["kind"]) {
 function kindIntro(kind: EnquiryAlertInput["kind"]) {
   if (kind === "property") return "A visitor asked about a listed property.";
   if (kind === "seller") return "A seller submitted property details from the website.";
+  if (kind === "lead") return "A visitor shared contact details to view property listings.";
   if (kind === "test") return "This is a test alert from Admin Settings. No visitor submitted this form.";
   return "A visitor sent a message from the website contact form.";
 }
@@ -175,7 +177,7 @@ export async function sendEnquiryAlert(input: EnquiryAlertInput) {
   const to = await getEnquiryAlertEmail();
   const site = publicSiteUrl();
   const title = `${kindLabel(input.kind)} · ${DEFAULT_SETTINGS.business_name}`;
-  const adminUrl = `${site}/admin/enquiries`;
+  const adminUrl = `${site}${input.kind === "lead" ? "/admin/leads" : "/admin/enquiries"}`;
   const replyTo = input.email && input.email.includes("@") ? input.email : undefined;
   const html = buildHtml(input, adminUrl, site);
 

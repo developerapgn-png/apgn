@@ -2,7 +2,7 @@ import { Suspense } from "react";
 import BackToTop from "@/components/site/BackToTop";
 import CompareTray from "@/components/site/CompareTray";
 import Footer from "@/components/site/Footer";
-import Header from "@/components/site/Header";
+import SiteHeader from "@/components/site/SiteHeader";
 import JsonLd from "@/components/site/JsonLd";
 import MobileContactBar from "@/components/site/MobileContactBar";
 import SiteLoader from "@/components/site/SiteLoader";
@@ -99,8 +99,8 @@ export default async function SiteLayout({ children }: { children: React.ReactNo
           },
         }}
       />
-      <Suspense fallback={<div className="h-20 bg-transparent" />}>
-        <Header settings={settings} navItems={navItems} />
+      <Suspense fallback={<div className="h-20 bg-black" />}>
+        <SiteHeader settings={settings} navItems={navItems} />
       </Suspense>
       <main className="flex-1">{children}</main>
       <Footer settings={settings} navItems={navItems} dholeraEnabled={dholeraEnabled} />

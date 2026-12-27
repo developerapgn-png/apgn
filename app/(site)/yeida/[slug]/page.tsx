@@ -1,6 +1,7 @@
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import PageHero from "@/components/site/PageHero";
+import PropertyAccessGate from "@/components/site/PropertyAccessGate";
 import PropertyResults from "@/components/site/PropertyResults";
 import RichContent from "@/components/site/RichContent";
 import { CATEGORY_MEDIA, MEDIA } from "@/lib/media";
@@ -88,11 +89,16 @@ async function YeidaSlugContent({
       <div className="container-wide py-12 md:py-16">
         {location?.body ? <RichContent value={location.body} className="mb-10 max-w-3xl leading-7 text-muted" /> : null}
         <Suspense fallback={<p>Loading listings...</p>}>
-          <YeidaResults
-            searchParams={searchParams}
-            category={isCategory ? slug : undefined}
-            location={!isCategory ? slug : undefined}
-          />
+          <PropertyAccessGate
+            sourcePath={`/yeida/${slug}`}
+            sourceLabel={category?.name || location?.name || "YEIDA listings"}
+          >
+            <YeidaResults
+              searchParams={searchParams}
+              category={isCategory ? slug : undefined}
+              location={!isCategory ? slug : undefined}
+            />
+          </PropertyAccessGate>
         </Suspense>
       </div>
     </>

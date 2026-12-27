@@ -17,14 +17,14 @@ export default function PrivacyPage() {
         crumbs={[{ href: "/", label: "Home" }, { label: "Privacy Policy" }]}
       />
       <article className="container-wide max-w-3xl py-12 leading-8 text-muted">
-        <p>Last updated: 21 December 2026.</p>
+        <p>Last updated: 27 December 2026.</p>
         <h2 className="mt-8 text-2xl font-medium text-ink">Information we collect</h2>
         <p className="mt-3">
-          When you send an enquiry, seller request or contact form, we collect the details you submit, such as your name, phone number, email, message and the property or project you asked about. The website also stores basic technical information needed to operate the site.
+          When you send an enquiry, seller request or contact form, we collect the details you submit, such as your name, phone number, email, message and the property or project you asked about. To view Buy Property and property pages, the website also asks for your name, email and phone number, and records the page where those details were submitted. The website also stores basic technical information needed to operate the site.
         </p>
         <h2 className="mt-8 text-2xl font-medium text-ink">How the information is used</h2>
         <p className="mt-3">
-          Enquiry details are used to respond to your request, arrange a call or visit, and keep a record of the conversation. We do not sell enquiry information.
+          Enquiry and listing-access details are used to respond to your request, arrange a call or visit, and keep a record of the conversation. We do not sell enquiry information.
         </p>
         <h2 className="mt-8 text-2xl font-medium text-ink">Sharing</h2>
         <p className="mt-3">

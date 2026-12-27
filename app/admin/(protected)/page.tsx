@@ -9,6 +9,7 @@ import { getSiteUrl, hasCloudinaryEnv, hasResendEnv, hasServiceRoleEnv, hasSupab
 import { formatDate } from "@/lib/format";
 import { fallbackEnquiryAlertEmail, normalizeAlertEmail } from "@/lib/private-settings";
 import { getSampleContent } from "@/lib/sample-content";
+import { countNewVisitorLeads, isLeadSubject } from "@/lib/visitor-leads";
 
 const QUICK_LINKS = [
   {
@@ -22,6 +23,7 @@ const QUICK_LINKS = [
       { href: "/admin/blogs", label: "Manage articles", hint: "Edit or publish blog posts" },
       { href: "/admin/enquiries?status=new", label: "New messages", hint: "Open messages that still need a call" },
       { href: "/admin/enquiries", label: "All messages", hint: "Review buyer, seller and contact messages" },
+      { href: "/admin/leads", label: "Leads", hint: "People who shared details to view listings" },
     ],
   },
   {
@@ -68,6 +70,7 @@ async function AdminDashboardContent() {
     draftBlogs,
     privateSettings,
     sampleContent,
+    newLeads,
   ] = await Promise.all([
     supabase.from("properties").select("id", { count: "exact", head: true }),
     supabase.from("properties").select("id", { count: "exact", head: true }).eq("publish_status", "draft"),
@@ -76,7 +79,7 @@ async function AdminDashboardContent() {
     supabase.from("blogs").select("id", { count: "exact", head: true }),
     supabase.from("blogs").select("id", { count: "exact", head: true }).eq("publish_status", "draft"),
     supabase.from("property_enquiries").select("id", { count: "exact", head: true }).eq("status", "new"),
-    supabase.from("general_enquiries").select("id", { count: "exact", head: true }).eq("status", "new"),
+    supabase.from("general_enquiries").select("id, subject").eq("status", "new"),
     supabase.from("seller_enquiries").select("id", { count: "exact", head: true }).eq("status", "new"),
     supabase.from("properties").select("id, title, publish_status, property_status, updated_at").order("updated_at", { ascending: false }).limit(5),
     supabase.from("property_enquiries").select("id, name, phone, status, created_at, property_title").order("created_at", { ascending: false }).limit(5),
@@ -87,10 +90,14 @@ async function AdminDashboardContent() {
     supabase.from("blogs").select("id, title").eq("publish_status", "draft").order("updated_at", { ascending: false }).limit(5),
     supabase.from("private_settings").select("enquiry_alert_email").eq("id", 1).maybeSingle(),
     getSampleContent(supabase),
+    countNewVisitorLeads(supabase),
   ]);
 
+  const newGeneral = ((generalEnquiries.data || []) as { subject?: string | null }[]).filter(
+    (item) => !isLeadSubject(item.subject),
+  ).length;
   const newEnquiries =
-    (propertyEnquiries.count || 0) + (generalEnquiries.count || 0) + (sellerEnquiries.count || 0);
+    (propertyEnquiries.count || 0) + newGeneral + (sellerEnquiries.count || 0);
   const draftCount =
     (drafts.count || 0) + (draftProjectsCount.count || 0) + (draftBlogsCount.count || 0);
   const alertEmail =
@@ -108,7 +115,9 @@ async function AdminDashboardContent() {
       kind: "property",
       detail: item.property_title || "Property enquiry",
     })),
-    ...(recentGeneralEnquiries.data || []).map((item: { id: string; name: string; phone: string; status: string; created_at: string; subject?: string | null }) => ({
+    ...(recentGeneralEnquiries.data || [])
+      .filter((item: { subject?: string | null }) => !isLeadSubject(item.subject))
+      .map((item: { id: string; name: string; phone: string; status: string; created_at: string; subject?: string | null }) => ({
       ...item,
       kind: "general",
       detail: item.subject || "General enquiry",
@@ -142,6 +151,7 @@ async function AdminDashboardContent() {
 
   const summary = [
     { href: "/admin/enquiries?status=new", label: "New messages", value: newEnquiries },
+    { href: "/admin/leads?status=new", label: "New leads", value: newLeads },
     { href: "/admin/properties", label: "Property listings", value: properties.count || 0 },
     { href: "/admin/properties?publish=draft", label: "Property drafts", value: drafts.count || 0 },
     { href: "/admin/projects", label: "Projects", value: projects.count || 0 },

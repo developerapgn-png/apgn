@@ -340,7 +340,7 @@ export async function getPublishedPropertiesBySlugs(slugs: string[]) {
   "use cache";
   cacheLife("minutes");
   cacheTag("properties");
-  const unique = [...new Set(slugs.map((slug) => slug.trim()).filter(Boolean))].slice(0, 3);
+  const unique = [...new Set(slugs.map((slug) => slug.trim()).filter(Boolean))].slice(0, 24);
   if (!unique.length) return [] as PropertyRecord[];
   const supabase = createPublicClient();
   if (!supabase) return [] as PropertyRecord[];

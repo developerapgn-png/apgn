@@ -9,4 +9,5 @@ export function revalidatePublicContent() {
   updateTag("projects");
   updateTag("blogs");
   updateTag("pages");
+  updateTag("site-maps");
 }

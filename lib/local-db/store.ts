@@ -16,6 +16,8 @@ export type LocalStore = {
   blogs: LocalRow[];
   property_enquiries: LocalRow[];
   general_enquiries: LocalRow[];
+  visitor_leads: LocalRow[];
+  site_maps: LocalRow[];
   seller_enquiries: LocalRow[];
   enquiry_notes: LocalRow[];
   site_settings: LocalRow[];
@@ -41,6 +43,8 @@ function emptyStore(): LocalStore {
     blogs: [],
     property_enquiries: [],
     general_enquiries: [],
+    visitor_leads: [],
+    site_maps: [],
     seller_enquiries: [],
     enquiry_notes: [],
     site_settings: [],
@@ -62,6 +66,14 @@ export function readLocalStore(): LocalStore {
   const store = JSON.parse(fs.readFileSync(STORE_PATH, "utf8")) as LocalStore;
   if (!Array.isArray(store.site_pages) || store.site_pages.length === 0) {
     store.site_pages = DEFAULT_PAGES.map((page) => ({ ...page }));
+    writeLocalStore(store);
+  }
+  if (!Array.isArray(store.visitor_leads)) {
+    store.visitor_leads = [];
+    writeLocalStore(store);
+  }
+  if (!Array.isArray(store.site_maps)) {
+    store.site_maps = [];
     writeLocalStore(store);
   }
   if (!Array.isArray(store.private_settings) || store.private_settings.length === 0) {

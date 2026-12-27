@@ -3,6 +3,7 @@ import { Suspense } from "react";
 import CompareButton from "@/components/site/CompareButton";
 import CompareSync from "@/components/site/CompareSync";
 import PageHero from "@/components/site/PageHero";
+import PropertyAccessGate from "@/components/site/PropertyAccessGate";
 import { MEDIA } from "@/lib/media";
 import { getPublishedProperties, getPublishedPropertiesBySlugs } from "@/lib/queries";
 import {
@@ -60,6 +61,7 @@ async function CompareContent({
         image={MEDIA.hero}
         crumbs={[{ href: "/", label: "Home" }, { label: "Compare" }]}
       />
+      <PropertyAccessGate sourcePath="/compare" sourceLabel="Compare properties">
       <section className="section">
         <div className="container-wide">
           {selected.length >= 2 ? (
@@ -152,6 +154,7 @@ async function CompareContent({
           </div>
         </div>
       </section>
+      </PropertyAccessGate>
     </>
   );
 }

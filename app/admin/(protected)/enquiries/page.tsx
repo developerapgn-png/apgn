@@ -8,6 +8,7 @@ import SelectAll from "@/components/admin/SelectAll";
 import StatusPill from "@/components/admin/StatusPill";
 import { requireAdmin } from "@/lib/auth";
 import { formatDate, formatPhoneForTel } from "@/lib/format";
+import { isLeadSubject } from "@/lib/visitor-leads";
 import { whatsappUrl } from "@/lib/whatsapp";
 
 type EnquiryRow = {
@@ -49,7 +50,9 @@ async function loadKind(
   }
   if (params.market && kind !== "seller") query = query.eq("market_slug", params.market);
   const { data } = await query;
-  return (data || []).map((item: EnquiryRow) => ({ ...item, kind }));
+  return (data || [])
+    .filter((item: EnquiryRow) => kind !== "general" || !isLeadSubject(item.subject))
+    .map((item: EnquiryRow) => ({ ...item, kind }));
 }
 
 async function AdminEnquiriesContent({

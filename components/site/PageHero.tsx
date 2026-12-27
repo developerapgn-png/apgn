@@ -15,7 +15,7 @@ export default function PageHero({
   crumbs: { href?: string; label: string }[];
 }) {
   return (
-    <section className="relative overflow-hidden bg-black text-white">
+    <section className="relative -mt-20 overflow-hidden bg-black text-white">
       {image ? (
         <div className="absolute inset-0">
           <Image src={image} alt="" fill className="object-cover" sizes="100vw" preload fetchPriority="high" />
@@ -24,7 +24,7 @@ export default function PageHero({
       ) : (
         <div className="absolute inset-0 bg-[radial-gradient(circle_at_top_right,rgba(196,163,90,0.18),transparent_42%)]" />
       )}
-      <div className="container-wide relative py-16 md:py-24">
+      <div className="container-wide relative pb-16 pt-36 md:pb-24 md:pt-44">
         <Breadcrumbs items={crumbs} tone="dark" />
         {eyebrow ? <p className="eyebrow mt-8 text-gold">{eyebrow}</p> : null}
         <h1 className="headline mt-3 max-w-4xl">{title}</h1>

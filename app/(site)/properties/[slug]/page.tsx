@@ -3,6 +3,9 @@ import { Suspense } from "react";
 import { notFound } from "next/navigation";
 import { Bath, BedDouble, MapPin, Maximize2 } from "lucide-react";
 import { PropertyEnquiryForm } from "@/components/forms/EnquiryForms";
+import PropertyAccessGate from "@/components/site/PropertyAccessGate";
+import RecordPropertyInterest from "@/components/site/RecordPropertyInterest";
+import SavePropertyButton from "@/components/site/SavePropertyButton";
 import { WhatsAppIcon } from "@/components/site/BrandIcons";
 import Breadcrumbs from "@/components/site/Breadcrumbs";
 import CompareButton from "@/components/site/CompareButton";
@@ -19,6 +22,7 @@ import {
 import { getSiteUrl } from "@/lib/env";
 import { formatArea, formatPrice, statusLabel } from "@/lib/format";
 import { coverImage, getPropertyBySlug, getSimilarProperties, getSiteSettings } from "@/lib/queries";
+import type { PropertyRecord, SiteSettings } from "@/lib/types";
 import { breadcrumbJsonLd, pageMetadata } from "@/lib/seo";
 import { propertyWhatsAppMessage, whatsappUrl } from "@/lib/whatsapp";
 
@@ -54,6 +58,26 @@ async function PropertyDetail({ params }: { params: Promise<{ slug: string }> })
   const [property, settings] = await Promise.all([getPropertyBySlug(slug), getSiteSettings()]);
   if (!property) notFound();
 
+  return (
+    <PropertyAccessGate
+      sourcePath={`/properties/${property.slug}`}
+      sourceLabel={`Property page: ${property.title}`}
+      propertySlug={property.slug}
+      propertyTitle={property.title}
+    >
+      <RecordPropertyInterest slug={property.slug} />
+      <PropertyDetailContent property={property} settings={settings} />
+    </PropertyAccessGate>
+  );
+}
+
+async function PropertyDetailContent({
+  property,
+  settings,
+}: {
+  property: PropertyRecord;
+  settings: SiteSettings;
+}) {
   const similar = await getSimilarProperties(property);
   const images = [...(property.property_images || [])].sort((a, b) => a.sort_order - b.sort_order);
   const specs = visibleSpecs(property);
@@ -216,8 +240,9 @@ async function PropertyDetail({ params }: { params: Promise<{ slug: string }> })
               </dl>
             </div>
           ) : null}
-          <div className="mt-8">
+          <div className="mt-8 flex flex-wrap gap-3">
             <CompareButton slug={property.slug} title={property.title} />
+            <SavePropertyButton slug={property.slug} />
           </div>
           {property.projects ? (
             <p className="mt-8">

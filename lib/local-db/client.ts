@@ -60,6 +60,7 @@ const PUBLIC_READ: Record<string, (row: LocalRow) => boolean> = {
   blog_categories: () => true,
   site_settings: () => true,
   site_pages: () => true,
+  site_maps: (row) => row.is_published === true,
 };
 
 function splitSelect(select: string) {

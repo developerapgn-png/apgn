@@ -45,6 +45,8 @@ function refreshAdmin(path: string) {
   revalidatePath("/admin/tools");
   revalidatePath("/admin/gallery");
   revalidatePath("/admin/hero");
+  revalidatePath("/admin/site-maps");
+  revalidatePath("/site-maps");
 }
 
 function idsFrom(formData: FormData) {
@@ -1266,6 +1268,27 @@ export async function bulkEnquiries(formData: FormData) {
   revalidatePath("/admin/enquiries");
   revalidatePath("/admin");
   redirect(nextPath(formData, `/admin/enquiries?kind=${kind}`));
+}
+
+export async function updateVisitorLead(formData: FormData) {
+  const { supabase } = await requireAdmin();
+  const id = str(formData, "id");
+  const status = str(formData, "status");
+  const storage = str(formData, "storage") === "general_enquiries" ? "general_enquiries" : "visitor_leads";
+  const { error } = await supabase.from(storage).update({ status }).eq("id", id);
+  if (error) throw new Error(error.message);
+  revalidatePath("/admin/leads");
+  redirect(`/admin/leads/${id}`);
+}
+
+export async function deleteVisitorLead(formData: FormData) {
+  const { supabase } = await requireAdmin();
+  const id = str(formData, "id");
+  const storage = str(formData, "storage") === "general_enquiries" ? "general_enquiries" : "visitor_leads";
+  const { error } = await supabase.from(storage).delete().eq("id", id);
+  if (error) throw new Error(error.message);
+  revalidatePath("/admin/leads");
+  redirect("/admin/leads");
 }
 
 export async function deleteEnquiry(formData: FormData) {

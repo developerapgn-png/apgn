@@ -37,6 +37,17 @@ export const sellerEnquirySchema = z.object({
   website: z.string().max(0).optional().or(z.literal("")),
 });
 
+export const visitorLeadSchema = z.object({
+  name: z.string().trim().min(2, "Enter your name").max(80),
+  email: z.string().trim().email("Enter a valid email").max(120),
+  phone: phoneSchema,
+  sourcePath: z.string().trim().min(1).max(240),
+  sourceLabel: z.string().trim().min(2).max(160),
+  propertySlug: z.string().trim().max(160).optional().or(z.literal("")),
+  propertyTitle: z.string().trim().max(160).optional().or(z.literal("")),
+  website: z.string().max(0).optional().or(z.literal("")),
+});
+
 export const loginSchema = z.object({
   email: z.string().trim().email(),
   password: z.string().min(8, "Password must be at least 8 characters"),

@@ -9,7 +9,7 @@ export default function ImageUploader({
   onUploaded,
   multiple = true,
 }: {
-  folder: "properties" | "projects" | "blogs" | "settings" | "pages" | "gallery";
+  folder: "properties" | "projects" | "blogs" | "settings" | "pages" | "gallery" | "maps";
   onUploaded: (result: { url: string; publicId: string }) => void | Promise<void>;
   multiple?: boolean;
 }) {

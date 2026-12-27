@@ -1,6 +1,8 @@
 import { Suspense } from "react";
 import Link from "next/link";
 import PageHero from "@/components/site/PageHero";
+import PropertyAccessGate from "@/components/site/PropertyAccessGate";
+import PropertyQuoteRotator from "@/components/site/PropertyQuoteRotator";
 import PropertyResults from "@/components/site/PropertyResults";
 import { MEDIA } from "@/lib/media";
 import { publicPageText } from "@/lib/pages";
@@ -39,14 +41,17 @@ export default async function PropertiesPage({
         image={page.hero_image_url || MEDIA.hero}
         crumbs={[{ href: "/", label: "Home" }, { label: page.nav_label || page.name }]}
       />
-      <div className="container-wide py-12 md:py-16">
-        <div className="mb-6 flex justify-end">
-          <Link href="/compare" className="text-sm font-medium text-gold-deep">
-            Compare properties
-          </Link>
-        </div>
+      <PropertyQuoteRotator />
+      <div className="container-wide py-8 md:py-12">
         <Suspense fallback={<p>Loading properties...</p>}>
-          <PropertiesLoader searchParams={searchParams} />
+          <PropertyAccessGate sourcePath="/properties" sourceLabel="Buy Property">
+            <div className="mb-6 flex justify-end">
+              <Link href="/compare" className="text-sm font-medium text-gold-deep">
+                Compare properties
+              </Link>
+            </div>
+            <PropertiesLoader searchParams={searchParams} />
+          </PropertyAccessGate>
         </Suspense>
       </div>
     </>

@@ -11,6 +11,7 @@ import {
   propertyEnquirySchema,
   sellerEnquirySchema,
 } from "@/lib/validations";
+import { addFavoriteSlug } from "@/lib/visitor-favorites";
 
 export type ActionState = {
   ok: boolean;
@@ -84,7 +85,7 @@ export async function submitPropertyEnquiry(
 
   const { data: property } = await reader
     .from("properties")
-    .select("id, title, publish_status, markets ( slug, name ), property_categories ( name ), locations ( name )")
+    .select("id, title, slug, publish_status, markets ( slug, name ), property_categories ( name ), locations ( name )")
     .eq("id", parsed.data.propertyId)
     .eq("publish_status", "published")
     .maybeSingle();
@@ -115,6 +116,8 @@ export async function submitPropertyEnquiry(
   if (error) {
     return finish(formData, { ok: false, message: "Could not save your enquiry. Please try again." });
   }
+
+  if (property.slug) await addFavoriteSlug(String(property.slug));
 
   await sendEnquiryAlert({
     kind: "property",

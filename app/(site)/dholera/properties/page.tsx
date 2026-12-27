@@ -1,5 +1,6 @@
 import { Suspense } from "react";
 import PageHero from "@/components/site/PageHero";
+import PropertyAccessGate from "@/components/site/PropertyAccessGate";
 import PropertyResults from "@/components/site/PropertyResults";
 import { MEDIA } from "@/lib/media";
 import { notFound } from "next/navigation";
@@ -40,7 +41,9 @@ export default async function DholeraPropertiesPage({
       />
       <div className="container-wide py-12 md:py-16">
         <Suspense fallback={<p>Loading Dholera properties...</p>}>
-          <Loader searchParams={searchParams} />
+          <PropertyAccessGate sourcePath="/dholera/properties" sourceLabel="Dholera properties">
+            <Loader searchParams={searchParams} />
+          </PropertyAccessGate>
         </Suspense>
       </div>
     </>

@@ -5,21 +5,34 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Check, ChevronDown, Menu, X } from "lucide-react";
 import { useEffect, useRef, useState, type RefObject } from "react";
+import VisitorProfileMenu from "@/components/site/VisitorProfileMenu";
+import { signOutVisitor } from "@/app/actions/visitor-session";
 import { buildPublicNav, isNavActive, type PublicNavItem } from "@/lib/navigation";
 import type { SiteSettings } from "@/lib/types";
+import type { VisitorProfile } from "@/lib/visitor-profile";
 
 const FARIDABAD_SITE = "https://anupamproperties.com";
+
+function pathHasHero(pathname: string) {
+  if (pathname.startsWith("/properties/") && pathname !== "/properties") return false;
+  if (pathname.startsWith("/blog/") && pathname !== "/blog") return false;
+  if (pathname.startsWith("/projects/") && pathname !== "/projects") return false;
+  if (pathname.startsWith("/dholera/projects/")) return false;
+  return true;
+}
 
 export default function Header({
   settings,
   navItems,
+  visitor,
 }: {
   settings: SiteSettings;
   navItems: { href: string; label: string }[];
+  visitor?: VisitorProfile | null;
 }) {
   const pathname = usePathname();
   const items = buildPublicNav(navItems);
-  const isHome = pathname === "/";
+  const [hasHero, setHasHero] = useState(() => pathHasHero(pathname));
   const [open, setOpen] = useState(false);
   const [officeOpen, setOfficeOpen] = useState(false);
   const [servicesOpen, setServicesOpen] = useState(false);
@@ -38,14 +51,14 @@ export default function Header({
     setMobileServicesOpen(false);
     setScrolled(false);
     setAtTop(true);
+    setHasHero(pathHasHero(pathname));
   }
 
   useEffect(() => {
-    if (!isHome) return;
-
     const update = () => {
       setAtTop(window.scrollY < 8);
       const hero = document.querySelector("main section");
+      setHasHero(Boolean(hero));
       if (hero) {
         const header = document.querySelector("header");
         const threshold = (header?.getBoundingClientRect().height ?? 80) + 8;
@@ -67,7 +80,7 @@ export default function Header({
       window.removeEventListener("scroll", update);
       window.removeEventListener("resize", update);
     };
-  }, [isHome, pathname]);
+  }, [pathname]);
 
   useEffect(() => {
     if (!open) return;
@@ -107,7 +120,7 @@ export default function Header({
     };
   }, [officeOpen, servicesOpen]);
 
-  const overlay = isHome && !scrolled;
+  const overlay = hasHero && !scrolled;
   const light = false;
   const blend = overlay && atTop;
 
@@ -225,6 +238,7 @@ export default function Header({
         </nav>
 
         <div className="flex items-center gap-2">
+          {visitor ? <VisitorProfileMenu visitor={visitor} nextPath={pathname} /> : null}
           <Link href="/contact" className="inline-flex" onClick={closeMenus}>
             <span className="btn btn-gold header-enquire">
               <span className="lg:hidden">Enquire</span>
@@ -305,6 +319,33 @@ export default function Header({
                 </Link>
               );
             })}
+            {visitor ? (
+              <div className="mt-4 rounded-xl border border-white/10 p-4">
+                <p className="text-sm font-medium">{visitor.name}</p>
+                <p className="mt-1 text-xs text-white/70">{visitor.email}</p>
+                <p className="text-xs text-white/70">{visitor.phone}</p>
+                <p className="mt-3 text-xs font-medium text-gold">Favorite properties</p>
+                {visitor.favorites.length ? (
+                  <ul className="mt-2 grid gap-2">
+                    {visitor.favorites.map((property) => (
+                      <li key={property.slug}>
+                        <Link href={`/properties/${property.slug}`} className="text-sm text-white/90" onClick={closeMenus}>
+                          {property.title}
+                        </Link>
+                      </li>
+                    ))}
+                  </ul>
+                ) : (
+                  <p className="mt-1 text-xs text-white/70">Properties you open, save or enquire about will appear here.</p>
+                )}
+                <form action={signOutVisitor} className="mt-3">
+                  <input type="hidden" name="next" value={pathname} />
+                  <button className="btn btn-outline w-full text-white" type="submit">
+                    Sign out
+                  </button>
+                </form>
+              </div>
+            ) : null}
             <Link href="/contact" className="btn btn-gold header-enquire mt-4" onClick={closeMenus}>
               Enquire Now
             </Link>

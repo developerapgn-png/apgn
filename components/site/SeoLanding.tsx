@@ -3,6 +3,7 @@ import { Suspense } from "react";
 import { GeneralEnquiryForm } from "@/components/forms/EnquiryForms";
 import JsonLd from "@/components/site/JsonLd";
 import PageHero from "@/components/site/PageHero";
+import PropertyAccessGate from "@/components/site/PropertyAccessGate";
 import PropertyResults from "@/components/site/PropertyResults";
 import { breadcrumbJsonLd } from "@/lib/seo";
 import type { PropertySearchParams } from "@/lib/types";
@@ -106,12 +107,14 @@ export default function SeoLanding({
           </div>
           <div className="mt-8">
             <Suspense fallback={<p>Loading listings...</p>}>
-              <LandingResults
-                searchParams={searchParams}
-                lockMarket={lockMarket}
-                listingParams={listingParams}
-                action={action}
-              />
+              <PropertyAccessGate sourcePath={path} sourceLabel={title}>
+                <LandingResults
+                  searchParams={searchParams}
+                  lockMarket={lockMarket}
+                  listingParams={listingParams}
+                  action={action}
+                />
+              </PropertyAccessGate>
             </Suspense>
           </div>
         </div>

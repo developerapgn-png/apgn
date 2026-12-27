@@ -315,6 +315,26 @@ export const DEFAULT_PAGES: SitePage[] = [
     seo_description: "Published Dholera projects from Anupam Properties.",
     extras: {},
   },
+  {
+    id: "site-maps",
+    slug: "site-maps",
+    path: "/site-maps",
+    name: "Site Maps",
+    nav_label: "Site Maps",
+    show_in_nav: false,
+    nav_order: 11,
+    eyebrow: "Site Maps",
+    title: "Maps for Greater Noida, Noida and YEIDA",
+    description:
+      "Open a map to review the office area and the main Noida corridors, then call the team if you want to discuss a listing or site visit.",
+    body: null,
+    hero_image_url: MEDIA.yeida,
+    seo_title: "Site Maps | Anupam Properties",
+    seo_description: "Open maps for Greater Noida, Noida and the YEIDA Yamuna Expressway corridor.",
+    extras: {
+      site_maps_json: "",
+    },
+  },
 ];
 
 export const PAGE_EXTRA_FIELDS: Record<string, ExtraField[]> = {
