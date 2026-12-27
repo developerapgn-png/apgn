@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { Suspense } from "react";
 import { notFound } from "next/navigation";
 import PageHero from "@/components/site/PageHero";
 import SiteMapCard from "@/components/site/SiteMapCard";
@@ -19,7 +20,15 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   });
 }
 
-export default async function SiteMapCategoryPage({ params }: { params: Promise<{ slug: string }> }) {
+export default function SiteMapCategoryPage({ params }: { params: Promise<{ slug: string }> }) {
+  return (
+    <Suspense fallback={<div className="container-wide py-16">Loading maps...</div>}>
+      <SiteMapCategory params={params} />
+    </Suspense>
+  );
+}
+
+async function SiteMapCategory({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
   const item = await getPublicSiteMapBySlug(slug);
   if (!item) notFound();
@@ -75,4 +84,3 @@ export default async function SiteMapCategoryPage({ params }: { params: Promise<
     </>
   );
 }
-
