@@ -196,15 +196,8 @@ export default async function HomePage() {
                 <h2 className="headline mt-3 max-w-3xl">
                   {homeCopy(page, "featured_heading", "Properties ready for a closer look")}
                 </h2>
-                <p className="mt-4 max-w-2xl text-sm leading-7 text-silver">
-                  {pageExtra(page, "featured_text") ||
-                    "Review photographs, location and price on each published listing, then call, WhatsApp or send an enquiry."}
-                </p>
               </div>
               <div className="flex flex-wrap items-center gap-4 lg:justify-end">
-                <p className="text-sm text-silver">
-                  {featured.length} {featured.length === 1 ? "listing" : "listings"} on the website
-                </p>
                 <Link href="/properties" className="btn btn-gold w-full sm:w-auto">
                   Browse all listings
                 </Link>

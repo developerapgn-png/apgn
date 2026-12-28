@@ -55,8 +55,7 @@ export const DEFAULT_PAGES: SitePage[] = [
         "Open a category to review the properties currently published on this website.",
       featured_eyebrow: "Current listings",
       featured_heading: "Properties ready for a closer look",
-      featured_text:
-        "Review photographs, location and price on each published listing, then call, WhatsApp or send an enquiry.",
+      featured_text: "",
       yeida_eyebrow: "YEIDA destination",
       yeida_heading: "Yamuna Expressway, Greater Noida and the Jewar corridor.",
       yeida_text:
