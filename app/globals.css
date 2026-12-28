@@ -941,6 +941,46 @@ body.compare-tray-open .back-to-top {
   }
 }
 
+.admin-sector-scroll-wrap {
+  position: relative;
+  min-width: 0;
+}
+
+.admin-sector-scroll-wrap::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: 1.75rem;
+  height: calc(100% - 0.75rem);
+  pointer-events: none;
+  background: linear-gradient(90deg, transparent, #fff);
+}
+
+.admin-sector-scroll {
+  display: flex;
+  gap: 0.75rem;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  padding: 0.2rem 0.1rem 0.7rem;
+  scroll-snap-type: x proximity;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: thin;
+}
+
+.admin-sector-card {
+  flex: 0 0 18.75rem;
+  width: 18.75rem;
+  scroll-snap-align: start;
+}
+
+.admin-sector-actions .btn {
+  width: 100%;
+  min-height: 2.15rem;
+  padding: 0.3rem 0.45rem;
+  font-size: 0.75rem;
+}
+
 .social-media-section {
   background:
     radial-gradient(70% 80% at 50% -10%, rgb(216 184 106 / 0.14), transparent 48%),
