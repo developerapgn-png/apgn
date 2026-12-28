@@ -58,7 +58,7 @@ export default function GalleryBrowser({ items }: { items: GalleryItem[] }) {
           <button
             key={value}
             type="button"
-            className={`btn ${filter === value ? "btn-dark" : "btn-outline"}`}
+            className={`btn w-full sm:w-auto ${filter === value ? "btn-dark" : "btn-outline"}`}
             onClick={() => {
               setFilter(value);
               setActive(null);
@@ -106,7 +106,7 @@ export default function GalleryBrowser({ items }: { items: GalleryItem[] }) {
 
       {current ? (
         <div
-          className="gallery-lightbox fixed inset-0 z-50 flex items-center justify-center bg-black/90 p-4"
+          className="gallery-lightbox fixed inset-0 z-50 flex items-center justify-center bg-black/90"
           role="dialog"
           aria-modal="true"
           aria-label={current.title}
@@ -114,7 +114,7 @@ export default function GalleryBrowser({ items }: { items: GalleryItem[] }) {
         >
           <button
             type="button"
-            className="gallery-lightbox-close absolute right-4 top-4 inline-flex h-11 w-11 items-center justify-center border border-white text-white"
+            className="gallery-lightbox-close absolute right-3 top-3 inline-flex h-11 w-11 items-center justify-center border border-white text-white sm:right-4 sm:top-4"
             onClick={() => setActive(null)}
             aria-label="Close gallery"
           >

@@ -509,6 +509,7 @@ export async function saveSettings(formData: FormData) {
     .filter(Boolean);
   const social_links = {
     instagram: str(formData, "instagram"),
+    instagram_reels: str(formData, "instagram_reels"),
     facebook: str(formData, "facebook"),
     x: str(formData, "x"),
     youtube: str(formData, "youtube"),

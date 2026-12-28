@@ -32,17 +32,17 @@ export default function CompareTray() {
   if (!items.length) return null;
 
   return (
-    <div className="fixed inset-x-0 bottom-[4.25rem] z-40 px-3 lg:bottom-6">
-      <div className="mx-auto flex max-w-5xl items-center justify-between gap-3 rounded-xl border border-line bg-white p-3 shadow-lg sm:p-4">
+    <div className="fixed inset-x-0 bottom-[4.25rem] z-40 px-3 xl:bottom-6">
+      <div className="mx-auto flex max-w-5xl flex-col gap-3 rounded-xl border border-line bg-white p-3 shadow-lg sm:flex-row sm:items-center sm:justify-between sm:p-4">
         <div className="min-w-0">
           <p className="text-sm font-medium">Compare {items.length} {items.length === 1 ? "property" : "properties"}</p>
           <p className="mt-1 truncate text-sm text-muted">{items.map((item) => item.title).join(" · ")}</p>
         </div>
         <div className="flex shrink-0 gap-2">
-          <button type="button" className="btn btn-outline min-h-10 px-3" onClick={() => writeCompareItems([])}>
+          <button type="button" className="btn btn-outline min-h-10 flex-1 px-3 sm:flex-none" onClick={() => writeCompareItems([])}>
             Clear
           </button>
-          <Link href={compareHref(items)} className="btn btn-gold min-h-10 px-3">
+          <Link href={compareHref(items)} className="btn btn-gold min-h-10 flex-1 px-3 sm:flex-none">
             {items.length < 2 ? "Add one more" : "Compare now"}
           </Link>
         </div>

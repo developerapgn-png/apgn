@@ -26,7 +26,7 @@ export default async function GalleryPage() {
         image={page.hero_image_url || MEDIA.contact}
         crumbs={[{ href: "/", label: "Home" }, { label: "Gallery" }]}
       />
-      <section className="container-wide py-12 md:py-16">
+      <section className="container-wide py-8 sm:py-12 md:py-16">
         <GalleryBrowser items={items} />
       </section>
     </>

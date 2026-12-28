@@ -29,6 +29,12 @@ export const metadata: Metadata = {
   creator: "Anupam Properties",
   publisher: "Anupam Properties",
   category: "Real estate",
+  formatDetection: {
+    telephone: false,
+    date: false,
+    email: false,
+    address: false,
+  },
   robots: {
     index: true,
     follow: true,

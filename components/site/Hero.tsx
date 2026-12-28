@@ -2,7 +2,7 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { Phone } from "lucide-react";
+import { PhoneAppIcon, WhatsAppAppIcon } from "@/components/site/BrandIcons";
 import {
   motion,
   useMotionTemplate,
@@ -12,7 +12,6 @@ import {
   useTransform,
 } from "motion/react";
 import { useRef, type MouseEvent } from "react";
-import { WhatsAppIcon } from "@/components/site/BrandIcons";
 import TypewriterWord from "@/components/site/TypewriterWord";
 
 function splitPropertyHeadline(headline: string) {
@@ -80,7 +79,7 @@ export default function Hero({
   return (
     <section
       ref={sectionRef}
-      className="relative -mt-20 min-h-[72svh] overflow-hidden bg-black text-white lg:min-h-[88svh]"
+      className="relative -mt-20 min-h-[68svh] overflow-hidden bg-black text-white sm:min-h-[72svh] xl:min-h-[88svh]"
       onMouseMove={handlePointerMove}
       onMouseLeave={handlePointerLeave}
     >
@@ -112,7 +111,7 @@ export default function Hero({
       />
       <div className="hero-light pointer-events-none absolute inset-0" />
 
-      <div className="container-wide relative flex min-h-[72svh] flex-col justify-end pb-10 pt-24 lg:min-h-[88svh] lg:justify-center lg:pb-16 lg:pt-32">
+      <div className="container-wide relative flex min-h-[68svh] flex-col justify-end pb-10 pt-24 sm:min-h-[72svh] xl:min-h-[88svh] xl:justify-center xl:pb-16 xl:pt-32">
         <motion.div
           initial={{ opacity: 0, y: 28 }}
           animate={{ opacity: 1, y: 0 }}
@@ -145,20 +144,20 @@ export default function Hero({
           className="mt-5 max-w-2xl lg:mt-6"
         >
           <p className="text-sm leading-6 text-white sm:text-base sm:leading-7 lg:text-lg">{intro}</p>
-          <div className="mt-5 flex flex-wrap gap-3 lg:mt-8">
-            <Link href="/properties" className="btn btn-gold">
+          <div className="mt-5 flex flex-col gap-3 sm:flex-row sm:flex-wrap xl:mt-8">
+            <Link href="/properties" className="btn btn-gold w-full sm:w-auto">
               Buy Property
             </Link>
-            <Link href="/sell" className="btn btn-ghost">
+            <Link href="/sell" className="btn btn-ghost w-full sm:w-auto">
               Sell Property
             </Link>
-            <div className="hidden lg:contents">
+            <div className="hidden xl:contents">
               <a href={whatsappHref} target="_blank" rel="noopener noreferrer" className="btn btn-whatsapp">
-                <WhatsAppIcon className="h-4 w-4" />
+                <WhatsAppAppIcon size={22} />
                 WhatsApp
               </a>
               <a href={`tel:${phone.replace(/\s+/g, "")}`} className="btn btn-call">
-                <Phone className="h-4 w-4" />
+                <PhoneAppIcon size={22} />
                 Call now
               </a>
             </div>

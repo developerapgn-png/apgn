@@ -24,7 +24,7 @@ export default function CategoryShowcase({
         <Link
           key={category.slug}
           href={category.href}
-          className="group relative isolate flex min-h-[300px] overflow-hidden rounded-xl bg-black text-white sm:min-h-[320px]"
+          className="group relative isolate flex min-h-[240px] overflow-hidden rounded-xl bg-black text-white sm:min-h-[300px] lg:min-h-[320px]"
         >
           <Image
             src={categoryImage(category.slug)}

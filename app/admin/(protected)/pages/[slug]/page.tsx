@@ -44,7 +44,11 @@ async function AdminPageEditorContent({
       </p>
       <AdminPageHeader
         title={page.name}
-        description="Change the heading, intro, photos and menu name for this website page. Save when you are done."
+        description={
+          slug === "about"
+            ? "Change the About Us heading, page text, homepage teaser, menu name and up to two photographs. Save when you are done."
+            : "Change the heading, intro, photos and menu name for this website page. Save when you are done."
+        }
         extra={<Link href={page.path} className="btn btn-outline">View page</Link>}
       />
       {query.saved ? <p className="mt-3 text-sm text-green-800">Page saved.</p> : null}

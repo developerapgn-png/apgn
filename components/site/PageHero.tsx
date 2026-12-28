@@ -7,12 +7,14 @@ export default function PageHero({
   description,
   image,
   crumbs,
+  compact = false,
 }: {
   eyebrow?: string;
   title: string;
   description?: string;
   image?: string;
   crumbs: { href?: string; label: string }[];
+  compact?: boolean;
 }) {
   return (
     <section className="relative -mt-20 overflow-hidden bg-black text-white">
@@ -24,11 +26,19 @@ export default function PageHero({
       ) : (
         <div className="absolute inset-0 bg-[radial-gradient(circle_at_top_right,rgba(196,163,90,0.18),transparent_42%)]" />
       )}
-      <div className="container-wide relative pb-16 pt-36 md:pb-24 md:pt-44">
+      <div
+        className={
+          compact
+            ? "container-wide relative pb-6 pt-28 sm:pb-8 sm:pt-32 md:pb-10 md:pt-36"
+            : "container-wide relative pb-10 pt-32 sm:pb-16 sm:pt-36 md:pb-24 md:pt-44"
+        }
+      >
         <Breadcrumbs items={crumbs} tone="dark" />
-        {eyebrow ? <p className="eyebrow mt-8 text-gold">{eyebrow}</p> : null}
+        {eyebrow ? <p className={`eyebrow text-gold ${compact ? "mt-4" : "mt-8"}`}>{eyebrow}</p> : null}
         <h1 className="headline mt-3 max-w-4xl">{title}</h1>
-        {description ? <p className="mt-4 max-w-2xl text-base leading-7 text-[#e8e2d6]">{description}</p> : null}
+        {description ? (
+          <p className="mt-4 max-w-2xl text-sm leading-6 text-[#e8e2d6] sm:text-base sm:leading-7">{description}</p>
+        ) : null}
       </div>
     </section>
   );

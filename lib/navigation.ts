@@ -4,7 +4,7 @@ export const SERVICE_LINKS = [
   { href: "/consultation", label: "Real Estate Consultation" },
 ] as const;
 
-export const SITE_MAPS_LINK = { href: "/site-maps", label: "Site Maps" } as const;
+export const SITE_MAPS_LINK = { href: "/site-maps", label: "Maps" } as const;
 export const GALLERY_LINK = { href: "/gallery", label: "Gallery" } as const;
 
 export const EXTRA_NAV_LINKS = [SITE_MAPS_LINK, GALLERY_LINK] as const;
@@ -16,7 +16,7 @@ export type PublicNavItem = NavLink & {
 };
 
 const SERVICE_HREFS = new Set<string>(SERVICE_LINKS.map((item) => item.href));
-const SKIP_NAV_HREFS = new Set(["/", "/contact", "/blog", "/gallery", "/noida-maps", "/site-maps"]);
+const SKIP_NAV_HREFS = new Set(["/", "/contact", "/blog", "/gallery", "/noida-maps", "/site-maps", "/projects"]);
 
 export function buildPublicNav(navItems: NavLink[]): PublicNavItem[] {
   const items: PublicNavItem[] = [];
@@ -34,10 +34,6 @@ export function buildPublicNav(navItems: NavLink[]): PublicNavItem[] {
       continue;
     }
     items.push(item);
-    if (item.href === "/projects") {
-      items.push(SITE_MAPS_LINK);
-      items.push(GALLERY_LINK);
-    }
   }
 
   if (!items.some((item) => item.href === SITE_MAPS_LINK.href)) items.push(SITE_MAPS_LINK);

@@ -11,7 +11,6 @@ const GROUPS = [
     links: [
       { href: "/admin", label: "Home", hint: "Start here. See new messages and drafts." },
       { href: "/admin/properties", label: "Property listings", hint: "Add, edit, show or hide properties." },
-      { href: "/admin/projects", label: "Projects", hint: "Add project pages and project photos." },
       { href: "/admin/gallery", label: "Gallery photos", hint: "Upload office and site photographs." },
       { href: "/admin/site-maps", label: "Site maps", hint: "Add parent categories and nested sector maps." },
       { href: "/admin/hero", label: "Homepage photo", hint: "Change, crop or remove the homepage picture." },

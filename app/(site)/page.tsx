@@ -1,25 +1,25 @@
 import Image from "next/image";
 import Link from "next/link";
-import { ArrowUpRight, Mail, Phone } from "lucide-react";
+import { Suspense } from "react";
+import { ArrowUpRight, Mail } from "lucide-react";
+import { PhoneAppIcon, WhatsAppAppIcon } from "@/components/site/BrandIcons";
 import { GeneralEnquiryForm } from "@/components/forms/EnquiryForms";
 import BlogCard from "@/components/site/BlogCard";
 import CategoryShowcase from "@/components/site/CategoryShowcase";
 import CollapsibleSection from "@/components/site/CollapsibleSection";
 import EmptyState from "@/components/site/EmptyState";
 import FeaturedShowcase from "@/components/site/FeaturedShowcase";
-import ProjectCard from "@/components/site/ProjectCard";
+import AboutCareer from "@/components/site/AboutCareer";
 import Hero from "@/components/site/Hero";
 import JsonLd from "@/components/site/JsonLd";
 import Reveal from "@/components/site/Reveal";
-import SearchForm from "@/components/site/SearchForm";
+import SocialFeedSection, { SocialFeedFallback } from "@/components/site/SocialFeedSection";
 import {
   getBlogs,
   getCategories,
   getFeaturedProperties,
   getPublishedProperties,
   getLocations,
-  getMarkets,
-  getProjects,
   getSitePage,
   getSiteSettings,
 } from "@/lib/queries";
@@ -28,6 +28,7 @@ import { homepageHeroUrl, MEDIA } from "@/lib/media";
 import { HOME_FAQS } from "@/lib/faqs";
 import { pageExtra, type SitePage } from "@/lib/pages";
 import { pageMetadata } from "@/lib/seo";
+import { ESTABLISHED_YEAR } from "@/lib/company";
 import { storedCopy } from "@/lib/seo-copy";
 import { defaultWhatsAppMessage, whatsappUrl } from "@/lib/whatsapp";
 import type { Category } from "@/lib/types";
@@ -81,24 +82,20 @@ export async function generateMetadata() {
 }
 
 export default async function HomePage() {
-  const [settings, page, markets, categories, locations, featured, yeidaFeatured, projects, blogs] =
+  const [settings, page, categories, locations, featured, yeidaFeatured, blogs] =
     await Promise.all([
       getSiteSettings(),
       getSitePage("home"),
-      getMarkets(),
       getCategories(),
       getLocations(),
       getPublishedProperties(undefined, 12),
       getFeaturedProperties("yeida", 12),
-      getProjects(undefined, true),
       getBlogs(3),
     ]);
 
   const yeidaLocations = locations.filter(
     (location) => location.kind !== "state" && location.markets?.slug === "yeida",
   );
-  const searchLocations = locations.filter((location) => location.kind !== "state");
-  const homepageProjects = projects.slice(0, 3);
   const journalPosts = blogs;
   const whatsappHref = whatsappUrl(
     settings.whatsapp_number,
@@ -146,7 +143,7 @@ export default async function HomePage() {
         }}
       />
       <Hero
-        year={settings.established_year}
+        year={ESTABLISHED_YEAR}
         headline={storedCopy(page.title, "Buy or sell property in YEIDA and Greater Noida")}
         intro={storedCopy(
           page.description,
@@ -158,37 +155,12 @@ export default async function HomePage() {
         imageUrl={homepageHeroUrl(page.hero_image_url)}
       />
 
-      <section className="bg-black text-white">
-        <div className="container-wide grid lg:grid-cols-[0.85fr_1.15fr]">
-          <div className="flex flex-col justify-between px-0 py-12 lg:py-16 lg:pr-12">
-            <div>
-              <h2 className="headline">{pageExtra(page, "discovery_heading")}</h2>
-              <p className="mt-4 max-w-md text-sm leading-7 text-silver">
-                {pageExtra(page, "discovery_text")}
-              </p>
-            </div>
-            <Link href="/contact" className="mt-10 text-sm text-gold">
-              {pageExtra(page, "discovery_cta")}
-            </Link>
-          </div>
-          <div className="border-t border-white/10 lg:border-t-0 lg:border-l">
-            <SearchForm
-              markets={markets}
-              categories={categories}
-              locations={searchLocations}
-              tone="dark"
-            />
-          </div>
-        </div>
-      </section>
-
-      <section className="section bg-card">
+      <section className="bg-card pt-8 pb-14 md:pt-10 md:pb-16 lg:pt-12 lg:pb-20">
         <div className="container-wide">
           <Reveal>
             <div className="flex flex-wrap items-end justify-between gap-6">
               <div className="max-w-3xl">
-                <p className="eyebrow">{homeCopy(page, "categories_eyebrow", "Property options")}</p>
-                <h2 className="headline mt-3">
+                <h2 className="headline">
                   {homeCopy(page, "categories_heading", "Browse published listings")}
                 </h2>
                 <p className="mt-4 max-w-2xl text-sm leading-7 text-muted">
@@ -199,7 +171,7 @@ export default async function HomePage() {
                   )}
                 </p>
               </div>
-              <Link href="/properties" className="btn btn-outline text-ink">
+              <Link href="/properties" className="btn btn-outline w-full text-ink sm:w-auto">
                 View all listings
               </Link>
             </div>
@@ -215,7 +187,7 @@ export default async function HomePage() {
         </div>
       </section>
 
-      <section className="bg-black py-16 text-white md:py-24">
+      <section className="bg-black pt-8 pb-14 text-white md:pt-10 md:pb-20 lg:pt-12 lg:pb-24">
         <div className="container-wide">
           <Reveal>
             <div className="grid gap-8 border-b border-white/10 pb-8 lg:grid-cols-[1.2fr_0.8fr] lg:items-end">
@@ -233,7 +205,7 @@ export default async function HomePage() {
                 <p className="text-sm text-silver">
                   {featured.length} {featured.length === 1 ? "listing" : "listings"} on the website
                 </p>
-                <Link href="/properties" className="btn btn-gold">
+                <Link href="/properties" className="btn btn-gold w-full sm:w-auto">
                   Browse all listings
                 </Link>
               </div>
@@ -257,7 +229,7 @@ export default async function HomePage() {
           </Reveal>
           <div className="mt-10 grid gap-4 md:grid-cols-2 xl:grid-cols-3">
             {services.map(([title, text], index) => (
-              <article key={title} className="rounded-xl border border-line bg-background p-6 md:p-8">
+              <article key={title} className="rounded-xl border border-line bg-background p-5 sm:p-6 md:p-8">
                 <p className="text-sm text-gold-deep">{formatListNumber(index)}</p>
                 <h3 className="mt-3 text-xl font-medium">{title}</h3>
                 <p className="mt-3 text-sm leading-7 text-muted">{text}</p>
@@ -313,58 +285,7 @@ export default async function HomePage() {
         </div>
       </section>
 
-      <section className="section bg-card">
-        <div className="container-wide">
-          <div className="flex flex-wrap items-end justify-between gap-4">
-            <div>
-              <h2 className="headline">{pageExtra(page, "projects_heading")}</h2>
-            </div>
-            <Link href="/projects" className="text-sm font-medium text-gold-deep">
-              View projects
-            </Link>
-          </div>
-          {homepageProjects.length ? (
-            <div className="mt-10 grid gap-5 md:grid-cols-2 xl:grid-cols-3">
-              {homepageProjects.map((project) => (
-                <ProjectCard key={project.id} project={project} />
-              ))}
-            </div>
-          ) : (
-            <p className="mt-8 text-sm text-muted">Published projects will appear here.</p>
-          )}
-        </div>
-      </section>
-
-      <section className="section">
-        <div className="container-wide grid gap-12 lg:grid-cols-[0.7fr_1.3fr]">
-          <Reveal>
-            <p className="text-[5.5rem] font-medium leading-none text-gold-deep md:text-[7.5rem]">
-              {settings.established_year}
-            </p>
-            <p className="mt-4 text-sm text-muted">Year established</p>
-          </Reveal>
-          <Reveal delay={0.1}>
-            <p className="eyebrow">{pageExtra(page, "why_eyebrow")}</p>
-            <h2 className="headline mt-3 max-w-3xl">{pageExtra(page, "why_heading")}</h2>
-            <div className="mt-10 grid gap-8 md:grid-cols-3">
-              {[
-                [pageExtra(page, "why_1_title"), pageExtra(page, "why_1_text")],
-                [pageExtra(page, "why_2_title"), pageExtra(page, "why_2_text")],
-                [pageExtra(page, "why_3_title"), pageExtra(page, "why_3_text")],
-              ].map(([title, text], index) => (
-                <div key={title} className="border-t border-line pt-5">
-                  <p className="text-sm text-gold-deep">{formatListNumber(index)}</p>
-                  <h3 className="mt-3 text-lg font-medium">{title}</h3>
-                  <p className="mt-2 text-sm leading-6 text-muted">{text}</p>
-                </div>
-              ))}
-            </div>
-            <p className="mt-10 max-w-3xl text-sm leading-7 text-muted">
-              {pageExtra(page, "why_text")}
-            </p>
-          </Reveal>
-        </div>
-      </section>
+      <AboutCareer />
 
       <section className="section bg-black text-white">
         <div className="container-wide">
@@ -409,6 +330,14 @@ export default async function HomePage() {
         </div>
       </section>
 
+      <Suspense fallback={<SocialFeedFallback />}>
+        <SocialFeedSection
+          instagramUrl={settings.social_links?.instagram}
+          instagramReelUrls={settings.social_links?.instagram_reels}
+          youtubeUrl={settings.social_links?.youtube}
+        />
+      </Suspense>
+
       <section className="border-t border-line bg-white pt-8 pb-10 md:pt-8 md:pb-12">
         <div className="container-wide grid gap-10 lg:grid-cols-2">
           <div>
@@ -420,20 +349,33 @@ export default async function HomePage() {
               {settings.phones.map((phone) => (
                 <li key={phone}>
                   <a href={`tel:${formatPhoneForTel(phone)}`} className="inline-flex items-center gap-2">
-                    <Phone className="h-4 w-4 text-gold-deep" />
+                    <PhoneAppIcon size={22} />
                     {phone}
                   </a>
                 </li>
               ))}
               <li>
-                <a href={`mailto:${settings.email}`} className="inline-flex items-center gap-2">
+                <a href={`mailto:${settings.email}`} className="inline-flex min-w-0 items-center gap-2 break-all">
                   <Mail className="h-4 w-4 text-gold-deep" />
                   {settings.email}
                 </a>
               </li>
+              {settings.whatsapp_number ? (
+                <li>
+                  <a
+                    href={whatsappHref}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-2"
+                  >
+                    <WhatsAppAppIcon size={22} />
+                    WhatsApp {settings.whatsapp_number}
+                  </a>
+                </li>
+              ) : null}
             </ul>
           </div>
-          <div className="rounded-xl border border-line bg-white p-6 md:p-8">
+          <div className="rounded-xl border border-line bg-white p-5 sm:p-6 md:p-8">
             <GeneralEnquiryForm market="yeida" />
           </div>
         </div>

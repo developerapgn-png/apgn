@@ -104,6 +104,18 @@ export default function SettingsForm({
         <input className="field" name="instagram" defaultValue={social.instagram || ""} />
       </label>
       <label>
+        <span className="mb-1 block text-sm font-medium">Instagram reel URLs, optional</span>
+        <textarea
+          className="field min-h-24"
+          name="instagram_reels"
+          defaultValue={social.instagram_reels || ""}
+          placeholder="https://www.instagram.com/reel/…"
+        />
+        <span className="mt-1 block text-sm text-muted">
+          One permalink per line. Leave empty to load the latest reels from the Instagram profile above.
+        </span>
+      </label>
+      <label>
         <span className="mb-1 block text-sm font-medium">Facebook URL</span>
         <input className="field" name="facebook" defaultValue={social.facebook || ""} />
       </label>

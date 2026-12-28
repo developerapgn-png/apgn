@@ -27,7 +27,7 @@ export default async function BlogPage() {
         image={page.hero_image_url || MEDIA.contact}
         crumbs={[{ href: "/", label: "Home" }, { label: page.nav_label || page.name }]}
       />
-      <div className="container-wide py-12 md:py-16">
+      <div className="container-wide py-8 sm:py-12 md:py-16">
         {posts.length ? (
           <div className="grid gap-5 md:grid-cols-2 xl:grid-cols-3">
             {posts.map((post) => (

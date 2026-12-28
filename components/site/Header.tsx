@@ -18,6 +18,8 @@ function pathHasHero(pathname: string) {
   if (pathname.startsWith("/blog/") && pathname !== "/blog") return false;
   if (pathname.startsWith("/projects/") && pathname !== "/projects") return false;
   if (pathname.startsWith("/dholera/projects/")) return false;
+  const parts = pathname.split("/").filter(Boolean);
+  if (parts[0] === "site-maps" && parts.length >= 3) return false;
   return true;
 }
 
@@ -39,13 +41,11 @@ export default function Header({
   const [mobileServicesOpen, setMobileServicesOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
   const [atTop, setAtTop] = useState(true);
-  const [pathForState, setPathForState] = useState(pathname);
   const headerRef = useRef<HTMLElement>(null);
   const officeMenuRef = useRef<HTMLDivElement>(null);
   const servicesMenuRef = useRef<HTMLDivElement>(null);
 
-  if (pathname !== pathForState) {
-    setPathForState(pathname);
+  useEffect(() => {
     setOpen(false);
     setOfficeOpen(false);
     setServicesOpen(false);
@@ -53,7 +53,7 @@ export default function Header({
     setScrolled(false);
     setAtTop(true);
     setHasHero(pathHasHero(pathname));
-  }
+  }, [pathname]);
 
   useEffect(() => {
     const header = headerRef.current;
@@ -76,13 +76,16 @@ export default function Header({
   useEffect(() => {
     const update = () => {
       setAtTop(window.scrollY < 8);
-      const hero = document.querySelector("main section");
-      setHasHero(Boolean(hero));
-      if (hero) {
-        const header = document.querySelector("header");
-        const threshold = (header?.getBoundingClientRect().height ?? 80) + 8;
-        setScrolled(hero.getBoundingClientRect().bottom <= threshold);
-        return;
+      const overlayHero = pathHasHero(pathname);
+      setHasHero(overlayHero);
+      if (overlayHero) {
+        const hero = document.querySelector("main section");
+        if (hero) {
+          const header = document.querySelector("header");
+          const threshold = (header?.getBoundingClientRect().height ?? 80) + 8;
+          setScrolled(hero.getBoundingClientRect().bottom <= threshold);
+          return;
+        }
       }
       setScrolled(window.scrollY > 16);
     };
@@ -153,7 +156,7 @@ export default function Header({
   return (
     <header
       ref={headerRef}
-      className={`sticky top-0 z-40 ${
+      className={`sticky top-0 z-40 pt-[env(safe-area-inset-top)] ${
         overlay
           ? blend && !open
             ? "bg-transparent text-white"
@@ -161,7 +164,7 @@ export default function Header({
           : "border-b border-white/10 bg-black text-white"
       }`}
     >
-      <div className="container-wide relative flex items-center justify-between gap-2 py-3 sm:gap-4">
+      <div className="container-wide relative flex min-w-0 items-center justify-between gap-2 py-2.5 sm:gap-4 sm:py-3">
         <div className="flex min-w-0 items-center gap-2 sm:gap-3">
           <Link
             href="/"
@@ -174,14 +177,14 @@ export default function Header({
               alt="Anupam Properties"
               width={96}
               height={64}
-              className="h-[2.8rem] w-auto object-contain lg:h-14"
+              className="h-10 w-auto object-contain sm:h-12 xl:h-14"
               preload
             />
           </Link>
           <div className="relative min-w-0" ref={officeMenuRef}>
             <Link
               href="/"
-              className="brand-wordmark block whitespace-nowrap text-[0.8rem] leading-none min-[390px]:text-[0.95rem] sm:text-[1.2rem]"
+              className="brand-wordmark block truncate text-[0.78rem] leading-none min-[380px]:text-[0.92rem] sm:text-[1.2rem]"
               onClick={closeMenus}
             >
               Anupam Properties
@@ -239,10 +242,10 @@ export default function Header({
           </div>
         </div>
 
-        <nav className="hidden items-center gap-4 xl:gap-5 lg:flex" aria-label="Primary">
+        <nav className="hidden items-center gap-4 xl:flex xl:gap-5" aria-label="Primary">
           {items.map((item) => (
             <DesktopNavItem
-              key={item.label}
+              key={item.href}
               item={item}
               pathname={pathname}
               light={light}
@@ -257,17 +260,21 @@ export default function Header({
           ))}
         </nav>
 
-        <div className="flex items-center gap-2">
-          {visitor ? <VisitorProfileMenu visitor={visitor} nextPath={pathname} /> : null}
+        <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
+          {visitor ? (
+            <div className="hidden xl:block">
+              <VisitorProfileMenu visitor={visitor} nextPath={pathname} />
+            </div>
+          ) : null}
           <Link href="/contact" className="inline-flex" onClick={closeMenus}>
             <span className="btn btn-gold header-enquire">
-              <span className="lg:hidden">Enquire</span>
-              <span className="hidden lg:inline">Enquire Now</span>
+              <span className="xl:hidden">Enquire</span>
+              <span className="hidden xl:inline">Enquire Now</span>
             </span>
           </Link>
           <button
             type="button"
-            className={`inline-flex h-10 w-10 items-center justify-center sm:h-11 sm:w-11 lg:hidden ${
+            className={`inline-flex h-10 w-10 items-center justify-center sm:h-11 sm:w-11 xl:hidden ${
               light ? "text-ink" : "text-white"
             }`}
             aria-expanded={open}
@@ -287,7 +294,7 @@ export default function Header({
       {open ? (
         <nav
           id="mobile-nav"
-          className="absolute inset-x-0 top-full z-50 max-h-[calc(100svh-7.75rem)] overflow-y-auto border-t border-white/10 bg-black shadow-lg lg:hidden"
+          className="absolute inset-x-0 top-full z-50 max-h-[calc(100svh-var(--header-height,4.5rem)-3.75rem)] overflow-y-auto border-t border-white/10 bg-black shadow-lg xl:hidden"
           aria-label="Mobile"
         >
           <div className="container-wide flex flex-col py-3">

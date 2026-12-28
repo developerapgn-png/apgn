@@ -23,6 +23,7 @@ function refresh() {
   revalidatePath("/admin/site-maps");
   revalidatePath("/site-maps");
   revalidatePath("/site-maps/[slug]", "page");
+  revalidatePath("/site-maps/[slug]/[childSlug]", "page");
 }
 
 async function currentMaps() {

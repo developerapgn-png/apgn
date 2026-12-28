@@ -35,7 +35,7 @@ async function NewSiteMapContent({
         title={parent ? `Add sector in ${parent.heading}` : "Add parent category"}
         description={
           parent
-            ? "This sector card will appear under the selected parent category on the Site Maps page."
+            ? "This sector card will appear under the selected parent category. Add a Google Map location so the details page can show a live map."
             : "This card will appear as a parent category on the Site Maps page. You can add sector cards under it after saving."
         }
       />

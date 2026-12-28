@@ -25,7 +25,7 @@ export default function FeaturedShowcase({
           </div>
         ))}
       </MobilePropertyRail>
-      <div className="hidden gap-5 lg:grid lg:grid-cols-2 xl:grid-cols-3">
+      <div className="hidden gap-5 md:grid md:grid-cols-2 xl:grid-cols-3">
         {properties.map((property) => (
           <PropertyCard key={property.id} property={property} variant="compact" />
         ))}

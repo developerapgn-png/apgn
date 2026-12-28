@@ -4,10 +4,11 @@ import { createAdminClient } from "@/lib/supabase/admin";
 import { createPublicClient } from "@/lib/supabase/public";
 import { hasServiceRoleEnv, hasSupabaseEnv } from "@/lib/env";
 import { slugify } from "@/lib/format";
-import { mapsEmbedUrl } from "@/lib/seo";
 import {
+  googleMapsEmbedFromLocation,
   googleMapsOpenUrl,
   isSafeCtaUrl,
+  nestedSiteMapPath,
   siteMapPath,
   type SiteMapItem,
   type SiteMapNode,
@@ -16,7 +17,7 @@ import {
 export const SITE_MAPS_EXTRAS_KEY = "site_maps_json";
 
 export type { SiteMapItem, SiteMapNode };
-export { googleMapsOpenUrl, isSafeCtaUrl, siteMapPath };
+export { googleMapsEmbedFromLocation, googleMapsOpenUrl, isSafeCtaUrl, nestedSiteMapPath, siteMapPath };
 
 export const DEFAULT_SITE_MAPS: SiteMapItem[] = [
   {
@@ -304,6 +305,30 @@ export async function getPublicSiteMapBySlug(slug: string) {
   return tree.find((item) => item.slug === slug) || null;
 }
 
+export async function getPublicNestedSiteMap(parentSlug: string, childSlug: string) {
+  const parent = await getPublicSiteMapBySlug(parentSlug);
+  if (!parent) return null;
+  const child = parent.children.find((item) => item.slug === childSlug);
+  if (!child) return null;
+  return { parent, child };
+}
+
+export async function resolveGoogleMapsLocation(location: string | null | undefined) {
+  const value = location?.trim();
+  if (!value) return null;
+  const shortUrl = value.match(/https?:\/\/(?:maps\.app\.goo\.gl|goo\.gl\/maps)\/[^\s"'<>]+/i)?.[0];
+  if (!shortUrl) return value;
+  try {
+    const response = await fetch(shortUrl, { method: "GET", redirect: "manual", cache: "force-cache" });
+    const next = response.headers.get("location");
+    if (next && /^https?:\/\//i.test(next)) return next;
+    if (response.url && response.url !== shortUrl) return response.url;
+  } catch {
+    // Keep the original value if the short link cannot be expanded.
+  }
+  return value;
+}
+
 export async function getSiteMap(id: string) {
   const rows = await listSiteMaps();
   return rows.find((row) => row.id === id) || null;
@@ -351,21 +376,5 @@ export async function saveSiteMaps(items: SiteMapItem[]) {
 
   if (!missingTable(existing.error)) throw new Error(existing.error.message);
   await writeExtrasMaps(normalized);
-}
-
-export function googleMapsEmbedFromLocation(location: string | null | undefined) {
-  const value = location?.trim();
-  if (!value) return null;
-  if (/\/maps\/embed/i.test(value) || /output=embed/i.test(value)) return value;
-  try {
-    const url = new URL(value);
-    if (url.hostname.includes("google.") || url.hostname.includes("maps.app.goo.gl")) {
-      const query = url.searchParams.get("q") || url.searchParams.get("query") || url.searchParams.get("destination");
-      return mapsEmbedUrl(query || value);
-    }
-  } catch {
-    // Treat plain text as a place name.
-  }
-  return mapsEmbedUrl(value);
 }
 

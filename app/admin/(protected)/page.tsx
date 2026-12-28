@@ -17,8 +17,6 @@ const QUICK_LINKS = [
     items: [
       { href: "/admin/properties/new", label: "Add property", hint: "Create a new listing" },
       { href: "/admin/properties", label: "Manage property listings", hint: "Edit, show or hide listings" },
-      { href: "/admin/projects/new", label: "Add project", hint: "Create a project page" },
-      { href: "/admin/projects", label: "Manage projects", hint: "Update project details and photos" },
       { href: "/admin/blogs/new", label: "Write article", hint: "Add a blog post" },
       { href: "/admin/blogs", label: "Manage articles", hint: "Edit or publish blog posts" },
       { href: "/admin/enquiries?status=new", label: "New messages", hint: "Open messages that still need a call" },
@@ -54,8 +52,6 @@ async function AdminDashboardContent() {
   const [
     properties,
     drafts,
-    projects,
-    draftProjectsCount,
     blogs,
     draftBlogsCount,
     propertyEnquiries,
@@ -66,7 +62,6 @@ async function AdminDashboardContent() {
     recentGeneralEnquiries,
     recentSellerEnquiries,
     draftProperties,
-    draftProjects,
     draftBlogs,
     privateSettings,
     sampleContent,
@@ -74,8 +69,6 @@ async function AdminDashboardContent() {
   ] = await Promise.all([
     supabase.from("properties").select("id", { count: "exact", head: true }),
     supabase.from("properties").select("id", { count: "exact", head: true }).eq("publish_status", "draft"),
-    supabase.from("projects").select("id", { count: "exact", head: true }),
-    supabase.from("projects").select("id", { count: "exact", head: true }).eq("publish_status", "draft"),
     supabase.from("blogs").select("id", { count: "exact", head: true }),
     supabase.from("blogs").select("id", { count: "exact", head: true }).eq("publish_status", "draft"),
     supabase.from("property_enquiries").select("id", { count: "exact", head: true }).eq("status", "new"),
@@ -86,7 +79,6 @@ async function AdminDashboardContent() {
     supabase.from("general_enquiries").select("id, name, phone, status, created_at, subject").order("created_at", { ascending: false }).limit(5),
     supabase.from("seller_enquiries").select("id, name, phone, status, created_at, property_type").order("created_at", { ascending: false }).limit(5),
     supabase.from("properties").select("id, title").eq("publish_status", "draft").order("updated_at", { ascending: false }).limit(5),
-    supabase.from("projects").select("id, name").eq("publish_status", "draft").order("updated_at", { ascending: false }).limit(5),
     supabase.from("blogs").select("id, title").eq("publish_status", "draft").order("updated_at", { ascending: false }).limit(5),
     supabase.from("private_settings").select("enquiry_alert_email").eq("id", 1).maybeSingle(),
     getSampleContent(supabase),
@@ -99,7 +91,7 @@ async function AdminDashboardContent() {
   const newEnquiries =
     (propertyEnquiries.count || 0) + newGeneral + (sellerEnquiries.count || 0);
   const draftCount =
-    (drafts.count || 0) + (draftProjectsCount.count || 0) + (draftBlogsCount.count || 0);
+    (drafts.count || 0) + (draftBlogsCount.count || 0);
   const alertEmail =
     normalizeAlertEmail(privateSettings.data?.enquiry_alert_email) || fallbackEnquiryAlertEmail();
   const liveData = hasSupabaseEnv();
@@ -137,11 +129,6 @@ async function AdminDashboardContent() {
       label: item.title,
       kind: "Property draft",
     })),
-    ...(draftProjects.data || []).map((item: { id: string; name: string }) => ({
-      href: `/admin/projects/${item.id}`,
-      label: item.name,
-      kind: "Project draft",
-    })),
     ...(draftBlogs.data || []).map((item: { id: string; title: string }) => ({
       href: `/admin/blogs/${item.id}`,
       label: item.title,
@@ -154,7 +141,6 @@ async function AdminDashboardContent() {
     { href: "/admin/leads?status=new", label: "New leads", value: newLeads },
     { href: "/admin/properties", label: "Property listings", value: properties.count || 0 },
     { href: "/admin/properties?publish=draft", label: "Property drafts", value: drafts.count || 0 },
-    { href: "/admin/projects", label: "Projects", value: projects.count || 0 },
     { href: "/admin/blogs", label: "Articles", value: blogs.count || 0 },
   ];
 
@@ -174,7 +160,7 @@ async function AdminDashboardContent() {
     {
       label: "Photo uploads",
       status: mediaReady ? "Working" : "Setup needed",
-      detail: mediaReady ? "Property, project and gallery photos can be uploaded." : "Photo upload is not connected yet.",
+      detail: mediaReady ? "Property, site map and gallery photos can be uploaded." : "Photo upload is not connected yet.",
       ready: mediaReady,
     },
     {

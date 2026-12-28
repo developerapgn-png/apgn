@@ -1,7 +1,8 @@
 import Image from "next/image";
 import Link from "next/link";
-import { Clock3, Mail, MapPin, Phone } from "lucide-react";
-import { WhatsAppIcon } from "@/components/site/BrandIcons";
+import { Clock3, Mail, MapPin } from "lucide-react";
+import { PhoneAppIcon, WhatsAppAppIcon } from "@/components/site/BrandIcons";
+import { DIRECTOR_NAME, ESTABLISHED_YEAR, HEAD_OFFICE_LABEL, SITE_OFFICE_LABEL, YAMUNA_EXPRESSWAY_SINCE } from "@/lib/company";
 import SocialLinks from "@/components/site/SocialLinks";
 import { formatPhoneForTel } from "@/lib/format";
 import { SERVICE_LINKS } from "@/lib/navigation";
@@ -14,7 +15,7 @@ const PAGE_LINKS = [
   { href: "/", label: "Home" },
   { href: "/properties", label: "Buy Property" },
   { href: "/yeida", label: "YEIDA" },
-  { href: "/projects", label: "Projects" },
+  { href: "/about", label: "About Us" },
   { href: "/site-maps", label: "Site Maps" },
   { href: "/gallery", label: "Gallery" },
   { href: "/blog", label: "Blog" },
@@ -45,53 +46,64 @@ export default function Footer({
   ];
 
   return (
-    <footer className="mt-auto bg-black pb-32 text-white lg:pb-28">
+    <footer className="mt-auto bg-black pb-[calc(5.75rem+env(safe-area-inset-bottom))] text-white xl:pb-28">
       <div className="border-t border-white/10">
         <div className="container-wide py-12 lg:py-14">
           <div className="flex flex-col gap-8 border-b border-white/10 pb-10 lg:flex-row lg:items-end lg:justify-between">
             <div className="max-w-xl">
-              <Link href="/" className="inline-flex items-center gap-3" aria-label="Anupam Properties home">
+              <Link href="/" className="inline-flex min-w-0 items-center gap-3" aria-label="Anupam Properties home">
                 <Image
                   src="/brand-logo-white.png"
                   alt="Anupam Properties"
                   width={108}
                   height={72}
-                  className="h-16 w-auto shrink-0 object-contain"
+                  className="h-12 w-auto shrink-0 object-contain sm:h-16"
                 />
-                <span>
-                  <span className="brand-wordmark block text-[1.35rem] leading-none">Anupam Properties</span>
+                <span className="min-w-0">
+                  <span className="brand-wordmark block text-[1.15rem] leading-none sm:text-[1.35rem]">Anupam Properties</span>
                   <span className="mt-1 block text-sm text-silver">{settings.tagline}</span>
                 </span>
               </Link>
               <p className="mt-5 text-base leading-8 text-[#e4ddd0]">
-                Anupam Properties is a Greater Noida real estate dealer, established in{" "}
-                {settings.established_year}. The team helps buyers and sellers with YEIDA plots,
-                Yamuna Expressway locations and Greater Noida property
-                {dholeraEnabled ? ", and also covers Dholera" : ""}. Visit the Alpha-1 office, call,
-                or WhatsApp to discuss a published listing, arrange a site visit, or share a buying
-                or selling requirement.
+                Anupam Properties is directed by {DIRECTOR_NAME}. The firm has worked in real estate
+                since {ESTABLISHED_YEAR} and in Yamuna Expressway since {YAMUNA_EXPRESSWAY_SINCE}. The
+                team helps buyers and sellers with YEIDA plots, Yamuna Expressway locations and Greater
+                Noida property
+                {dholeraEnabled ? ", and also covers Dholera" : ""}. Call or WhatsApp to discuss a
+                published listing, arrange a site visit, or share a buying or selling requirement.
               </p>
               {settings.footer_text ? (
                 <p className="mt-3 text-base leading-8 text-[#e4ddd0]">{settings.footer_text}</p>
               ) : null}
               <div className="mt-6">
-                <SocialLinks links={settings.social_links} branded />
+                <SocialLinks links={settings.social_links} branded>
+                  <li>
+                    <a
+                      href={`tel:${formatPhoneForTel(settings.phones[0] || settings.whatsapp_number)}`}
+                      aria-label="Call now"
+                      className="inline-flex"
+                    >
+                      <PhoneAppIcon size={36} />
+                    </a>
+                  </li>
+                  <li>
+                    <a
+                      href={wa}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      aria-label="WhatsApp"
+                      className="inline-flex"
+                    >
+                      <WhatsAppAppIcon size={36} />
+                    </a>
+                  </li>
+                </SocialLinks>
               </div>
             </div>
-            <div className="flex flex-col gap-4 lg:items-end">
-              <div className="flex flex-wrap gap-3">
-                <a href={`tel:${formatPhoneForTel(settings.phones[0] || settings.whatsapp_number)}`} className="btn btn-call">
-                  <Phone className="h-4 w-4" />
-                  Call now
-                </a>
-                <a href={wa} target="_blank" rel="noopener noreferrer" className="btn btn-whatsapp">
-                  <WhatsAppIcon className="h-4 w-4" />
-                  WhatsApp
-                </a>
-                <Link href="/contact" className="btn btn-gold">
-                  Enquire Now
-                </Link>
-              </div>
+            <div className="flex w-full justify-end lg:w-auto lg:shrink-0">
+              <Link href="/contact" className="btn btn-gold enquire-shine">
+                Enquire Now
+              </Link>
             </div>
           </div>
 
@@ -147,7 +159,7 @@ export default function Footer({
                 {settings.phones.map((phone) => (
                   <li key={phone}>
                     <a href={`tel:${formatPhoneForTel(phone)}`} className="inline-flex items-center gap-2 hover:text-gold">
-                      <Phone className="h-4 w-4 text-gold" />
+                      <PhoneAppIcon size={20} />
                       {phone}
                     </a>
                   </li>
@@ -160,7 +172,7 @@ export default function Footer({
                 </li>
                 <li>
                   <a href={wa} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-2 hover:text-gold">
-                    <WhatsAppIcon className="h-4 w-4 text-gold" />
+                    <WhatsAppAppIcon size={20} />
                     WhatsApp {settings.whatsapp_number}
                   </a>
                 </li>
@@ -176,23 +188,23 @@ export default function Footer({
 
           <div className="grid gap-4 md:grid-cols-2">
             <OfficeBlock
-              label={settings.primary_office_label}
-              address={settings.primary_office_address}
-              mapsUrl={settings.primary_maps_url}
-              mapCta="Open Greater Noida map"
-            />
-            <OfficeBlock
-              label={settings.secondary_office_label}
+              label={HEAD_OFFICE_LABEL}
               address={settings.secondary_office_address}
               mapsUrl={settings.secondary_maps_url}
               mapCta="Open Faridabad map"
+            />
+            <OfficeBlock
+              label={SITE_OFFICE_LABEL}
+              address={settings.primary_office_address}
+              mapsUrl={settings.primary_maps_url}
+              mapCta="Open Greater Noida map"
             />
           </div>
         </div>
       </div>
 
       <div className="border-t border-white/10">
-        <div className="container-wide flex flex-col gap-3 py-5 pr-36 text-xs text-silver sm:flex-row sm:items-center sm:justify-between lg:pr-44">
+        <div className="container-wide flex flex-col gap-3 py-5 text-xs text-silver sm:flex-row sm:items-center sm:justify-between xl:pr-44">
           <div className="space-y-1">
             <p>© {settings.business_name}. All rights reserved.</p>
             <p>

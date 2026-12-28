@@ -40,7 +40,7 @@ export default function PropertyCard({
           <div className="absolute inset-0 bg-black-raised" />
         )}
         <div className="absolute inset-0 bg-[linear-gradient(180deg,transparent_48%,rgb(22_22_22_/_0.7)_100%)]" />
-        <div className="relative flex h-full min-h-[420px] flex-col justify-end p-6 md:min-h-[560px] md:p-10">
+        <div className="relative flex h-full min-h-[420px] flex-col justify-end p-5 sm:p-6 md:min-h-[560px] md:p-10">
           <p className="text-sm text-gold">
             {property.property_categories?.name || "Property"} · {property.markets?.short_name}
           </p>
@@ -177,7 +177,7 @@ export default function PropertyCard({
   }
 
   return (
-    <article className="group overflow-hidden rounded-xl bg-card text-foreground md:grid md:grid-cols-[minmax(240px,38%)_1fr]">
+    <article className="group overflow-hidden rounded-xl bg-card text-foreground md:grid md:grid-cols-[minmax(200px,38%)_1fr]">
       <Link href={href} className="image-reveal relative block min-h-[220px] bg-soft">
         {image ? (
           <Image
@@ -199,11 +199,11 @@ export default function PropertyCard({
           </span>
         ) : null}
       </Link>
-      <div className="flex flex-col gap-3 p-5 md:p-6">
+      <div className="flex min-w-0 flex-col gap-3 p-4 sm:p-5 md:p-6">
         <p className="text-xs font-medium text-gold-deep">
           {property.property_categories?.name || "Property"} · {statusLabel(property.property_status)}
         </p>
-        <h2 className="text-2xl font-medium text-foreground">
+        <h2 className="text-xl font-medium text-foreground sm:text-2xl">
           <Link href={href} className="text-foreground">
             {property.title}
           </Link>

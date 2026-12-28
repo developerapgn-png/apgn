@@ -6,7 +6,7 @@ import { PropertyEnquiryForm } from "@/components/forms/EnquiryForms";
 import PropertyAccessGate from "@/components/site/PropertyAccessGate";
 import RecordPropertyInterest from "@/components/site/RecordPropertyInterest";
 import SavePropertyButton from "@/components/site/SavePropertyButton";
-import { WhatsAppIcon } from "@/components/site/BrandIcons";
+import { WhatsAppAppIcon } from "@/components/site/BrandIcons";
 import Breadcrumbs from "@/components/site/Breadcrumbs";
 import CompareButton from "@/components/site/CompareButton";
 import Gallery from "@/components/site/Gallery";
@@ -151,13 +151,13 @@ async function PropertyDetailContent({
           />
         </div>
       </div>
-      <div className="container-wide grid gap-10 py-10 lg:grid-cols-[1.35fr_0.75fr] lg:py-14">
+      <div className="container-wide grid gap-8 py-8 sm:gap-10 sm:py-10 lg:grid-cols-[1.35fr_0.75fr] lg:py-14">
         <div>
           <Gallery images={images} title={property.title} />
           <p className="mt-8 text-sm text-gold-deep">
             {property.property_categories?.name} · {property.markets?.name} · {statusLabel(property.property_status)}
           </p>
-          <h1 className="headline mt-3">{property.title}</h1>
+          <h1 className="headline mt-3 break-words">{property.title}</h1>
           <p className="mt-3 inline-flex items-center gap-2 text-muted">
             <MapPin className="h-4 w-4 text-gold-deep" />
             {property.locations?.name || "Location on request"}
@@ -267,14 +267,14 @@ async function PropertyDetailContent({
             </p>
           ) : null}
         </div>
-        <aside id="enquire" className="h-fit rounded-xl border border-line bg-card p-6 text-foreground md:p-7">
+        <aside id="enquire" className="h-fit rounded-xl border border-line bg-card p-5 text-foreground sm:p-6 md:p-7">
           <p className="eyebrow text-gold-deep">Enquiry</p>
           <h2 className="mt-3 text-2xl font-medium">Enquire about this property</h2>
           <div className="mt-5">
             <PropertyEnquiryForm propertyId={property.id} />
           </div>
           <a href={wa} target="_blank" rel="noopener noreferrer" className="btn btn-gold mt-4 w-full">
-            <WhatsAppIcon className="h-4 w-4" />
+            <WhatsAppAppIcon size={22} />
             WhatsApp enquiry
           </a>
         </aside>

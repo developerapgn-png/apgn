@@ -44,7 +44,7 @@ export default function SearchForm({
     <form
       action={action}
       method="get"
-      className={`grid gap-5 p-5 pr-16 md:grid-cols-4 md:p-7 ${
+      className={`grid gap-4 p-4 sm:grid-cols-2 sm:p-5 lg:grid-cols-4 lg:gap-5 lg:p-7 ${
         dark ? "bg-black text-white" : "rounded-xl bg-card text-foreground"
       }`}
       onSubmit={(event) => {
@@ -58,11 +58,11 @@ export default function SearchForm({
         window.location.assign(params.size ? `${action}?${params}` : action);
       }}
     >
-      <div className={`md:col-span-4 flex items-center gap-2 ${dark ? "text-gold" : "text-gold-deep"}`}>
+      <div className={`flex items-center gap-2 sm:col-span-2 lg:col-span-4 ${dark ? "text-gold" : "text-gold-deep"}`}>
         <SlidersHorizontal className="h-4 w-4" />
         <p className="text-sm font-medium">Property discovery</p>
       </div>
-      <label className="md:col-span-2">
+      <label className="sm:col-span-2">
         <span className={labelClass}>Search</span>
         <input
           className={fieldClass}
@@ -169,7 +169,7 @@ export default function SearchForm({
           <option value="area_desc">Area: high to low</option>
         </select>
       </label>
-      <div className="flex items-end md:col-span-2">
+      <div className="flex items-end sm:col-span-2">
         <button type="submit" className="btn btn-gold w-full">
           <Search className="h-4 w-4" />
           Search properties

@@ -64,7 +64,7 @@ function PropertyEnquiryFormInner({ propertyId }: { propertyId: string }) {
         <span className="mb-1 block text-sm font-medium">Message</span>
         <textarea className="field min-h-28" name="message" />
       </label>
-      <button className="btn btn-gold" disabled={pending} type="submit">
+      <button className="btn btn-gold w-full" disabled={pending} type="submit">
         {pending ? "Sending..." : "Send enquiry"}
       </button>
       <Status state={state} />
@@ -107,7 +107,7 @@ function GeneralEnquiryFormInner({ market }: { market?: string }) {
         <span className="mb-1 block text-sm font-medium">Message</span>
         <textarea className="field min-h-28" name="message" required />
       </label>
-      <button className="btn btn-gold" disabled={pending} type="submit">
+      <button className="btn btn-gold w-full sm:w-auto" disabled={pending} type="submit">
         {pending ? "Sending..." : "Send message"}
       </button>
       <Status state={state} />
@@ -175,7 +175,7 @@ function SellerEnquiryFormInner() {
         <SellerPhotoUploader />
       </div>
       <div className="md:col-span-2">
-        <button className="btn btn-gold" disabled={pending} type="submit">
+        <button className="btn btn-gold w-full sm:w-auto" disabled={pending} type="submit">
           {pending ? "Submitting..." : "Submit property details"}
         </button>
         <div className="mt-3">

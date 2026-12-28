@@ -69,21 +69,21 @@ export const DEFAULT_PAGES: SitePage[] = [
       dholera_cta: "Explore Dholera",
       projects_eyebrow: "Projects",
       projects_heading: "Published developments",
-      why_eyebrow: "Why Anupam Properties",
-      why_heading: "Local advice that ends in a conversation, not a brochure.",
-      why_1_title: "Since 2005",
-      why_1_text: "Anupam Properties has worked with buyers and sellers from the Greater Noida office.",
-      why_2_title: "YEIDA and Greater Noida",
+      why_eyebrow: "About Anupam Properties",
+      why_heading: "Director Sourav Hans. Real estate since 2005, Yamuna Expressway since 2010.",
+      why_1_title: "Director",
+      why_1_text: "Anupam Properties is directed by Sourav Hans.",
+      why_2_title: "Since 2005",
       why_2_text:
-        "Search plots, flats, commercial and industrial property across the Yamuna Expressway corridor.",
+        "The firm has worked with buyers and sellers in real estate since 2005, and in Yamuna Expressway since 2010.",
       why_3_title: "Easy next step",
       why_3_text:
         "Call, WhatsApp or send a form. Property enquiries keep the listing details with your message.",
-      why_text: "Visit the Greater Noida office or call the team with the listing you want to discuss.",
+      why_text: "Visit the Faridabad Head Office or Greater Noida Site Office, or call the team with the listing you want to discuss.",
       journal_eyebrow: "Journal",
       journal_heading: "Latest news and blogs",
       contact_eyebrow: "Contact",
-      contact_heading: "Share a requirement with the Greater Noida office.",
+      contact_heading: "Share a requirement with the team.",
       contact_text: "The team will respond using the published contact details.",
     },
   },
@@ -213,7 +213,7 @@ export const DEFAULT_PAGES: SitePage[] = [
     path: "/projects",
     name: "Projects",
     nav_label: "Projects",
-    show_in_nav: true,
+    show_in_nav: false,
     nav_order: 6,
     eyebrow: "Projects",
     title: "Published developments",
@@ -335,6 +335,31 @@ export const DEFAULT_PAGES: SitePage[] = [
       site_maps_json: "",
     },
   },
+  {
+    id: "about",
+    slug: "about",
+    path: "/about",
+    name: "About Us",
+    nav_label: "About Us",
+    show_in_nav: true,
+    nav_order: 5,
+    eyebrow: "About Us",
+    title: "A Greater Noida real estate firm you can visit.",
+    description:
+      "Director Sourav Hans leads Anupam Properties. The team has worked in real estate since 2005 and along Yamuna Expressway since 2010, from the Faridabad Head Office and Greater Noida Site Office.",
+    body: "Anupam Properties is directed by Sourav Hans. The firm has worked in real estate since 2005, and the team has been dealing along Yamuna Expressway since 2010. Buyers come to the Greater Noida Site Office or Faridabad Head Office to talk through a listing, a sector map, or a selling requirement.\n\nThe website shows current YEIDA plots, Greater Noida property and related categories as they are published. Open a listing for the stored photographs, location and price, then call, WhatsApp or send an enquiry. The team confirms availability, documents and a site visit before anything is treated as booked.\n\nWork here is built around those visits. The team has closed 5,000+ deals, and still starts from the same questions: which corridor you want, what is actually published, and whether you want to buy or sell.\n\nIf you want to continue the conversation, use the contact numbers on this website or send a requirement from the Contact page.",
+    hero_image_url: MEDIA.yeida,
+    seo_title: "About Anupam Properties | Greater Noida and YEIDA",
+    seo_description:
+      "Meet Anupam Properties, directed by Sourav Hans. Real estate since 2005, Yamuna Expressway since 2010, with offices in Faridabad and Greater Noida.",
+    extras: {
+      homepage_heading: "The Greater Noida team behind YEIDA.",
+      homepage_text:
+        "Director Sourav Hans leads Anupam Properties. The firm has worked in real estate since 2005 and along Yamuna Expressway since 2010, helping buyers and sellers from the published Greater Noida Site Office and Faridabad Head Office.",
+      image_1_url: MEDIA.contact,
+      image_2_url: MEDIA.yeida,
+    },
+  },
 ];
 
 export const PAGE_EXTRA_FIELDS: Record<string, ExtraField[]> = {
@@ -418,6 +443,10 @@ export const PAGE_EXTRA_FIELDS: Record<string, ExtraField[]> = {
     { key: "info_heading", label: "Contact info heading" },
     { key: "form_heading", label: "Form heading" },
   ],
+  about: [
+    { key: "homepage_heading", label: "Homepage heading" },
+    { key: "homepage_text", label: "Homepage paragraph", multiline: true },
+  ],
 };
 
 export function defaultPage(slug: string) {
@@ -433,6 +462,12 @@ export function mergePage(slug: string, stored?: Partial<SitePage> | null): Site
     ...fallback.extras,
     ...((stored?.extras && typeof stored.extras === "object" ? stored.extras : {}) as Record<string, string>),
   };
+  if (
+    slug === "about" &&
+    extras.homepage_heading === "The Greater Noida team behind YEIDA and Yamuna Expressway."
+  ) {
+    extras.homepage_heading = fallback.extras.homepage_heading;
+  }
   return {
     ...fallback,
     ...stored,
@@ -446,6 +481,20 @@ export function mergePage(slug: string, stored?: Partial<SitePage> | null): Site
 
 export function pageExtra(page: SitePage, key: string) {
   return page.extras[key] || defaultPage(page.slug)?.extras[key] || "";
+}
+
+export function pageParagraphs(value: string | null | undefined) {
+  return (value || "")
+    .split(/\n{2,}/)
+    .map((paragraph) => paragraph.trim())
+    .filter(Boolean);
+}
+
+export function aboutContentImages(page: SitePage) {
+  return [pageExtra(page, "image_1_url"), pageExtra(page, "image_2_url")]
+    .map((url) => url.trim())
+    .filter(Boolean)
+    .slice(0, 2);
 }
 
 export function publicPageText(

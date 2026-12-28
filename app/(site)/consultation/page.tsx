@@ -1,6 +1,6 @@
 import { Mail, Phone } from "lucide-react";
 import { GeneralEnquiryForm } from "@/components/forms/EnquiryForms";
-import { WhatsAppIcon } from "@/components/site/BrandIcons";
+import { WhatsAppAppIcon } from "@/components/site/BrandIcons";
 import PageHero from "@/components/site/PageHero";
 import { formatPhoneForTel } from "@/lib/format";
 import { MEDIA } from "@/lib/media";
@@ -28,7 +28,7 @@ export default async function ConsultationPage() {
         image={MEDIA.contact}
         crumbs={[{ href: "/", label: "Home" }, { label: "Real Estate Consultation" }]}
       />
-      <section className="container-wide grid gap-10 py-12 lg:grid-cols-[0.85fr_1.15fr] lg:py-16">
+      <section className="container-wide grid gap-8 py-8 sm:gap-10 sm:py-12 lg:grid-cols-[0.85fr_1.15fr] lg:py-16">
         <div>
           <p className="eyebrow">Consultation</p>
           <h2 className="headline mt-3">Talk through the requirement before you decide.</h2>
@@ -47,18 +47,18 @@ export default async function ConsultationPage() {
               </li>
             ))}
             <li>
-              <a href={`mailto:${settings.email}`} className="inline-flex items-center gap-2 hover:text-gold-deep">
+              <a href={`mailto:${settings.email}`} className="inline-flex min-w-0 items-center gap-2 break-all hover:text-gold-deep">
                 <Mail className="h-4 w-4 text-gold-deep" />
                 {settings.email}
               </a>
             </li>
           </ul>
-          <a href={wa} target="_blank" rel="noopener noreferrer" className="btn btn-gold mt-8">
-            <WhatsAppIcon className="h-4 w-4" />
+          <a href={wa} target="_blank" rel="noopener noreferrer" className="btn btn-gold mt-8 w-full sm:w-auto">
+            <WhatsAppAppIcon size={22} />
             WhatsApp
           </a>
         </div>
-        <div className="rounded-xl border border-line bg-white p-6 md:p-8">
+        <div className="rounded-xl border border-line bg-white p-5 sm:p-6 md:p-8">
           <h2 className="text-2xl font-medium">Send a consultation request</h2>
           <p className="mt-2 text-sm text-muted">The team will respond using the published contact details.</p>
           <div className="mt-5">

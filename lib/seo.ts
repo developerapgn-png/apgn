@@ -67,8 +67,8 @@ export function mapsSearchUrl(address: string) {
   return `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(address)}`;
 }
 
-export function mapsEmbedUrl(query: string) {
-  return `https://maps.google.com/maps?q=${encodeURIComponent(query)}&z=12&output=embed`;
+export function mapsEmbedUrl(query: string, zoom = 12) {
+  return `https://maps.google.com/maps?q=${encodeURIComponent(query)}&z=${zoom}&output=embed`;
 }
 
 export function breadcrumbJsonLd(items: { name: string; path?: string }[]) {

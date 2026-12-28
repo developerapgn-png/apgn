@@ -1,4 +1,4 @@
-import type { SVGProps } from "react";
+import type { CSSProperties, ReactNode, SVGProps } from "react";
 
 type IconProps = SVGProps<SVGSVGElement> & { title?: string };
 
@@ -87,4 +87,97 @@ export function SocialIcon({
   if (network === "youtube") return <YoutubeIcon {...props} />;
   if (network === "linkedin") return <LinkedinIcon {...props} />;
   return <OtherSocialIcon {...props} />;
+}
+
+function AppTile({
+  size,
+  className,
+  style,
+  children,
+}: {
+  size: number;
+  className?: string;
+  style?: CSSProperties;
+  children: ReactNode;
+}) {
+  return (
+    <span
+      className={`inline-flex shrink-0 items-center justify-center rounded-[22%] shadow-[inset_0_1px_0_rgb(255_255_255_/_0.28)] ${className || ""}`}
+      style={{ width: size, height: size, ...style }}
+    >
+      {children}
+    </span>
+  );
+}
+
+export function InstagramAppIcon({ size = 36 }: { size?: number }) {
+  return (
+    <AppTile
+      size={size}
+      style={{
+        background: "linear-gradient(45deg, #f09433 0%, #e6683c 25%, #dc2743 50%, #cc2366 75%, #bc1888 100%)",
+      }}
+    >
+      <InstagramIcon className="text-white" width={size * 0.58} height={size * 0.58} />
+    </AppTile>
+  );
+}
+
+export function YoutubeAppIcon({ size = 36 }: { size?: number }) {
+  return (
+    <AppTile size={size} className="bg-[#ff0000]">
+      <YoutubeIcon className="text-white" width={size * 0.62} height={size * 0.62} />
+    </AppTile>
+  );
+}
+
+export function WhatsAppAppIcon({ size = 36 }: { size?: number }) {
+  return (
+    <AppTile size={size} className="bg-[#25d366]">
+      <WhatsAppIcon className="text-white" width={size * 0.62} height={size * 0.62} />
+    </AppTile>
+  );
+}
+
+export function PhoneAppIcon({ size = 36 }: { size?: number }) {
+  return (
+    <AppTile size={size} className="bg-[#34c759]">
+      <svg viewBox="0 0 24 24" width={size * 0.5} height={size * 0.5} fill="white" aria-hidden="true">
+        <path d="M7.2 3.4c.4-.4 1-.5 1.5-.3l2.2.9c.5.2.8.7.8 1.3v2.2c0 .4-.2.8-.5 1.1L9.8 10c.8 1.6 2 2.8 3.6 3.6l1.4-1.4c.3-.3.7-.5 1.1-.5h2.2c.6 0 1.1.3 1.3.8l.9 2.2c.2.5.1 1.1-.3 1.5l-1.2 1.2c-.4.4-1 .6-1.6.6C11.4 19 5 12.6 5 6.2c0-.6.2-1.2.6-1.6L7.2 3.4Z" />
+      </svg>
+    </AppTile>
+  );
+}
+
+export function FacebookAppIcon({ size = 36 }: { size?: number }) {
+  return (
+    <AppTile size={size} className="bg-[#1877f2]">
+      <FacebookIcon className="text-white" width={size * 0.58} height={size * 0.58} />
+    </AppTile>
+  );
+}
+
+export function SocialAppIcon({ network, size = 36 }: { network: string; size?: number }) {
+  if (network === "instagram") return <InstagramAppIcon size={size} />;
+  if (network === "youtube") return <YoutubeAppIcon size={size} />;
+  if (network === "facebook") return <FacebookAppIcon size={size} />;
+  if (network === "linkedin") {
+    return (
+      <AppTile size={size} className="bg-[#0a66c2]">
+        <LinkedinIcon className="text-white" width={size * 0.58} height={size * 0.58} />
+      </AppTile>
+    );
+  }
+  if (network === "x") {
+    return (
+      <AppTile size={size} className="bg-black">
+        <XIcon className="text-white" width={size * 0.52} height={size * 0.52} />
+      </AppTile>
+    );
+  }
+  return (
+    <AppTile size={size} className="bg-[#4a4a4a]">
+      <OtherSocialIcon className="text-white" width={size * 0.52} height={size * 0.52} />
+    </AppTile>
+  );
 }

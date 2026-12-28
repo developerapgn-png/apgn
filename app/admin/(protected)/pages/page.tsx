@@ -28,8 +28,8 @@ async function AdminPagesContent() {
       <div className="mt-4">
         <AdminHowTo
           steps={[
-            "Find the page you want to change, such as Home or Contact.",
-            "Click Edit, update the heading or paragraph, then save.",
+            "Find the page you want to change, such as Home, About Us or Contact.",
+            "Click Edit, update the heading or paragraph, then save. About Us also lets you upload one or two photographs.",
             "Click View to check the page on the website.",
           ]}
         />

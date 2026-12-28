@@ -65,7 +65,7 @@ export default async function PropertiesPage({
       <div className="container-wide pb-8 pt-1 md:pb-12 md:pt-2">
         <Suspense fallback={<p>Loading properties...</p>}>
           <PropertyAccessGate sourcePath="/properties" sourceLabel="Buy Property">
-            <div className="mb-2 flex justify-end">
+            <div className="mb-2 flex justify-start sm:justify-end">
               <Link href="/compare" className="text-sm font-medium text-gold-deep">
                 Compare properties
               </Link>

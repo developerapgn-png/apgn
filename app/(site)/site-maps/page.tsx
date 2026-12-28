@@ -27,11 +27,11 @@ export default async function SiteMapsPage() {
         image={page.hero_image_url || MEDIA.yeida}
         crumbs={[{ href: "/", label: "Home" }, { label: "Site Maps" }]}
       />
-      <div className="container-wide py-12 md:py-16">
+      <div className="container-wide py-8 sm:py-12 md:py-16">
         {tree.length === 0 ? (
           <p className="text-sm text-muted">Site maps will appear here once they are published.</p>
         ) : (
-          <section className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+          <section className="grid items-start gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
             {tree.map((map) => (
               <SiteMapCard key={map.id} item={map} sectorCount={map.children.length} />
             ))}

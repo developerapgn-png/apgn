@@ -66,13 +66,13 @@ export default function PropertyAccessForm({
   if (!open) return null;
 
   return (
-    <div className="fixed inset-0 z-[35] flex items-end justify-center p-3 sm:items-center sm:p-6">
+    <div className="fixed inset-0 z-[35] flex items-end justify-center p-3 pb-[4.75rem] sm:items-center sm:p-6 xl:pb-6">
       <div className="absolute inset-0 bg-[#1f1f1f]/45" aria-hidden="true" />
       <div
         role="dialog"
         aria-modal="true"
         aria-labelledby={`${nameId}-heading`}
-        className="relative z-10 max-h-[min(92svh,44rem)] w-full max-w-lg overflow-y-auto rounded-xl border border-line bg-card p-6 shadow-lg md:p-8"
+        className="relative z-10 max-h-[min(88svh,44rem)] w-full max-w-lg overflow-y-auto rounded-xl border border-line bg-card p-5 shadow-lg sm:p-6 md:p-8"
       >
         <p className="text-sm font-medium text-gold-deep">Anupam Properties</p>
         <h2 id={`${nameId}-heading`} className="mt-2 text-2xl font-medium text-ink">

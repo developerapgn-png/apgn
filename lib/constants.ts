@@ -7,7 +7,6 @@ export const NAV_ITEMS = [
   { href: "/consultation", label: "Real Estate Consultation" },
   { href: "/yeida", label: "YEIDA" },
   { href: "/dholera", label: "Dholera" },
-  { href: "/projects", label: "Projects" },
   { href: "/site-maps", label: "Site Maps" },
   { href: "/gallery", label: "Gallery" },
   { href: "/blog", label: "Blog" },
@@ -34,10 +33,10 @@ export const DEFAULT_SETTINGS: SiteSettings = {
     "+91 9911576000",
     "+91 8860586000",
   ],
-  primary_office_label: "Greater Noida office",
+  primary_office_label: "Greater Noida Site Office",
   primary_office_address:
     "3rd Floor, 305, Harsha Mall, Alpha-1 Commercial Belt, Near Alpha-1 Metro Station, Greater Noida, Uttar Pradesh – 201308.",
-  secondary_office_label: "Faridabad office",
+  secondary_office_label: "Faridabad Head Office",
   secondary_office_address:
     "F-74, Sector 88, Near St. Peter School, Neharpar, Greater Faridabad, Haryana.",
   primary_maps_url: null,

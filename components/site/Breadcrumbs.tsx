@@ -22,7 +22,7 @@ export default function Breadcrumbs({
                 {item.label}
               </Link>
             ) : (
-              <span className={current}>{item.label}</span>
+              <span className={`${current} line-clamp-2 max-w-[min(100%,22rem)] sm:max-w-none`}>{item.label}</span>
             )}
           </li>
         ))}

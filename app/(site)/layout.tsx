@@ -9,6 +9,7 @@ import ScrollToTop from "@/components/site/ScrollToTop";
 import SiteLoader from "@/components/site/SiteLoader";
 import WhatsAppButton from "@/components/site/WhatsAppButton";
 import { getNavItems, getSiteSettings, isDholeraEnabled } from "@/lib/queries";
+import { DIRECTOR_NAME, HEAD_OFFICE_LABEL, SITE_OFFICE_LABEL } from "@/lib/company";
 import { getSiteUrl } from "@/lib/env";
 import { configuredSocialLinks } from "@/lib/social";
 
@@ -38,6 +39,11 @@ export default async function SiteLayout({ children }: { children: React.ReactNo
           email: settings.email,
           telephone: settings.phones[0] || settings.whatsapp_number,
           foundingDate: String(settings.established_year),
+          founder: {
+            "@type": "Person",
+            name: DIRECTOR_NAME,
+            jobTitle: "Director",
+          },
           currenciesAccepted: "INR",
           openingHoursSpecification: {
             "@type": "OpeningHoursSpecification",
@@ -75,7 +81,7 @@ export default async function SiteLayout({ children }: { children: React.ReactNo
           location: [
             {
               "@type": "Place",
-              name: settings.primary_office_label,
+              name: SITE_OFFICE_LABEL,
               address: {
                 "@type": "PostalAddress",
                 streetAddress: settings.primary_office_address,
@@ -87,7 +93,7 @@ export default async function SiteLayout({ children }: { children: React.ReactNo
             },
             {
               "@type": "Place",
-              name: settings.secondary_office_label,
+              name: HEAD_OFFICE_LABEL,
               address: {
                 "@type": "PostalAddress",
                 streetAddress: settings.secondary_office_address,

@@ -39,7 +39,7 @@ export default function MobilePropertyRail({ children }: { children: ReactNode }
   };
 
   return (
-    <div className="relative lg:hidden">
+    <div className="relative md:hidden">
       <div
         ref={scrollerRef}
         className="flex snap-x snap-mandatory gap-3 overflow-x-auto pb-1 [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"

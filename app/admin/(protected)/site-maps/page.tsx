@@ -138,7 +138,7 @@ async function AdminSiteMapsContent({
           steps={[
             "Click Add parent category for Greater Noida, Noida, YEIDA or any other area card.",
             "Open a parent category and click Add sector to nest a sector card under it.",
-            "Each card can have a heading, description, map photograph and a button. Google Map location is only used on sector cards.",
+            "Each sector card can have a heading, description, layout photograph, Google Map location and a button. The Google location opens as a live map on that sector's details page.",
             "Use Move up or Move down to change order within the same level, Hide to take a card off the website, or Delete to remove it.",
           ]}
         />

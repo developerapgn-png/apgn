@@ -2,7 +2,7 @@ import Link from "next/link";
 import { Suspense } from "react";
 import { notFound } from "next/navigation";
 import PageHero from "@/components/site/PageHero";
-import SiteMapCard from "@/components/site/SiteMapCard";
+import NestedSiteMapBrowser from "@/components/site/NestedSiteMapBrowser";
 import JsonLd from "@/components/site/JsonLd";
 import { MEDIA } from "@/lib/media";
 import { breadcrumbJsonLd, pageMetadata } from "@/lib/seo";
@@ -48,13 +48,14 @@ async function SiteMapCategory({ params }: { params: Promise<{ slug: string }> }
         title={item.heading}
         description={item.description || undefined}
         image={item.image_url || MEDIA.yeida}
+        compact
         crumbs={[
           { href: "/", label: "Home" },
           { href: "/site-maps", label: "Site Maps" },
           { label: item.heading },
         ]}
       />
-      <section className="container-wide space-y-8 py-12 md:py-16">
+      <section className="container-wide min-w-0 space-y-4 overflow-x-hidden py-4 sm:space-y-6 sm:py-6">
         {showCta ? (
           <div className="flex flex-wrap gap-2">
             {item.cta_url!.startsWith("/") ? (
@@ -68,18 +69,7 @@ async function SiteMapCategory({ params }: { params: Promise<{ slug: string }> }
             )}
           </div>
         ) : null}
-        {item.children.length ? (
-          <div>
-            <p className="text-sm font-medium text-gold">Sectors in {item.heading}</p>
-            <div className="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
-              {item.children.map((map) => (
-                <SiteMapCard key={map.id} item={map} />
-              ))}
-            </div>
-          </div>
-        ) : (
-          <p className="text-sm text-muted">Sector maps for this category will appear here once they are published.</p>
-        )}
+        <NestedSiteMapBrowser maps={item.children} parentSlug={item.slug} />
       </section>
     </>
   );

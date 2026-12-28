@@ -28,6 +28,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     "/sell",
     "/consultation",
     "/yeida",
+    "/about",
     "/yeida-plots",
     "/greater-noida-property",
     ...(dholeraEnabled ? ["/dholera", "/dholera/properties", "/dholera/projects"] : []),
@@ -73,12 +74,21 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       changeFrequency: "monthly" as const,
       priority: 0.6,
     })),
-    ...siteMaps
-      .filter((item) => item.children.length > 0)
-      .map((item) => ({
-        url: `${site}/site-maps/${item.slug}`,
+    ...siteMaps.flatMap((item) => [
+      ...(item.children.length
+        ? [
+            {
+              url: `${site}/site-maps/${item.slug}`,
+              changeFrequency: "weekly" as const,
+              priority: 0.6,
+            },
+          ]
+        : []),
+      ...item.children.map((child) => ({
+        url: `${site}/site-maps/${item.slug}/${child.slug}`,
         changeFrequency: "weekly" as const,
-        priority: 0.6,
+        priority: 0.55,
       })),
+    ]),
   ];
 }

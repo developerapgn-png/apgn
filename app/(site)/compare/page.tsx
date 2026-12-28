@@ -68,7 +68,7 @@ async function CompareContent({
           {selected.length >= 2 ? (
             <>
               <div className="overflow-x-auto rounded-xl border border-line bg-white">
-                <table className="min-w-full text-left text-sm">
+                <table className="min-w-[36rem] w-full text-left text-sm">
                   <thead>
                     <tr className="border-b border-line bg-card">
                       <th className="px-4 py-3 font-medium">Detail</th>

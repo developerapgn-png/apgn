@@ -79,7 +79,11 @@ export async function getNavItems() {
     navItemsFromPages(await getSitePages()),
     isDholeraEnabled(),
   ]);
-  return dholeraEnabled ? items : items.filter((item) => item.href !== "/dholera");
+  return items.filter((item) => {
+    if (item.href === "/projects") return false;
+    if (!dholeraEnabled && item.href === "/dholera") return false;
+    return true;
+  });
 }
 
 async function hiddenDholeraMarketId() {

@@ -26,13 +26,13 @@ export default async function SellPage() {
         image={page.hero_image_url || MEDIA.sell}
         crumbs={[{ href: "/", label: "Home" }, { label: page.nav_label || page.name }]}
       />
-      <div className="container-wide grid gap-10 py-12 lg:grid-cols-[0.8fr_1.2fr] lg:py-16">
+      <div className="container-wide grid gap-8 py-8 sm:gap-10 sm:py-12 lg:grid-cols-[0.8fr_1.2fr] lg:py-16">
         <div>
           <p className="eyebrow">{pageExtra(page, "body_eyebrow")}</p>
           <h2 className="headline mt-3">{pageExtra(page, "body_heading")}</h2>
           <p className="mt-4 text-sm leading-7 text-muted">{page.body}</p>
         </div>
-        <div className="rounded-xl bg-card p-6 md:p-8">
+        <div className="rounded-xl bg-card p-5 sm:p-6 md:p-8">
           <SellerEnquiryForm />
         </div>
       </div>

@@ -1,8 +1,8 @@
 "use client";
 
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import ImageUploader from "@/components/admin/ImageUploader";
-import type { SiteMapItem } from "@/lib/site-map-display";
+import { googleMapsEmbedFromLocation, type SiteMapItem } from "@/lib/site-map-display";
 
 export default function SiteMapForm({
   action,
@@ -10,20 +10,25 @@ export default function SiteMapForm({
   parents = [],
   defaultParentId = "",
   hasChildren = false,
+  publicPath,
 }: {
   action: (formData: FormData) => void | Promise<void>;
   item?: SiteMapItem | null;
   parents?: { id: string; heading: string }[];
   defaultParentId?: string;
   hasChildren?: boolean;
+  publicPath?: string;
 }) {
   const [imageUrl, setImageUrl] = useState(item?.image_url || "");
   const [imagePublicId, setImagePublicId] = useState(item?.image_public_id || "");
+  const [mapsLocation, setMapsLocation] = useState(item?.google_map_location || "");
   const selectedParent = item?.parent_id || defaultParentId || "";
   const parentOptions = parents.filter((parent) => parent.id !== item?.id);
   const lockedParent = hasChildren ? "" : selectedParent;
   const [parentId, setParentId] = useState(lockedParent);
   const isSector = Boolean(parentId) && !hasChildren;
+  const embedSrc = useMemo(() => googleMapsEmbedFromLocation(mapsLocation), [mapsLocation]);
+  const shortShareLink = /maps\.app\.goo\.gl|goo\.gl\/maps/i.test(mapsLocation);
 
   return (
     <form action={action} className="mt-6 grid gap-4 border border-line bg-white p-5">
@@ -92,16 +97,45 @@ export default function SiteMapForm({
         ) : null}
       </div>
       {isSector ? (
-        <label>
-          <span className="mb-1 block text-sm font-medium">Google Map location</span>
-          <input
-            className="field"
-            name="google_map_location"
-            placeholder="Place name, address, or Google Maps link"
-            defaultValue={item?.google_map_location || ""}
-          />
-          <span className="mt-1 block text-xs text-muted">Leave empty if this card should not show a Google Map.</span>
-        </label>
+        <div>
+          <label>
+            <span className="mb-1 block text-sm font-medium">Google Map location</span>
+            <textarea
+              className="field min-h-24"
+              name="google_map_location"
+              value={mapsLocation}
+              onChange={(event) => setMapsLocation(event.target.value)}
+              placeholder="Sector 18, YEIDA, Greater Noida — or paste a Google Maps link / embed code"
+            />
+          </label>
+          <p className="mt-1 text-xs text-muted">
+            This appears as a live Google Map on the sector details page. Best: place name or the full Google Maps URL
+            from the address bar. You can also paste Google&apos;s embed iframe code.
+          </p>
+          {shortShareLink ? (
+            <p className="mt-2 text-xs text-amber-800">
+              Short share links such as maps.app.goo.gl often do not pin the exact place. Open the map, copy the full
+              URL from the browser address bar, or type the sector name instead.
+            </p>
+          ) : null}
+          {publicPath ? (
+            <p className="mt-2 text-xs text-muted">
+              Public page:{" "}
+              <a href={publicPath} className="text-gold-deep hover:underline" target="_blank" rel="noopener noreferrer">
+                {publicPath}
+              </a>
+            </p>
+          ) : null}
+          {embedSrc ? (
+            <iframe
+              title="Google Map preview"
+              src={embedSrc}
+              className="mt-3 h-56 w-full rounded-xl border border-line bg-soft"
+              loading="lazy"
+              referrerPolicy="no-referrer-when-downgrade"
+            />
+          ) : null}
+        </div>
       ) : null}
       <div className="grid gap-4 md:grid-cols-2">
         <label>
