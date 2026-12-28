@@ -13,8 +13,9 @@ import {
 } from "@/lib/site-map-filters";
 import type { SiteMapItem } from "@/lib/site-map-display";
 
-const control =
-  "h-10 min-w-0 w-full rounded-lg border border-line bg-[#fbfaf7] px-2.5 text-sm text-ink outline-none transition focus:border-gold sm:px-3 lg:w-auto lg:shrink-0";
+const field =
+  "h-10 min-w-0 w-full rounded-lg border border-line text-sm text-ink outline-none transition focus:border-gold";
+const control = `${field} bg-[#fbfaf7] px-2.5 sm:px-3 lg:w-auto lg:shrink-0`;
 
 export default function NestedSiteMapBrowser({
   maps,
@@ -56,7 +57,7 @@ export default function NestedSiteMapBrowser({
               value={filters.q}
               onChange={(event) => update("q", event.target.value)}
               placeholder="Search sector or pocket"
-              className={`${control} bg-white pl-9 pr-3 lg:w-full`}
+              className={`${field} bg-white pl-10 pr-3 [appearance:textfield] [&::-webkit-search-cancel-button]:hidden [&::-webkit-search-decoration]:hidden lg:w-full`}
               aria-label="Search maps"
             />
           </label>
