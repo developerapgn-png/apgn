@@ -33,7 +33,7 @@ export default async function SiteMapsPage() {
         ) : (
           <section className="grid items-start gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
             {tree.map((map) => (
-              <SiteMapCard key={map.id} item={map} sectorCount={map.children.length} />
+              <SiteMapCard key={map.id} item={map} />
             ))}
           </section>
         )}

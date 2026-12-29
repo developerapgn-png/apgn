@@ -60,12 +60,10 @@ const cardShell =
 export default function SiteMapCard({
   item,
   sectorsHref,
-  sectorCount = 0,
   parentSlug,
 }: {
   item: SiteMapItem;
   sectorsHref?: string;
-  sectorCount?: number;
   parentSlug?: string;
 }) {
   const isParent = !item.parent_id;
@@ -75,11 +73,7 @@ export default function SiteMapCard({
     : parentSlug && item.slug
       ? nestedSiteMapPath(parentSlug, item.slug)
       : null;
-  const viewLabel = isParent
-    ? sectorCount > 0
-      ? `View ${sectorCount} ${sectorCount === 1 ? "sector" : "sectors"}`
-      : "View sectors"
-    : "View details";
+  const viewLabel = isParent ? "View Details" : "View details";
 
   if (isParent) {
     if (!href) return null;

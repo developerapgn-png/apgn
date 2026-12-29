@@ -2,7 +2,6 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { PhoneAppIcon, WhatsAppAppIcon } from "@/components/site/BrandIcons";
 import {
   motion,
   useMotionTemplate,
@@ -24,8 +23,6 @@ export default function Hero({
   year,
   headline,
   intro,
-  phone,
-  whatsappHref,
   propertyTypes,
   imageUrl,
   imageAlt = "Anupam Properties home in the Greater Noida and YEIDA market",
@@ -33,8 +30,6 @@ export default function Hero({
   year: number;
   headline: string;
   intro: string;
-  phone: string;
-  whatsappHref: string;
   propertyTypes: string[];
   imageUrl: string;
   imageAlt?: string;
@@ -151,16 +146,6 @@ export default function Hero({
             <Link href="/sell" className="btn btn-ghost w-full sm:w-auto">
               Sell Property
             </Link>
-            <div className="hidden xl:contents">
-              <a href={whatsappHref} target="_blank" rel="noopener noreferrer" className="btn btn-whatsapp">
-                <WhatsAppAppIcon size={22} />
-                WhatsApp
-              </a>
-              <a href={`tel:${phone.replace(/\s+/g, "")}`} className="btn btn-call">
-                <PhoneAppIcon size={22} />
-                Call now
-              </a>
-            </div>
           </div>
         </motion.div>
       </div>

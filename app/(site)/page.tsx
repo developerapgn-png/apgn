@@ -150,8 +150,6 @@ export default async function HomePage() {
           "Anupam Properties is a Greater Noida real estate dealer for YEIDA plots, Yamuna Expressway and Greater Noida property. Search current listings or send your requirement.",
         )}
         propertyTypes={heroPropertyTypes(categories)}
-        phone={formatPhoneForTel(settings.phones[0] || settings.whatsapp_number)}
-        whatsappHref={whatsappHref}
         imageUrl={homepageHeroUrl(page.hero_image_url)}
       />
 

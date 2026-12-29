@@ -1,4 +1,4 @@
-export const DIRECTOR_NAME = "Sourav Hans";
+export const DIRECTOR_NAME = "Saurabh Hans";
 export const ESTABLISHED_YEAR = 2005;
 export const YAMUNA_EXPRESSWAY_SINCE = 2010;
 export const SUCCESSFUL_DEALS = 5000;

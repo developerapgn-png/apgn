@@ -8,7 +8,7 @@ import { optimizedImageUrl } from "@/lib/image-url";
 import type { GalleryItem } from "@/lib/queries";
 
 export default function GalleryBrowser({ items }: { items: GalleryItem[] }) {
-  const [filter, setFilter] = useState<"office" | "project">("office");
+  const [filter, setFilter] = useState<"office" | "project">("project");
   const [active, setActive] = useState<number | null>(null);
 
   const visible = useMemo(() => items.filter((item) => item.kind === filter), [filter, items]);
@@ -51,8 +51,8 @@ export default function GalleryBrowser({ items }: { items: GalleryItem[] }) {
       <div className="flex flex-wrap gap-2">
         {(
           [
-            ["office", "Office photos"],
             ["project", "Project Photos"],
+            ["office", "Office photos"],
           ] as const
         ).map(([value, label]) => (
           <button
