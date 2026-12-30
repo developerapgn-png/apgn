@@ -4,6 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useId, useState } from "react";
 import { logoutAction } from "@/app/actions/auth";
+import AdminSubmitButton from "@/components/admin/AdminSubmitButton";
 
 const GROUPS = [
   {
@@ -156,9 +157,9 @@ export default function AdminNav({
           </nav>
           <div className="shrink-0 border-t border-white/10 px-4 py-4 lg:px-5">
             <form action={logoutAction}>
-              <button className="btn btn-outline w-full border-gold text-white" type="submit">
+              <AdminSubmitButton className="btn btn-outline w-full border-gold text-white" skipToast>
                 Sign out
-              </button>
+              </AdminSubmitButton>
             </form>
             <Link href="/" className="mt-3 block text-sm text-silver hover:text-gold">
               View website

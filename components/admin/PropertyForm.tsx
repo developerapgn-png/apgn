@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { addPropertyImage, saveProperty } from "@/app/actions/admin";
 import ExtraPropertyFields from "@/components/admin/ExtraPropertyFields";
+import { useAdminToast } from "@/components/admin/AdminFeedback";
 import FormSaveBar from "@/components/admin/FormSaveBar";
 import FormSection from "@/components/admin/FormSection";
 import ImageUploader from "@/components/admin/ImageUploader";
@@ -325,6 +326,7 @@ export default function PropertyForm({
 }
 
 function NewPropertyPhotographs() {
+  const notify = useAdminToast();
   const [images, setImages] = useState<{ url: string; publicId: string }[]>([]);
   const [url, setUrl] = useState("");
   const [message, setMessage] = useState("");
@@ -342,15 +344,18 @@ function NewPropertyPhotographs() {
         const parsed = new URL(value);
         if (parsed.protocol !== "http:" && parsed.protocol !== "https:") {
           setMessage("Enter a full image URL starting with https://");
+          notify("Enter a full image URL starting with https://", "error");
           return;
         }
       } catch {
         setMessage("Enter a full image URL starting with https://");
+        notify("Enter a full image URL starting with https://", "error");
         return;
       }
     }
     addImage({ url: value, publicId: "" });
     setUrl("");
+    notify("Photograph added. Save the listing to keep it.");
   }
 
   return (
@@ -421,6 +426,7 @@ export function PropertyImageManager({
             formData.set("property_id", propertyId);
             formData.set("url", url);
             formData.set("public_id", publicId);
+            formData.set("no_redirect", "1");
             await addPropertyImage(formData);
           }}
         />

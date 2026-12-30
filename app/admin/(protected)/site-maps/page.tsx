@@ -4,19 +4,16 @@ import { deleteSiteMap, moveSiteMap, toggleSiteMap } from "@/app/actions/site-ma
 import AdminHowTo from "@/components/admin/AdminHowTo";
 import AdminPageHeader from "@/components/admin/AdminPageHeader";
 import AdminSuspense from "@/components/admin/AdminSuspense";
+import AdminSubmitButton from "@/components/admin/AdminSubmitButton";
 import ConfirmSubmit from "@/components/admin/ConfirmSubmit";
 import StatusPill from "@/components/admin/StatusPill";
 import { requireAdmin } from "@/lib/auth";
 import { DEFAULT_SITE_MAPS, listSiteMaps, nestSiteMaps, saveSiteMaps, type SiteMapItem } from "@/lib/site-maps";
 
-export default function AdminSiteMapsPage({
-  searchParams,
-}: {
-  searchParams: Promise<{ saved?: string }>;
-}) {
+export default function AdminSiteMapsPage() {
   return (
     <AdminSuspense>
-      <AdminSiteMapsContent searchParams={searchParams} />
+      <AdminSiteMapsContent />
     </AdminSuspense>
   );
 }
@@ -49,21 +46,21 @@ function MapActions({
       ) : null}
       <form action={moveSiteMap}>
         <input type="hidden" name="id" value={item.id} />
-        <button className="btn btn-outline" name="direction" value="up" type="submit" disabled={index === 0}>
+        <AdminSubmitButton className="btn btn-outline" name="direction" value="up" disabled={index === 0}>
           {isSector ? "Left" : "Move up"}
-        </button>
+        </AdminSubmitButton>
       </form>
       <form action={moveSiteMap}>
         <input type="hidden" name="id" value={item.id} />
-        <button className="btn btn-outline" name="direction" value="down" type="submit" disabled={index === total - 1}>
+        <AdminSubmitButton className="btn btn-outline" name="direction" value="down" disabled={index === total - 1}>
           {isSector ? "Right" : "Move down"}
-        </button>
+        </AdminSubmitButton>
       </form>
       <form action={toggleSiteMap}>
         <input type="hidden" name="id" value={item.id} />
-        <button className="btn btn-outline" type="submit">
+        <AdminSubmitButton className="btn btn-outline">
           {item.is_published ? "Hide" : "Show"}
-        </button>
+        </AdminSubmitButton>
       </form>
       <form action={deleteSiteMap}>
         <input type="hidden" name="id" value={item.id} />
@@ -136,13 +133,8 @@ function NestedSectorCard({
   );
 }
 
-async function AdminSiteMapsContent({
-  searchParams,
-}: {
-  searchParams: Promise<{ saved?: string }>;
-}) {
+async function AdminSiteMapsContent() {
   await requireAdmin();
-  const params = await searchParams;
   let rows = await listSiteMaps();
   if (!rows.length) {
     const seeded = DEFAULT_SITE_MAPS.map((item, index) => ({ ...item, id: randomUUID(), sort_order: index + 1 }));
@@ -179,7 +171,6 @@ async function AdminSiteMapsContent({
           ]}
         />
       </div>
-      {params.saved ? <p className="mt-3 text-sm text-green-800">Site maps updated.</p> : null}
       <div className="mt-6 grid gap-4">
         {tree.map((item, index) => (
           <article key={item.id} className="min-w-0 border border-line bg-white p-5">

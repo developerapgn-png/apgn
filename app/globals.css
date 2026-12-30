@@ -593,6 +593,95 @@ body.compare-tray-open .back-to-top {
   min-height: 2.6rem;
 }
 
+@keyframes admin-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.admin-btn-spinner {
+  width: 0.95rem;
+  height: 0.95rem;
+  flex-shrink: 0;
+  border: 2px solid currentColor;
+  border-right-color: transparent;
+  border-radius: 50%;
+  animation: admin-spin 0.6s linear infinite;
+}
+
+.admin-shell button.is-busy,
+.admin-login button.is-busy,
+.admin-shell label.is-busy {
+  pointer-events: none;
+  opacity: 0.82;
+}
+
+.admin-shell button.is-busy:not(:has(.admin-btn-spinner))::before,
+.admin-login button.is-busy:not(:has(.admin-btn-spinner))::before,
+.admin-shell label.is-busy:not(:has(.admin-btn-spinner))::before {
+  content: "";
+  width: 0.95rem;
+  height: 0.95rem;
+  flex-shrink: 0;
+  border: 2px solid currentColor;
+  border-right-color: transparent;
+  border-radius: 50%;
+  animation: admin-spin 0.6s linear infinite;
+}
+
+.admin-toast-stack {
+  position: fixed;
+  right: 1rem;
+  bottom: calc(1rem + env(safe-area-inset-bottom));
+  z-index: 80;
+  display: grid;
+  gap: 0.5rem;
+  width: min(22rem, calc(100vw - 2rem));
+  pointer-events: none;
+}
+
+.admin-toast {
+  pointer-events: auto;
+  display: flex;
+  align-items: flex-start;
+  gap: 0.75rem;
+  border: 1px solid var(--line);
+  background: #fff;
+  padding: 0.85rem 1rem;
+  box-shadow: 0 12px 32px rgb(22 22 22 / 0.14);
+}
+
+.admin-toast-mark {
+  width: 0.55rem;
+  height: 0.55rem;
+  margin-top: 0.4rem;
+  flex-shrink: 0;
+  border-radius: 50%;
+  background: var(--gold);
+}
+
+.admin-toast-error .admin-toast-mark {
+  background: #b42318;
+}
+
+.admin-toast p {
+  flex: 1;
+  margin: 0;
+  font-size: 0.92rem;
+  line-height: 1.4;
+}
+
+.admin-toast-close {
+  flex-shrink: 0;
+  margin: -0.2rem -0.35rem 0 0;
+  border: 0;
+  background: transparent;
+  color: var(--muted);
+  font-size: 1.25rem;
+  line-height: 1;
+  cursor: pointer;
+}
+
 .admin-shell .field:focus,
 .admin-login .field:focus {
   outline: 2px solid var(--gold);

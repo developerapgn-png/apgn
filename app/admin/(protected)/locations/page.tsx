@@ -2,6 +2,7 @@ import { deleteLocation, deleteMarket, saveLocation, saveMarket, toggleLocationP
 import AdminHowTo from "@/components/admin/AdminHowTo";
 import AdminPageHeader from "@/components/admin/AdminPageHeader";
 import AdminSuspense from "@/components/admin/AdminSuspense";
+import AdminSubmitButton from "@/components/admin/AdminSubmitButton";
 import ConfirmSubmit from "@/components/admin/ConfirmSubmit";
 import RichTextEditor from "@/components/admin/RichTextEditor";
 import SlugField from "@/components/admin/SlugField";
@@ -76,7 +77,7 @@ async function AdminLocationsContent({
           <input type="checkbox" name="is_primary" defaultChecked={Boolean(editingMarket?.is_primary)} />
           Primary market
         </label>
-        <button className="btn btn-gold" type="submit">Save market</button>
+        <AdminSubmitButton className="btn btn-gold">Save market</AdminSubmitButton>
       </form>
 
       <ul className="space-y-3">
@@ -158,12 +159,12 @@ async function AdminLocationsContent({
           <span className="mb-1 block text-sm font-medium">Search description (optional)</span>
           <input className="field" name="seo_description" defaultValue={editing?.seo_description || ""} />
         </label>
-        <button className="btn btn-gold" type="submit">Save location</button>
+        <AdminSubmitButton className="btn btn-gold">Save location</AdminSubmitButton>
       </form>
 
-      <form className="grid gap-3 md:grid-cols-[1fr_auto]">
+      <form className="grid gap-3 md:grid-cols-[1fr_auto]" data-admin-skip-toast="true">
         <input className="field" name="q" placeholder="Search locations" defaultValue={params.q} />
-        <button className="btn btn-dark" type="submit">Search</button>
+        <AdminSubmitButton className="btn btn-dark" skipToast>Search</AdminSubmitButton>
       </form>
 
       <ul className="space-y-3">
@@ -183,9 +184,9 @@ async function AdminLocationsContent({
                 <form action={toggleLocationPublished}>
                   <input type="hidden" name="id" value={location.id} />
                   <input type="hidden" name="is_published" value={location.is_published ? "false" : "true"} />
-                  <button className="btn btn-outline" type="submit">
+                  <AdminSubmitButton className="btn btn-outline">
                     {location.is_published ? "Hide" : "Show"}
-                  </button>
+                  </AdminSubmitButton>
                 </form>
                 <form action={deleteLocation}>
                   <input type="hidden" name="id" value={location.id} />

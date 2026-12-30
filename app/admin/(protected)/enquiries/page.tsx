@@ -3,6 +3,7 @@ import AdminSuspense from "@/components/admin/AdminSuspense";
 import { bulkEnquiries } from "@/app/actions/admin";
 import AdminHowTo from "@/components/admin/AdminHowTo";
 import AdminPageHeader from "@/components/admin/AdminPageHeader";
+import AdminSubmitButton from "@/components/admin/AdminSubmitButton";
 import ConfirmSubmit from "@/components/admin/ConfirmSubmit";
 import SelectAll from "@/components/admin/SelectAll";
 import StatusPill from "@/components/admin/StatusPill";
@@ -119,7 +120,7 @@ async function AdminEnquiriesContent({
         })}
       </div>
       <p className="mt-3 text-sm text-muted">{rows.length} {rows.length === 1 ? "message" : "messages"} shown</p>
-      <form className="mt-4 grid gap-3 border border-line bg-white p-4 md:grid-cols-2 xl:grid-cols-4">
+      <form className="mt-4 grid gap-3 border border-line bg-white p-4 md:grid-cols-2 xl:grid-cols-4" data-admin-skip-toast="true">
         <input type="hidden" name="kind" value={kind === "all" ? "" : kind} />
         <label>
           <span className="mb-1 block text-sm font-medium">Status</span>
@@ -145,7 +146,7 @@ async function AdminEnquiriesContent({
           <input className="field" name="q" placeholder="Type a name or phone number" defaultValue={params.q} />
         </label>
         <div className="flex flex-wrap items-end gap-2">
-          <button className="btn btn-gold" type="submit">Show matching messages</button>
+          <AdminSubmitButton className="btn btn-gold" skipToast>Show matching messages</AdminSubmitButton>
           <Link href="/admin/enquiries" className="btn btn-outline">Clear filters</Link>
         </div>
       </form>
@@ -157,10 +158,10 @@ async function AdminEnquiriesContent({
           <input type="hidden" name="kind" value={kind} />
           <input type="hidden" name="next" value={next} />
           <div className="mt-3 flex flex-wrap gap-2">
-            <button className="btn btn-outline" name="intent" value="contacted" type="submit">Mark contacted</button>
-            <button className="btn btn-outline" name="intent" value="interested" type="submit">Mark interested</button>
-            <button className="btn btn-outline" name="intent" value="follow_up" type="submit">Mark follow-up</button>
-            <button className="btn btn-outline" name="intent" value="closed" type="submit">Mark closed</button>
+            <AdminSubmitButton className="btn btn-outline" name="intent" value="contacted">Mark contacted</AdminSubmitButton>
+            <AdminSubmitButton className="btn btn-outline" name="intent" value="interested">Mark interested</AdminSubmitButton>
+            <AdminSubmitButton className="btn btn-outline" name="intent" value="follow_up">Mark follow-up</AdminSubmitButton>
+            <AdminSubmitButton className="btn btn-outline" name="intent" value="closed">Mark closed</AdminSubmitButton>
             <ConfirmSubmit className="btn btn-dark" name="intent" value="delete" message="Delete the selected enquiries?">
               Delete selected
             </ConfirmSubmit>

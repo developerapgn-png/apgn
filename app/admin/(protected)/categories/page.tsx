@@ -7,6 +7,7 @@ import {
 import AdminHowTo from "@/components/admin/AdminHowTo";
 import AdminPageHeader from "@/components/admin/AdminPageHeader";
 import AdminSuspense from "@/components/admin/AdminSuspense";
+import AdminSubmitButton from "@/components/admin/AdminSubmitButton";
 import ConfirmSubmit from "@/components/admin/ConfirmSubmit";
 import SlugField from "@/components/admin/SlugField";
 import { requireAdmin } from "@/lib/auth";
@@ -69,7 +70,7 @@ async function CategoriesContent({
           <span className="mb-1 block text-sm font-medium">Short description</span>
           <textarea className="field" name="description" defaultValue={editingProperty?.description || ""} />
         </label>
-        <button className="btn btn-gold" type="submit">Save property type</button>
+        <AdminSubmitButton className="btn btn-gold">Save property type</AdminSubmitButton>
       </form>
 
       <ul className="space-y-3">
@@ -100,7 +101,7 @@ async function CategoriesContent({
           <input className="field" name="name" required defaultValue={editingBlog?.name || ""} />
         </label>
         <SlugField sourceName="name" defaultValue={editingBlog?.slug} prefix="/blog/" />
-        <button className="btn btn-gold" type="submit">Save blog category</button>
+        <AdminSubmitButton className="btn btn-gold">Save blog category</AdminSubmitButton>
       </form>
 
       <ul className="space-y-3">

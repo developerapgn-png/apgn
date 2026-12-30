@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import AdminFeedback from "@/components/admin/AdminFeedback";
 
 export const metadata: Metadata = {
   title: "Admin | Anupam Properties",
@@ -6,5 +7,5 @@ export const metadata: Metadata = {
 };
 
 export default function AdminRootLayout({ children }: { children: React.ReactNode }) {
-  return children;
+  return <AdminFeedback>{children}</AdminFeedback>;
 }

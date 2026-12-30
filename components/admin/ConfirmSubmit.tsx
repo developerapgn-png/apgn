@@ -1,5 +1,7 @@
 "use client";
 
+import AdminSubmitButton from "@/components/admin/AdminSubmitButton";
+
 export default function ConfirmSubmit({
   message,
   className,
@@ -14,16 +16,8 @@ export default function ConfirmSubmit({
   value?: string;
 }) {
   return (
-    <button
-      className={className}
-      type="submit"
-      name={name}
-      value={value}
-      onClick={(event) => {
-        if (!window.confirm(message)) event.preventDefault();
-      }}
-    >
+    <AdminSubmitButton className={className} name={name} value={value} confirm={message}>
       {children}
-    </button>
+    </AdminSubmitButton>
   );
 }

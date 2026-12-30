@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { useAdminToast } from "@/components/admin/AdminFeedback";
 import PhotoPickControl from "@/components/forms/PhotoPickControl";
 import { IMAGE_ACCEPT, prepareUploadImage } from "@/lib/prepare-upload-image";
 
@@ -13,6 +14,7 @@ export default function ImageUploader({
   onUploaded: (result: { url: string; publicId: string }) => void | Promise<void>;
   multiple?: boolean;
 }) {
+  const notify = useAdminToast();
   const [status, setStatus] = useState("");
   const [busy, setBusy] = useState(false);
 
@@ -56,9 +58,13 @@ export default function ImageUploader({
       for (const file of files) {
         await uploadFile(file);
       }
-      setStatus(files.length > 1 ? "Photographs uploaded." : "Photograph uploaded.");
+      const text = files.length > 1 ? "Photographs uploaded." : "Photograph uploaded.";
+      setStatus(text);
+      notify(text);
     } catch (error) {
-      setStatus(error instanceof Error ? error.message : "Upload failed.");
+      const text = error instanceof Error ? error.message : "Upload failed.";
+      setStatus(text);
+      notify(text, "error");
     } finally {
       setBusy(false);
       event.target.value = "";

@@ -10,6 +10,7 @@ import {
 } from "@/app/actions/admin";
 import AdminPageHeader from "@/components/admin/AdminPageHeader";
 import AdminSuspense from "@/components/admin/AdminSuspense";
+import AdminSubmitButton from "@/components/admin/AdminSubmitButton";
 import ConfirmSubmit from "@/components/admin/ConfirmSubmit";
 import PropertyForm, { PropertyImageManager } from "@/components/admin/PropertyForm";
 import StatusPill from "@/components/admin/StatusPill";
@@ -63,7 +64,7 @@ async function EditPropertyContent({
             ) : null}
             <form action={duplicateProperty}>
               <input type="hidden" name="id" value={property.id} />
-              <button className="btn btn-outline" type="submit">Duplicate</button>
+              <AdminSubmitButton className="btn btn-outline">Duplicate</AdminSubmitButton>
             </form>
           </>
         }
@@ -80,7 +81,7 @@ async function EditPropertyContent({
         <form action={addPropertyImage} className="mt-4 grid gap-3 md:grid-cols-[1fr_auto]">
           <input type="hidden" name="property_id" value={property.id} />
           <input className="field" name="url" placeholder="Or paste an image URL" required />
-          <button className="btn btn-outline" type="submit">Add image URL</button>
+          <AdminSubmitButton className="btn btn-outline">Add image URL</AdminSubmitButton>
         </form>
         <ul className="mt-4 space-y-3">
           {images.map((image: { id: string; url: string; is_cover?: boolean }) => (
@@ -92,20 +93,20 @@ async function EditPropertyContent({
                 <form action={setPropertyCover}>
                   <input type="hidden" name="id" value={image.id} />
                   <input type="hidden" name="property_id" value={property.id} />
-                  <button className="btn btn-outline min-h-9 px-3 py-1 text-xs" type="submit">Set cover</button>
+                  <AdminSubmitButton className="btn btn-outline min-h-9 px-3 py-1 text-xs">Set cover</AdminSubmitButton>
                 </form>
               )}
               <form action={movePropertyImage}>
                 <input type="hidden" name="id" value={image.id} />
                 <input type="hidden" name="property_id" value={property.id} />
                 <input type="hidden" name="direction" value="up" />
-                <button className="btn btn-outline min-h-9 px-3 py-1 text-xs" type="submit">Up</button>
+                <AdminSubmitButton className="btn btn-outline min-h-9 px-3 py-1 text-xs">Up</AdminSubmitButton>
               </form>
               <form action={movePropertyImage}>
                 <input type="hidden" name="id" value={image.id} />
                 <input type="hidden" name="property_id" value={property.id} />
                 <input type="hidden" name="direction" value="down" />
-                <button className="btn btn-outline min-h-9 px-3 py-1 text-xs" type="submit">Down</button>
+                <AdminSubmitButton className="btn btn-outline min-h-9 px-3 py-1 text-xs">Down</AdminSubmitButton>
               </form>
               <form action={deletePropertyImage}>
                 <input type="hidden" name="id" value={image.id} />

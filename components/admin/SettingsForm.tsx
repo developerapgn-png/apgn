@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { saveSettings } from "@/app/actions/admin";
+import AdminSubmitButton from "@/components/admin/AdminSubmitButton";
 import ImageUploader from "@/components/admin/ImageUploader";
 import type { SiteSettings } from "@/lib/types";
 
@@ -153,9 +154,7 @@ export default function SettingsForm({
         <textarea className="field min-h-20" name="footer_text" defaultValue={settings.footer_text || ""} />
       </label>
       <div className="border border-line bg-card p-3">
-        <button className="btn btn-gold" type="submit">
-          Save settings
-        </button>
+        <AdminSubmitButton className="btn btn-gold">Save settings</AdminSubmitButton>
       </div>
     </form>
   );

@@ -3,6 +3,7 @@
 import { randomUUID } from "crypto";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
+import { withSaved } from "@/lib/admin-redirect";
 import { requireAdmin } from "@/lib/auth";
 import { deleteCloudinaryImage } from "@/lib/cloudinary";
 import { revalidatePublicContent } from "@/lib/revalidate";
@@ -79,7 +80,7 @@ export async function createSiteMap(formData: FormData) {
   item.sort_order = nextSortOrder(maps, item.parent_id);
   await saveSiteMaps([...maps, item]);
   refresh();
-  redirect("/admin/site-maps?saved=1");
+  redirect(withSaved("/admin/site-maps"));
 }
 
 export async function updateSiteMap(formData: FormData) {
@@ -93,7 +94,7 @@ export async function updateSiteMap(formData: FormData) {
   }
   await saveSiteMaps(maps.map((item) => (item.id === id ? next : item)));
   refresh();
-  redirect("/admin/site-maps?saved=1");
+  redirect(withSaved("/admin/site-maps"));
 }
 
 export async function deleteSiteMap(formData: FormData) {
@@ -106,7 +107,7 @@ export async function deleteSiteMap(formData: FormData) {
   const removeIds = new Set(removing.map((item) => item.id));
   await saveSiteMaps(maps.filter((item) => !removeIds.has(item.id)));
   refresh();
-  redirect("/admin/site-maps?saved=1");
+  redirect(withSaved("/admin/site-maps"));
 }
 
 export async function toggleSiteMap(formData: FormData) {
@@ -116,7 +117,7 @@ export async function toggleSiteMap(formData: FormData) {
     maps.map((item) => (item.id === id ? { ...item, is_published: !item.is_published } : item)),
   );
   refresh();
-  redirect("/admin/site-maps?saved=1");
+  redirect(withSaved("/admin/site-maps"));
 }
 
 export async function moveSiteMap(formData: FormData) {
@@ -142,6 +143,6 @@ export async function moveSiteMap(formData: FormData) {
   const order = new Map(reordered.map((row, rowIndex) => [row.id, rowIndex + 1]));
   await saveSiteMaps(maps.map((row) => (order.has(row.id) ? { ...row, sort_order: order.get(row.id)! } : row)));
   refresh();
-  redirect("/admin/site-maps?saved=1");
+  redirect(withSaved("/admin/site-maps"));
 }
 

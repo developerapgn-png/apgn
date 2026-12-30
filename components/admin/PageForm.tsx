@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { saveSitePage } from "@/app/actions/admin";
+import AdminSubmitButton from "@/components/admin/AdminSubmitButton";
 import ImageUploader from "@/components/admin/ImageUploader";
 import { PAGE_EXTRA_FIELDS, type SitePage } from "@/lib/pages";
 
@@ -118,9 +119,7 @@ export default function PageForm({ page, hideHero = false }: { page: SitePage; h
           ))}
         </div>
       ) : null}
-      <button className="btn btn-gold" type="submit">
-        Save page
-      </button>
+      <AdminSubmitButton className="btn btn-gold">Save page</AdminSubmitButton>
     </form>
   );
 }

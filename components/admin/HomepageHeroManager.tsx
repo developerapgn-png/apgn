@@ -3,6 +3,8 @@
 import { useEffect, useRef, useState, type PointerEvent } from "react";
 import { useRouter } from "next/navigation";
 import { deleteHomepageHero, saveHomepageHero } from "@/app/actions/admin";
+import { useAdminToast } from "@/components/admin/AdminFeedback";
+import AdminSubmitButton from "@/components/admin/AdminSubmitButton";
 import PhotoPickControl from "@/components/forms/PhotoPickControl";
 import { HOME_HERO } from "@/lib/media";
 import { IMAGE_ACCEPT, prepareUploadImage } from "@/lib/prepare-upload-image";
@@ -51,6 +53,7 @@ async function uploadCroppedPhoto(file: File) {
 
 export default function HomepageHeroManager({ currentUrl }: { currentUrl: string }) {
   const router = useRouter();
+  const notify = useAdminToast();
   const frameRef = useRef<HTMLDivElement>(null);
   const imageRef = useRef<HTMLImageElement>(null);
   const dragRef = useRef<{ x: number; y: number; offsetX: number; offsetY: number } | null>(null);
@@ -213,9 +216,12 @@ export default function HomepageHeroManager({ currentUrl }: { currentUrl: string
       if (sourceUrl.startsWith("blob:")) URL.revokeObjectURL(sourceUrl);
       setSourceUrl("");
       setStatus("Homepage photograph updated.");
+      notify("Homepage photograph updated.");
       router.refresh();
     } catch (error) {
-      setStatus(error instanceof Error ? error.message : "Unable to save the homepage photograph.");
+      const text = error instanceof Error ? error.message : "Unable to save the homepage photograph.";
+      setStatus(text);
+      notify(text, "error");
     } finally {
       setBusy(false);
     }
@@ -230,9 +236,12 @@ export default function HomepageHeroManager({ currentUrl }: { currentUrl: string
       if (sourceUrl.startsWith("blob:")) URL.revokeObjectURL(sourceUrl);
       setSourceUrl("");
       setStatus("Default homepage photograph restored.");
+      notify("Default homepage photograph restored.");
       router.refresh();
     } catch (error) {
-      setStatus(error instanceof Error ? error.message : "Unable to remove the homepage photograph.");
+      const text = error instanceof Error ? error.message : "Unable to remove the homepage photograph.";
+      setStatus(text);
+      notify(text, "error");
     } finally {
       setBusy(false);
     }
@@ -258,17 +267,23 @@ export default function HomepageHeroManager({ currentUrl }: { currentUrl: string
           label="Choose photograph"
           onChange={onPick}
         />
-        <button
+        <AdminSubmitButton
           className="btn btn-outline"
           type="button"
-          disabled={busy}
+          busy={busy}
           onClick={() => openSource(currentUrl)}
         >
           Crop current photo
-        </button>
-        <button className="btn btn-outline" type="button" disabled={busy || showingDefault} onClick={removePhoto}>
+        </AdminSubmitButton>
+        <AdminSubmitButton
+          className="btn btn-outline"
+          type="button"
+          busy={busy}
+          disabled={showingDefault}
+          onClick={removePhoto}
+        >
           Delete photo
-        </button>
+        </AdminSubmitButton>
       </div>
 
       {sourceUrl ? (
@@ -318,13 +333,13 @@ export default function HomepageHeroManager({ currentUrl }: { currentUrl: string
             />
           </label>
           <div className="flex flex-wrap gap-2">
-            <button className="btn btn-gold" type="button" disabled={busy} onClick={saveCrop}>
+            <AdminSubmitButton className="btn btn-gold" type="button" busy={busy} onClick={saveCrop}>
               Save cropped photo
-            </button>
-            <button
+            </AdminSubmitButton>
+            <AdminSubmitButton
               className="btn btn-outline"
               type="button"
-              disabled={busy}
+              busy={busy}
               onClick={() => {
                 if (sourceUrl.startsWith("blob:")) URL.revokeObjectURL(sourceUrl);
                 setSourceUrl("");
@@ -332,7 +347,7 @@ export default function HomepageHeroManager({ currentUrl }: { currentUrl: string
               }}
             >
               Cancel crop
-            </button>
+            </AdminSubmitButton>
           </div>
         </div>
       ) : null}

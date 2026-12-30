@@ -183,6 +183,7 @@ export function ProjectGalleryManager({ projectId }: { projectId: string }) {
             formData.set("project_id", projectId);
             formData.set("url", url);
             formData.set("public_id", publicId);
+            formData.set("no_redirect", "1");
             await addProjectImage(formData);
           }}
         />

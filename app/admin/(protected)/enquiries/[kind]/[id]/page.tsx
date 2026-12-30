@@ -2,6 +2,7 @@ import { notFound } from "next/navigation";
 import { deleteEnquiry, updateEnquiry } from "@/app/actions/admin";
 import AdminPageHeader from "@/components/admin/AdminPageHeader";
 import AdminSuspense from "@/components/admin/AdminSuspense";
+import AdminSubmitButton from "@/components/admin/AdminSubmitButton";
 import ConfirmSubmit from "@/components/admin/ConfirmSubmit";
 import StatusPill from "@/components/admin/StatusPill";
 import { requireAdmin } from "@/lib/auth";
@@ -94,7 +95,7 @@ async function EnquiryDetailContent({
           <option value="closed">Closed</option>
         </select>
         <textarea className="field min-h-24" name="note" placeholder="Private team note" />
-        <button className="btn btn-gold" type="submit">Save update</button>
+        <AdminSubmitButton className="btn btn-gold">Save update</AdminSubmitButton>
       </form>
       <form action={deleteEnquiry} className="mt-4">
         <input type="hidden" name="kind" value={kind} />

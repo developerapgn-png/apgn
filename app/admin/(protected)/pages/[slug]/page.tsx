@@ -10,27 +10,22 @@ import { defaultPage, mergePage } from "@/lib/pages";
 
 export default function AdminPageEditor({
   params,
-  searchParams,
 }: {
   params: Promise<{ slug: string }>;
-  searchParams: Promise<{ saved?: string }>;
 }) {
   return (
     <AdminSuspense>
-      <AdminPageEditorContent params={params} searchParams={searchParams} />
+      <AdminPageEditorContent params={params} />
     </AdminSuspense>
   );
 }
 
 async function AdminPageEditorContent({
   params,
-  searchParams,
 }: {
   params: Promise<{ slug: string }>;
-  searchParams: Promise<{ saved?: string }>;
 }) {
   const { slug } = await params;
-  const query = await searchParams;
   if (!defaultPage(slug)) notFound();
 
   const { supabase } = await requireAdmin();
@@ -51,7 +46,6 @@ async function AdminPageEditorContent({
         }
         extra={<Link href={page.path} className="btn btn-outline">View page</Link>}
       />
-      {query.saved ? <p className="mt-3 text-sm text-green-800">Page saved.</p> : null}
       {slug === "home" ? <HomepageHeroManager currentUrl={homepageHeroUrl(page.hero_image_url)} /> : null}
       <PageForm page={page} hideHero={slug === "home"} />
     </div>

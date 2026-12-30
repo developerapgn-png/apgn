@@ -10,6 +10,7 @@ import {
   updateGalleryCategory,
   updateOfficeGalleryPhoto,
 } from "@/app/actions/admin";
+import AdminSubmitButton from "@/components/admin/AdminSubmitButton";
 import ConfirmSubmit from "@/components/admin/ConfirmSubmit";
 import ImageUploader from "@/components/admin/ImageUploader";
 import type { GalleryCategory, OfficePhoto } from "@/lib/office-gallery";
@@ -45,9 +46,7 @@ export default function OfficeGalleryManager({
             <span className="mb-1 block text-sm font-medium">New category</span>
             <input className="field" name="name" required placeholder="Office photos" />
           </label>
-          <button className="btn btn-dark" type="submit">
-            Add category
-          </button>
+          <AdminSubmitButton className="btn btn-dark">Add category</AdminSubmitButton>
         </form>
         {categories.length ? (
           <ul className="mt-4 grid gap-3">
@@ -61,9 +60,7 @@ export default function OfficeGalleryManager({
                       <span className="mb-1 block text-sm font-medium">Name</span>
                       <input className="field" name="name" required defaultValue={category.name} />
                     </label>
-                    <button className="btn btn-outline" type="submit">
-                      Save
-                    </button>
+                    <AdminSubmitButton className="btn btn-outline">Save</AdminSubmitButton>
                   </form>
                   <p className="pb-2 text-sm text-muted">
                     {count} {count === 1 ? "photo" : "photos"}
@@ -169,19 +166,14 @@ export default function OfficeGalleryManager({
                       </select>
                     </label>
                     <div className="flex flex-wrap gap-2">
-                      <button className="btn btn-dark" type="submit">
-                        Save
-                      </button>
-                      <button
+                      <AdminSubmitButton className="btn btn-dark">Save</AdminSubmitButton>
+                      <AdminSubmitButton
                         className="btn btn-outline"
                         formAction={deleteOfficeGalleryPhoto}
-                        type="submit"
-                        onClick={(event) => {
-                          if (!window.confirm("Delete this photograph?")) event.preventDefault();
-                        }}
+                        confirm="Delete this photograph?"
                       >
                         Delete
-                      </button>
+                      </AdminSubmitButton>
                     </div>
                   </form>
                 </li>

@@ -20,10 +20,11 @@ export default function PhotoPickControl({
   return (
     <label
       className={`btn btn-dark relative inline-flex cursor-pointer overflow-hidden ${
-        disabled ? "pointer-events-none opacity-60" : ""
+        disabled ? "pointer-events-none is-busy opacity-60" : ""
       }`}
     >
-      {buttonLabel}
+      {disabled ? <span className="admin-btn-spinner" aria-hidden /> : null}
+      <span>{buttonLabel}</span>
       <input
         id={id}
         className="absolute inset-0 cursor-pointer opacity-0"

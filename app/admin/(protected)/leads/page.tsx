@@ -1,5 +1,6 @@
 import Link from "next/link";
 import AdminHowTo from "@/components/admin/AdminHowTo";
+import AdminSubmitButton from "@/components/admin/AdminSubmitButton";
 import AdminPageHeader from "@/components/admin/AdminPageHeader";
 import AdminSuspense from "@/components/admin/AdminSuspense";
 import StatusPill from "@/components/admin/StatusPill";
@@ -44,7 +45,7 @@ async function AdminLeadsContent({
           ]}
         />
       </div>
-      <form className="mt-4 grid gap-3 border border-line bg-white p-4 md:grid-cols-3">
+      <form className="mt-4 grid gap-3 border border-line bg-white p-4 md:grid-cols-3" data-admin-skip-toast="true">
         <label>
           <span className="mb-1 block text-sm font-medium">Status</span>
           <select className="field" name="status" defaultValue={params.status || ""}>
@@ -61,9 +62,9 @@ async function AdminLeadsContent({
           <input className="field" name="q" placeholder="Type a name, phone or email" defaultValue={params.q} />
         </label>
         <div className="flex flex-wrap items-end gap-2">
-          <button className="btn btn-gold" type="submit">
+          <AdminSubmitButton className="btn btn-gold" skipToast>
             Show matching leads
-          </button>
+          </AdminSubmitButton>
           <Link href="/admin/leads" className="btn btn-outline">
             Clear filters
           </Link>

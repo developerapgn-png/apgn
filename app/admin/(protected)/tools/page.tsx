@@ -37,7 +37,6 @@ async function AdminToolsContent({
         title="Remove sample content"
         description="This page deletes leftover sample properties, projects and articles. Use it only when those sample records should no longer appear."
       />
-      {params.removed ? <p className="text-sm text-green-800">Sample records removed.</p> : null}
       <section className="card p-5">
         <h2 className="text-xl font-semibold">Sample content</h2>
         <p className="mt-2 text-sm text-muted">{samples.total} sample records currently on the website.</p>

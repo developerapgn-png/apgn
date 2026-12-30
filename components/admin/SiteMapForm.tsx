@@ -1,6 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
+import AdminSubmitButton from "@/components/admin/AdminSubmitButton";
 import ImageUploader from "@/components/admin/ImageUploader";
 import { googleMapsEmbedFromLocation, type SiteMapItem } from "@/lib/site-map-display";
 
@@ -152,9 +153,7 @@ export default function SiteMapForm({
         <input type="checkbox" name="is_published" value="true" defaultChecked={item?.is_published !== false} />
         Show this map on the website
       </label>
-      <button className="btn btn-gold w-fit" type="submit">
-        {item ? "Save map" : "Add map"}
-      </button>
+      <AdminSubmitButton className="btn btn-gold w-fit">{item ? "Save map" : "Add map"}</AdminSubmitButton>
     </form>
   );
 }

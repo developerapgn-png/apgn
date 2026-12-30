@@ -1,3 +1,5 @@
+import AdminSubmitButton from "@/components/admin/AdminSubmitButton";
+
 export default function FormSaveBar({
   draftLabel = "Save as draft",
   publishLabel = "Show on website",
@@ -8,12 +10,12 @@ export default function FormSaveBar({
   return (
     <div className="flex flex-wrap gap-2 border border-line bg-card p-3">
       <p className="w-full text-xs text-muted">Save as draft to keep working, or show it on the website when it is ready.</p>
-      <button className="btn btn-outline" type="submit" name="publish_status" value="draft">
+      <AdminSubmitButton className="btn btn-outline" name="publish_status" value="draft" toast="Saved as draft.">
         {draftLabel}
-      </button>
-      <button className="btn btn-gold" type="submit" name="publish_status" value="published">
+      </AdminSubmitButton>
+      <AdminSubmitButton className="btn btn-gold" name="publish_status" value="published" toast="Now visible on the website.">
         {publishLabel}
-      </button>
+      </AdminSubmitButton>
     </div>
   );
 }

@@ -3,6 +3,7 @@ import { bulkProjects, duplicateProject, patchProject } from "@/app/actions/admi
 import AdminHowTo from "@/components/admin/AdminHowTo";
 import AdminPageHeader from "@/components/admin/AdminPageHeader";
 import AdminSuspense from "@/components/admin/AdminSuspense";
+import AdminSubmitButton from "@/components/admin/AdminSubmitButton";
 import ConfirmSubmit from "@/components/admin/ConfirmSubmit";
 import SelectAll from "@/components/admin/SelectAll";
 import StatusPill from "@/components/admin/StatusPill";
@@ -59,7 +60,7 @@ async function AdminProjectsContent({
         ]}
       />
       <p className="text-sm text-muted">{rows.length} {rows.length === 1 ? "project" : "projects"} shown</p>
-      <form className="grid gap-3 border border-line bg-white p-4 md:grid-cols-3">
+      <form className="grid gap-3 border border-line bg-white p-4 md:grid-cols-3" data-admin-skip-toast="true">
         <label>
           <span className="mb-1 block text-sm font-medium">Search by name</span>
           <input className="field" name="q" placeholder="Type a project name" defaultValue={params.q} />
@@ -81,7 +82,7 @@ async function AdminProjectsContent({
           </select>
         </label>
         <div className="flex flex-wrap gap-2 md:col-span-3">
-          <button className="btn btn-dark" type="submit">Show matching projects</button>
+          <AdminSubmitButton className="btn btn-dark" skipToast>Show matching projects</AdminSubmitButton>
           {hasFilters ? <Link href="/admin/projects" className="btn btn-outline">Clear filters</Link> : null}
         </div>
       </form>
@@ -90,10 +91,10 @@ async function AdminProjectsContent({
         <p className="mt-1 text-sm text-muted">Tick the projects in the table, then click one of these buttons.</p>
         <input type="hidden" name="next" value={next} />
         <div className="mt-3 flex flex-wrap gap-2">
-          <button className="btn btn-outline" name="intent" value="publish" type="submit">Show on website</button>
-          <button className="btn btn-outline" name="intent" value="draft" type="submit">Hide from website</button>
-          <button className="btn btn-outline" name="intent" value="feature" type="submit">Mark as featured</button>
-          <button className="btn btn-outline" name="intent" value="unfeature" type="submit">Remove featured</button>
+          <AdminSubmitButton className="btn btn-outline" name="intent" value="publish">Show on website</AdminSubmitButton>
+          <AdminSubmitButton className="btn btn-outline" name="intent" value="draft">Hide from website</AdminSubmitButton>
+          <AdminSubmitButton className="btn btn-outline" name="intent" value="feature">Mark as featured</AdminSubmitButton>
+          <AdminSubmitButton className="btn btn-outline" name="intent" value="unfeature">Remove featured</AdminSubmitButton>
           <ConfirmSubmit className="btn btn-dark" name="intent" value="delete" message="Delete the selected projects?">
             Delete selected
           </ConfirmSubmit>
@@ -129,21 +130,21 @@ async function AdminProjectsContent({
                         <input type="hidden" name="id" value={project.id} />
                         <input type="hidden" name="next" value={next} />
                         <input type="hidden" name="publish_status" value={project.publish_status === "published" ? "draft" : "published"} />
-                        <button className="btn btn-outline min-h-9 px-3 py-1 text-xs" type="submit">
+                        <AdminSubmitButton className="btn btn-outline min-h-9 px-3 py-1 text-xs">
                           {project.publish_status === "published" ? "Hide from website" : "Show on website"}
-                        </button>
+                        </AdminSubmitButton>
                       </form>
                       <form action={patchProject}>
                         <input type="hidden" name="id" value={project.id} />
                         <input type="hidden" name="next" value={next} />
                         <input type="hidden" name="featured" value={project.featured ? "false" : "true"} />
-                        <button className="btn btn-outline min-h-9 px-3 py-1 text-xs" type="submit">
+                        <AdminSubmitButton className="btn btn-outline min-h-9 px-3 py-1 text-xs">
                           {project.featured ? "Unfeature" : "Feature"}
-                        </button>
+                        </AdminSubmitButton>
                       </form>
                       <form action={duplicateProject}>
                         <input type="hidden" name="id" value={project.id} />
-                        <button className="btn btn-outline min-h-9 px-3 py-1 text-xs" type="submit">Duplicate</button>
+                        <AdminSubmitButton className="btn btn-outline min-h-9 px-3 py-1 text-xs">Duplicate</AdminSubmitButton>
                       </form>
                       {project.publish_status === "published" ? (
                         <Link href={`/projects/${project.slug}`} className="btn btn-outline min-h-9 px-3 py-1 text-xs">View</Link>

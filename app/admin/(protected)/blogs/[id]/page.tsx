@@ -4,6 +4,7 @@ import { deleteBlog, duplicateBlog } from "@/app/actions/admin";
 import AdminPageHeader from "@/components/admin/AdminPageHeader";
 import AdminSuspense from "@/components/admin/AdminSuspense";
 import BlogForm from "@/components/admin/BlogForm";
+import AdminSubmitButton from "@/components/admin/AdminSubmitButton";
 import ConfirmSubmit from "@/components/admin/ConfirmSubmit";
 import StatusPill from "@/components/admin/StatusPill";
 import { requireAdmin } from "@/lib/auth";
@@ -39,7 +40,7 @@ async function EditBlogContent({ params }: { params: Promise<{ id: string }> }) 
             ) : null}
             <form action={duplicateBlog}>
               <input type="hidden" name="id" value={post.id} />
-              <button className="btn btn-outline" type="submit">Duplicate</button>
+              <AdminSubmitButton className="btn btn-outline">Duplicate</AdminSubmitButton>
             </form>
           </>
         }

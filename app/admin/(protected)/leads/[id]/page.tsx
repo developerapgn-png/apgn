@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { deleteVisitorLead, updateVisitorLead } from "@/app/actions/admin";
 import AdminPageHeader from "@/components/admin/AdminPageHeader";
 import AdminSuspense from "@/components/admin/AdminSuspense";
+import AdminSubmitButton from "@/components/admin/AdminSubmitButton";
 import ConfirmSubmit from "@/components/admin/ConfirmSubmit";
 import StatusPill from "@/components/admin/StatusPill";
 import { requireAdmin } from "@/lib/auth";
@@ -81,9 +82,7 @@ async function AdminLeadDetailContent({
           <option value="follow_up">Follow-up</option>
           <option value="closed">Closed</option>
         </select>
-        <button className="btn btn-gold" type="submit">
-          Save status
-        </button>
+        <AdminSubmitButton className="btn btn-gold">Save status</AdminSubmitButton>
       </form>
       <form action={deleteVisitorLead} className="mt-4">
         <input type="hidden" name="id" value={lead.id} />

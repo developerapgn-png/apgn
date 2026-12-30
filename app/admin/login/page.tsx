@@ -1,12 +1,19 @@
 "use client";
 
-import { useActionState } from "react";
+import { useActionState, useEffect } from "react";
 import { loginAction, type AuthState } from "@/app/actions/auth";
+import { useAdminToast } from "@/components/admin/AdminFeedback";
+import AdminSubmitButton from "@/components/admin/AdminSubmitButton";
 
 const initial: AuthState = { message: "" };
 
 export default function AdminLoginPage() {
   const [state, action, pending] = useActionState(loginAction, initial);
+  const notify = useAdminToast();
+
+  useEffect(() => {
+    if (state.message) notify(state.message, "error");
+  }, [notify, state]);
 
   return (
     <div className="admin-login flex min-h-dvh items-center justify-center bg-black px-4">
@@ -21,9 +28,9 @@ export default function AdminLoginPage() {
           <span className="mb-1 block text-sm font-medium">Password</span>
           <input className="field" type="password" name="password" required />
         </label>
-        <button className="btn btn-gold mt-5 w-full" disabled={pending} type="submit">
+        <AdminSubmitButton className="btn btn-gold mt-5 w-full" busy={pending} skipToast>
           {pending ? "Signing in..." : "Sign in"}
-        </button>
+        </AdminSubmitButton>
         {state.message ? <p className="mt-3 text-sm text-red-700">{state.message}</p> : null}
       </form>
     </div>

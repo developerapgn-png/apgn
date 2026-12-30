@@ -2,6 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
+import { withSaved } from "@/lib/admin-redirect";
 import { requireAdmin } from "@/lib/auth";
 import { deleteCloudinaryImage } from "@/lib/cloudinary";
 import { sendEnquiryAlert } from "@/lib/email";
@@ -87,6 +88,15 @@ function pendingPropertyImages(formData: FormData) {
 function nextPath(formData: FormData, fallback: string) {
   const next = str(formData, "next");
   return next.startsWith("/admin") ? next : fallback;
+}
+
+function redirectSaved(path: string): never {
+  redirect(withSaved(path));
+}
+
+function maybeRedirectSaved(formData: FormData, path: string) {
+  if (str(formData, "no_redirect") === "1") return;
+  redirectSaved(path);
 }
 
 function enquiryTable(kind: string) {
@@ -191,7 +201,7 @@ export async function saveProperty(formData: FormData) {
     const { error } = await supabase.from("properties").update(payload).eq("id", id);
     if (error) throw new Error(error.message);
     refreshAdmin("/admin/properties");
-    redirect(`/admin/properties/${id}`);
+    redirectSaved(`/admin/properties/${id}`);
   }
 
   const { data, error } = await supabase.from("properties").insert(payload).select("id").single();
@@ -212,7 +222,7 @@ export async function saveProperty(formData: FormData) {
   }
 
   refreshAdmin("/admin/properties");
-  redirect(`/admin/properties/${data.id}`);
+  redirectSaved(`/admin/properties/${data.id}`);
 }
 
 export async function deleteProperty(formData: FormData) {
@@ -225,7 +235,7 @@ export async function deleteProperty(formData: FormData) {
   const { error } = await supabase.from("properties").delete().eq("id", id);
   if (error) throw new Error(error.message);
   refreshAdmin("/admin/properties");
-  redirect("/admin/properties");
+  redirectSaved("/admin/properties");
 }
 
 export async function addPropertyImage(formData: FormData) {
@@ -249,6 +259,7 @@ export async function addPropertyImage(formData: FormData) {
   });
   if (error) throw new Error(error.message);
   refreshAdmin(`/admin/properties/${propertyId}`);
+  maybeRedirectSaved(formData, `/admin/properties/${propertyId}`);
 }
 
 export async function deletePropertyImage(formData: FormData) {
@@ -260,6 +271,7 @@ export async function deletePropertyImage(formData: FormData) {
   const { error } = await supabase.from("property_images").delete().eq("id", id);
   if (error) throw new Error(error.message);
   refreshAdmin(`/admin/properties/${propertyId}`);
+  maybeRedirectSaved(formData, `/admin/properties/${propertyId}`);
 }
 
 export async function saveProject(formData: FormData) {
@@ -315,13 +327,13 @@ export async function saveProject(formData: FormData) {
     const { error } = await supabase.from("projects").update(payload).eq("id", id);
     if (error) throw new Error(error.message);
     refreshAdmin("/admin/projects");
-    redirect(`/admin/projects/${id}`);
+    redirectSaved(`/admin/projects/${id}`);
   }
 
   const { data, error } = await supabase.from("projects").insert(payload).select("id").single();
   if (error) throw new Error(error.message);
   refreshAdmin("/admin/projects");
-  redirect(`/admin/projects/${data.id}`);
+  redirectSaved(`/admin/projects/${data.id}`);
 }
 
 export async function deleteProject(formData: FormData) {
@@ -341,7 +353,7 @@ export async function deleteProject(formData: FormData) {
   const { error } = await supabase.from("projects").delete().eq("id", id);
   if (error) throw new Error(error.message);
   refreshAdmin("/admin/projects");
-  redirect("/admin/projects");
+  redirectSaved("/admin/projects");
 }
 
 export async function saveProjectMedia(formData: FormData) {
@@ -383,6 +395,7 @@ export async function addProjectImage(formData: FormData) {
   });
   if (error) throw new Error(error.message);
   refreshAdmin(`/admin/projects/${projectId}`);
+  maybeRedirectSaved(formData, `/admin/projects/${projectId}`);
 }
 
 export async function deleteProjectImage(formData: FormData) {
@@ -394,6 +407,7 @@ export async function deleteProjectImage(formData: FormData) {
   const { error } = await supabase.from("project_images").delete().eq("id", id);
   if (error) throw new Error(error.message);
   refreshAdmin(`/admin/projects/${projectId}`);
+  maybeRedirectSaved(formData, `/admin/projects/${projectId}`);
 }
 
 export async function saveBlog(formData: FormData) {
@@ -432,13 +446,13 @@ export async function saveBlog(formData: FormData) {
     const { error } = await supabase.from("blogs").update(payload).eq("id", id);
     if (error) throw new Error(error.message);
     refreshAdmin("/admin/blogs");
-    redirect(`/admin/blogs/${id}`);
+    redirectSaved(`/admin/blogs/${id}`);
   }
 
   const { data, error } = await supabase.from("blogs").insert(payload).select("id").single();
   if (error) throw new Error(error.message);
   refreshAdmin("/admin/blogs");
-  redirect(`/admin/blogs/${data.id}`);
+  redirectSaved(`/admin/blogs/${data.id}`);
 }
 
 export async function deleteBlog(formData: FormData) {
@@ -449,7 +463,7 @@ export async function deleteBlog(formData: FormData) {
   const { error } = await supabase.from("blogs").delete().eq("id", id);
   if (error) throw new Error(error.message);
   refreshAdmin("/admin/blogs");
-  redirect("/admin/blogs");
+  redirectSaved("/admin/blogs");
 }
 
 export async function saveLocation(formData: FormData) {
@@ -478,7 +492,7 @@ export async function saveLocation(formData: FormData) {
     if (error) throw new Error(error.message);
   }
   refreshAdmin("/admin/locations");
-  redirect("/admin/locations");
+  redirectSaved("/admin/locations");
 }
 
 export async function deleteLocation(formData: FormData) {
@@ -486,7 +500,7 @@ export async function deleteLocation(formData: FormData) {
   const { error } = await supabase.from("locations").delete().eq("id", str(formData, "id"));
   if (error) throw new Error(error.message);
   refreshAdmin("/admin/locations");
-  redirect("/admin/locations");
+  redirectSaved("/admin/locations");
 }
 
 export async function saveMarket(formData: FormData) {
@@ -505,7 +519,7 @@ export async function saveMarket(formData: FormData) {
     : await supabase.from("markets").insert(payload);
   if (error) throw new Error(error.message);
   refreshAdmin("/admin/locations");
-  redirect("/admin/locations");
+  redirectSaved("/admin/locations");
 }
 
 export async function saveSettings(formData: FormData) {
@@ -590,7 +604,7 @@ export async function saveSettings(formData: FormData) {
   if (dholeraError) throw new Error(dholeraError.message);
 
   refreshAdmin("/admin/settings");
-  redirect("/admin/settings?saved=1");
+  redirectSaved("/admin/settings");
 }
 
 export async function saveSitePage(formData: FormData) {
@@ -633,7 +647,7 @@ export async function saveSitePage(formData: FormData) {
   });
   if (error) throw new Error(error.message);
   refreshAdmin("/admin/pages");
-  redirect(`/admin/pages/${slug}?saved=1`);
+  redirectSaved(`/admin/pages/${slug}`);
 }
 
 async function writeHomePage(
@@ -790,7 +804,7 @@ export async function updateOfficeGalleryPhoto(formData: FormData) {
   );
   await writeGalleryState(supabase, { photos: next, categories });
   refreshAdmin("/admin/gallery");
-  redirect("/admin/gallery?saved=1");
+  redirectSaved("/admin/gallery");
 }
 
 export async function deleteOfficeGalleryPhoto(formData: FormData) {
@@ -804,7 +818,7 @@ export async function deleteOfficeGalleryPhoto(formData: FormData) {
   });
   await deleteCloudinaryImage(photo?.public_id);
   refreshAdmin("/admin/gallery");
-  redirect("/admin/gallery?saved=1");
+  redirectSaved("/admin/gallery");
 }
 
 export async function addGalleryCategory(formData: FormData) {
@@ -818,7 +832,7 @@ export async function addGalleryCategory(formData: FormData) {
   categories.push({ id: crypto.randomUUID(), name });
   await writeGalleryState(supabase, { photos, categories });
   refreshAdmin("/admin/gallery");
-  redirect("/admin/gallery?saved=1");
+  redirectSaved("/admin/gallery");
 }
 
 export async function updateGalleryCategory(formData: FormData) {
@@ -833,7 +847,7 @@ export async function updateGalleryCategory(formData: FormData) {
   const next = categories.map((category) => (category.id === id ? { ...category, name } : category));
   await writeGalleryState(supabase, { photos, categories: next });
   refreshAdmin("/admin/gallery");
-  redirect("/admin/gallery?saved=1");
+  redirectSaved("/admin/gallery");
 }
 
 export async function deleteGalleryCategory(formData: FormData) {
@@ -845,7 +859,7 @@ export async function deleteGalleryCategory(formData: FormData) {
     categories: categories.filter((category) => category.id !== id),
   });
   refreshAdmin("/admin/gallery");
-  redirect("/admin/gallery?saved=1");
+  redirectSaved("/admin/gallery");
 }
 
 export async function removeSampleContent() {
@@ -882,7 +896,7 @@ export async function removeSampleContent() {
 
   refreshAdmin("/admin/tools");
   revalidatePath("/admin", "layout");
-  redirect("/admin/tools?removed=1");
+  redirect(withSaved("/admin/tools?removed=1"));
 }
 
 export async function updateEnquiry(formData: FormData) {
@@ -912,7 +926,7 @@ export async function updateEnquiry(formData: FormData) {
   }
 
   revalidatePath("/admin/enquiries");
-  redirect(`/admin/enquiries/${kind}/${id}`);
+  redirectSaved(`/admin/enquiries/${kind}/${id}`);
 }
 
 export async function patchProperty(formData: FormData) {
@@ -925,7 +939,7 @@ export async function patchProperty(formData: FormData) {
   const { error } = await supabase.from("properties").update(payload).eq("id", id);
   if (error) throw new Error(error.message);
   refreshAdmin("/admin/properties");
-  redirect(nextPath(formData, "/admin/properties"));
+  redirectSaved(nextPath(formData, "/admin/properties"));
 }
 
 export async function bulkProperties(formData: FormData) {
@@ -956,7 +970,7 @@ export async function bulkProperties(formData: FormData) {
   }
 
   refreshAdmin("/admin/properties");
-  redirect(nextPath(formData, "/admin/properties"));
+  redirectSaved(nextPath(formData, "/admin/properties"));
 }
 
 export async function duplicateProperty(formData: FormData) {
@@ -1012,7 +1026,7 @@ export async function duplicateProperty(formData: FormData) {
   }
 
   refreshAdmin("/admin/properties");
-  redirect(`/admin/properties/${data.id}`);
+  redirectSaved(`/admin/properties/${data.id}`);
 }
 
 export async function duplicateProject(formData: FormData) {
@@ -1060,7 +1074,7 @@ export async function duplicateProject(formData: FormData) {
   }
 
   refreshAdmin("/admin/projects");
-  redirect(`/admin/projects/${data.id}`);
+  redirectSaved(`/admin/projects/${data.id}`);
 }
 
 export async function duplicateBlog(formData: FormData) {
@@ -1092,7 +1106,7 @@ export async function duplicateBlog(formData: FormData) {
   if (error) throw new Error(error.message);
 
   refreshAdmin("/admin/blogs");
-  redirect(`/admin/blogs/${data.id}`);
+  redirectSaved(`/admin/blogs/${data.id}`);
 }
 
 export async function setPropertyCover(formData: FormData) {
@@ -1103,7 +1117,7 @@ export async function setPropertyCover(formData: FormData) {
   const { error } = await supabase.from("property_images").update({ is_cover: true }).eq("id", id);
   if (error) throw new Error(error.message);
   refreshAdmin(`/admin/properties/${propertyId}`);
-  redirect(`/admin/properties/${propertyId}`);
+  redirectSaved(`/admin/properties/${propertyId}`);
 }
 
 export async function movePropertyImage(formData: FormData) {
@@ -1127,7 +1141,7 @@ export async function movePropertyImage(formData: FormData) {
   await supabase.from("property_images").update({ sort_order: other.sort_order ?? swapWith }).eq("id", current.id);
   await supabase.from("property_images").update({ sort_order: current.sort_order ?? index }).eq("id", other.id);
   refreshAdmin(`/admin/properties/${propertyId}`);
-  redirect(`/admin/properties/${propertyId}`);
+  redirectSaved(`/admin/properties/${propertyId}`);
 }
 
 export async function patchProject(formData: FormData) {
@@ -1138,7 +1152,7 @@ export async function patchProject(formData: FormData) {
   const { error } = await supabase.from("projects").update(payload).eq("id", str(formData, "id"));
   if (error) throw new Error(error.message);
   refreshAdmin("/admin/projects");
-  redirect(nextPath(formData, "/admin/projects"));
+  redirectSaved(nextPath(formData, "/admin/projects"));
 }
 
 export async function bulkProjects(formData: FormData) {
@@ -1174,7 +1188,7 @@ export async function bulkProjects(formData: FormData) {
   }
 
   refreshAdmin("/admin/projects");
-  redirect(nextPath(formData, "/admin/projects"));
+  redirectSaved(nextPath(formData, "/admin/projects"));
 }
 
 export async function moveProjectImage(formData: FormData) {
@@ -1198,7 +1212,7 @@ export async function moveProjectImage(formData: FormData) {
   await supabase.from("project_images").update({ sort_order: other.sort_order ?? swapWith }).eq("id", current.id);
   await supabase.from("project_images").update({ sort_order: current.sort_order ?? index }).eq("id", other.id);
   refreshAdmin(`/admin/projects/${projectId}`);
-  redirect(`/admin/projects/${projectId}`);
+  redirectSaved(`/admin/projects/${projectId}`);
 }
 
 export async function patchBlog(formData: FormData) {
@@ -1213,7 +1227,7 @@ export async function patchBlog(formData: FormData) {
   const { error } = await supabase.from("blogs").update(payload).eq("id", id);
   if (error) throw new Error(error.message);
   refreshAdmin("/admin/blogs");
-  redirect(nextPath(formData, "/admin/blogs"));
+  redirectSaved(nextPath(formData, "/admin/blogs"));
 }
 
 export async function bulkBlogs(formData: FormData) {
@@ -1245,7 +1259,7 @@ export async function bulkBlogs(formData: FormData) {
   }
 
   refreshAdmin("/admin/blogs");
-  redirect(nextPath(formData, "/admin/blogs"));
+  redirectSaved(nextPath(formData, "/admin/blogs"));
 }
 
 export async function savePropertyCategory(formData: FormData) {
@@ -1263,7 +1277,7 @@ export async function savePropertyCategory(formData: FormData) {
     : await supabase.from("property_categories").insert(payload);
   if (error) throw new Error(error.message);
   refreshAdmin("/admin/categories");
-  redirect("/admin/categories");
+  redirectSaved("/admin/categories");
 }
 
 export async function deletePropertyCategory(formData: FormData) {
@@ -1277,7 +1291,7 @@ export async function deletePropertyCategory(formData: FormData) {
   const { error } = await supabase.from("property_categories").delete().eq("id", id);
   if (error) throw new Error(error.message);
   refreshAdmin("/admin/categories");
-  redirect("/admin/categories");
+  redirectSaved("/admin/categories");
 }
 
 export async function saveBlogCategory(formData: FormData) {
@@ -1293,7 +1307,7 @@ export async function saveBlogCategory(formData: FormData) {
     : await supabase.from("blog_categories").insert(payload);
   if (error) throw new Error(error.message);
   refreshAdmin("/admin/categories");
-  redirect("/admin/categories");
+  redirectSaved("/admin/categories");
 }
 
 export async function deleteBlogCategory(formData: FormData) {
@@ -1301,7 +1315,7 @@ export async function deleteBlogCategory(formData: FormData) {
   const { error } = await supabase.from("blog_categories").delete().eq("id", str(formData, "id"));
   if (error) throw new Error(error.message);
   refreshAdmin("/admin/categories");
-  redirect("/admin/categories");
+  redirectSaved("/admin/categories");
 }
 
 export async function deleteMarket(formData: FormData) {
@@ -1318,7 +1332,7 @@ export async function deleteMarket(formData: FormData) {
   const { error } = await supabase.from("markets").delete().eq("id", id);
   if (error) throw new Error(error.message);
   refreshAdmin("/admin/locations");
-  redirect("/admin/locations");
+  redirectSaved("/admin/locations");
 }
 
 export async function toggleLocationPublished(formData: FormData) {
@@ -1329,7 +1343,7 @@ export async function toggleLocationPublished(formData: FormData) {
     .eq("id", str(formData, "id"));
   if (error) throw new Error(error.message);
   refreshAdmin("/admin/locations");
-  redirect("/admin/locations");
+  redirectSaved("/admin/locations");
 }
 
 export async function bulkEnquiries(formData: FormData) {
@@ -1351,7 +1365,7 @@ export async function bulkEnquiries(formData: FormData) {
 
   revalidatePath("/admin/enquiries");
   revalidatePath("/admin");
-  redirect(nextPath(formData, `/admin/enquiries?kind=${kind}`));
+  redirectSaved(nextPath(formData, `/admin/enquiries?kind=${kind}`));
 }
 
 export async function updateVisitorLead(formData: FormData) {
@@ -1362,7 +1376,7 @@ export async function updateVisitorLead(formData: FormData) {
   const { error } = await supabase.from(storage).update({ status }).eq("id", id);
   if (error) throw new Error(error.message);
   revalidatePath("/admin/leads");
-  redirect(`/admin/leads/${id}`);
+  redirectSaved(`/admin/leads/${id}`);
 }
 
 export async function deleteVisitorLead(formData: FormData) {
@@ -1372,7 +1386,7 @@ export async function deleteVisitorLead(formData: FormData) {
   const { error } = await supabase.from(storage).delete().eq("id", id);
   if (error) throw new Error(error.message);
   revalidatePath("/admin/leads");
-  redirect("/admin/leads");
+  redirectSaved("/admin/leads");
 }
 
 export async function deleteEnquiry(formData: FormData) {
@@ -1383,7 +1397,7 @@ export async function deleteEnquiry(formData: FormData) {
   const { error } = await supabase.from(enquiryTable(kind)).delete().eq("id", id);
   if (error) throw new Error(error.message);
   revalidatePath("/admin/enquiries");
-  redirect(`/admin/enquiries?kind=${kind}`);
+  redirectSaved(`/admin/enquiries?kind=${kind}`);
 }
 
 export async function sendTestEnquiryAlert() {
@@ -1395,7 +1409,7 @@ export async function sendTestEnquiryAlert() {
     message: "This is a test alert from Admin Settings. No visitor submitted this form.",
   });
   if (!result.ok) {
-    redirect("/admin/settings?alert=error");
+    redirect(withSaved("/admin/settings?alert=error"));
   }
-  redirect("/admin/settings?alert=sent");
+  redirect(withSaved("/admin/settings?alert=sent"));
 }

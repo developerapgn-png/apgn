@@ -7,25 +7,16 @@ import { requireAdmin } from "@/lib/auth";
 import { parseGalleryCategories, parseOfficePhotos } from "@/lib/office-gallery";
 import { mergePage } from "@/lib/pages";
 
-export default function AdminGalleryPage({
-  searchParams,
-}: {
-  searchParams: Promise<{ saved?: string }>;
-}) {
+export default function AdminGalleryPage() {
   return (
     <AdminSuspense>
-      <AdminGalleryContent searchParams={searchParams} />
+      <AdminGalleryContent />
     </AdminSuspense>
   );
 }
 
-async function AdminGalleryContent({
-  searchParams,
-}: {
-  searchParams: Promise<{ saved?: string }>;
-}) {
+async function AdminGalleryContent() {
   const { supabase } = await requireAdmin();
-  const params = await searchParams;
   const { data } = await supabase.from("site_pages").select("*").eq("slug", "gallery").maybeSingle();
   const page = mergePage("gallery", data);
   const photos = parseOfficePhotos(page.extras.office_photos);
@@ -52,7 +43,6 @@ async function AdminGalleryContent({
           ]}
         />
       </div>
-      {params.saved ? <p className="mt-3 text-sm text-green-800">Gallery updated.</p> : null}
       <OfficeGalleryManager photos={photos} categories={categories} />
     </div>
   );

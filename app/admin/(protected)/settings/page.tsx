@@ -3,6 +3,7 @@ import AdminHowTo from "@/components/admin/AdminHowTo";
 import AdminPageHeader from "@/components/admin/AdminPageHeader";
 import AdminSuspense from "@/components/admin/AdminSuspense";
 import HashScroll from "@/components/admin/HashScroll";
+import AdminSubmitButton from "@/components/admin/AdminSubmitButton";
 import SettingsForm from "@/components/admin/SettingsForm";
 import { requireAdmin } from "@/lib/auth";
 import { DEFAULT_SETTINGS } from "@/lib/constants";
@@ -10,25 +11,16 @@ import { fallbackEnquiryAlertEmail, normalizeAlertEmail } from "@/lib/private-se
 import { isDholeraEnabled } from "@/lib/queries";
 import type { SiteSettings } from "@/lib/types";
 
-export default function AdminSettingsPage({
-  searchParams,
-}: {
-  searchParams: Promise<{ saved?: string; alert?: string }>;
-}) {
+export default function AdminSettingsPage() {
   return (
     <AdminSuspense>
-      <AdminSettingsContent searchParams={searchParams} />
+      <AdminSettingsContent />
     </AdminSuspense>
   );
 }
 
-async function AdminSettingsContent({
-  searchParams,
-}: {
-  searchParams: Promise<{ saved?: string; alert?: string }>;
-}) {
+async function AdminSettingsContent() {
   const { supabase } = await requireAdmin();
-  const params = await searchParams;
   const { data } = await supabase.from("site_settings").select("*").eq("id", 1).maybeSingle();
   const { data: privateSettings } = await supabase
     .from("private_settings")
@@ -56,13 +48,6 @@ async function AdminSettingsContent({
           ]}
         />
       </div>
-      {params.saved ? <p className="mt-3 text-sm text-green-800">Settings saved.</p> : null}
-      {params.alert === "sent" ? (
-        <p className="mt-3 text-sm text-green-800">Test enquiry alert sent.</p>
-      ) : null}
-      {params.alert === "error" ? (
-        <p className="mt-3 text-sm text-red-700">Unable to send the test enquiry alert. Check the Resend API key and sender domain.</p>
-      ) : null}
       <SettingsForm
         settings={settings}
         dholeraEnabled={dholeraEnabled}
@@ -70,9 +55,7 @@ async function AdminSettingsContent({
       />
       <form action={sendTestEnquiryAlert} className="card mt-4 p-5">
         <p className="text-sm text-muted">Send a test email to the saved enquiry alert address.</p>
-        <button className="btn btn-dark mt-3" type="submit">
-          Send test alert
-        </button>
+        <AdminSubmitButton className="btn btn-dark mt-3">Send test alert</AdminSubmitButton>
       </form>
     </div>
   );
