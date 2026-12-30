@@ -37,6 +37,11 @@ const STORED_COPY_UPDATES: Record<string, string> = {
     "Greater Noida Property and Real Estate | Anupam Properties",
   "Greater Noida Property | Anupam Properties":
     "Greater Noida Property and Real Estate | Anupam Properties",
+  "Office and site photographs": "Photographs",
+  "Browse office photographs, then open Project Photos for published development images.":
+    "Browse photographs from the offices and published projects.",
+  "Office photographs from Anupam Properties, with a separate Project Photos tab.":
+    "Photographs from Anupam Properties offices and published projects.",
 };
 
 export function storedCopy(value: string | null | undefined, fallback = "") {

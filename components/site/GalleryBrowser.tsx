@@ -2,21 +2,18 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useState } from "react";
 import { ChevronLeft, ChevronRight, X } from "lucide-react";
 import { optimizedImageUrl } from "@/lib/image-url";
 import type { GalleryItem } from "@/lib/queries";
 
 export default function GalleryBrowser({ items }: { items: GalleryItem[] }) {
-  const [filter, setFilter] = useState<"office" | "project">("project");
   const [active, setActive] = useState<number | null>(null);
-
-  const visible = useMemo(() => items.filter((item) => item.kind === filter), [filter, items]);
-  const current = active === null ? null : visible[active];
+  const current = active === null ? null : items[active];
 
   function move(step: number) {
-    if (active === null || !visible.length) return;
-    setActive((active + step + visible.length) % visible.length);
+    if (active === null || !items.length) return;
+    setActive((active + step + items.length) % items.length);
   }
 
   useEffect(() => {
@@ -29,12 +26,12 @@ export default function GalleryBrowser({ items }: { items: GalleryItem[] }) {
       if (event.key === "Escape") setActive(null);
       if (event.key === "ArrowLeft") {
         setActive((currentIndex) =>
-          currentIndex === null ? currentIndex : (currentIndex - 1 + visible.length) % visible.length,
+          currentIndex === null ? currentIndex : (currentIndex - 1 + items.length) % items.length,
         );
       }
       if (event.key === "ArrowRight") {
         setActive((currentIndex) =>
-          currentIndex === null ? currentIndex : (currentIndex + 1) % visible.length,
+          currentIndex === null ? currentIndex : (currentIndex + 1) % items.length,
         );
       }
     };
@@ -44,65 +41,37 @@ export default function GalleryBrowser({ items }: { items: GalleryItem[] }) {
       document.body.style.overflow = previousOverflow;
       window.removeEventListener("keydown", onKeyDown);
     };
-  }, [active, visible.length]);
+  }, [active, items.length]);
+
+  if (!items.length) {
+    return <p className="text-sm text-muted">Photographs will appear here after they are uploaded.</p>;
+  }
 
   return (
     <div>
-      <div className="flex flex-wrap gap-2">
-        {(
-          [
-            ["project", "Project Photos"],
-            ["office", "Office photos"],
-          ] as const
-        ).map(([value, label]) => (
+      <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+        {items.map((item, index) => (
           <button
-            key={value}
+            key={item.id}
             type="button"
-            className={`btn w-full sm:w-auto ${filter === value ? "btn-dark" : "btn-outline"}`}
-            onClick={() => {
-              setFilter(value);
-              setActive(null);
-            }}
+            className="group overflow-hidden rounded-xl border border-line bg-white text-left"
+            onClick={() => setActive(index)}
           >
-            {label}
+            <span className="relative block aspect-[4/3] overflow-hidden bg-black">
+              <Image
+                src={optimizedImageUrl(item.url, 900)}
+                alt={item.alt}
+                fill
+                className="object-cover transition-transform duration-500 group-hover:scale-[1.03]"
+                sizes="(max-width: 768px) 100vw, 33vw"
+              />
+            </span>
+            {item.title ? (
+              <span className="block px-4 py-3 font-medium leading-6">{item.title}</span>
+            ) : null}
           </button>
         ))}
       </div>
-
-      {visible.length ? (
-        <div className="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-          {visible.map((item, index) => (
-            <button
-              key={item.id}
-              type="button"
-              className="group overflow-hidden rounded-xl border border-line bg-white text-left"
-              onClick={() => setActive(index)}
-            >
-              <span className="relative block aspect-[4/3] overflow-hidden bg-black">
-                <Image
-                  src={optimizedImageUrl(item.url, 900)}
-                  alt={item.alt}
-                  fill
-                  className="object-cover transition-transform duration-500 group-hover:scale-[1.03]"
-                  sizes="(max-width: 768px) 100vw, 33vw"
-                />
-              </span>
-              <span className="block px-4 py-3">
-                <span className="block text-xs uppercase tracking-wide text-gold-deep">
-                  {item.kind === "project" ? "Project" : "Office"}
-                </span>
-                <span className="mt-1 block font-medium leading-6">{item.title}</span>
-              </span>
-            </button>
-          ))}
-        </div>
-      ) : (
-        <p className="mt-8 text-sm text-muted">
-          {filter === "project"
-            ? "Project photographs will appear here after they are uploaded on published projects."
-            : "Office photographs will appear here after they are uploaded from admin."}
-        </p>
-      )}
 
       {current ? (
         <div
@@ -147,7 +116,7 @@ export default function GalleryBrowser({ items }: { items: GalleryItem[] }) {
               <p>
                 {current.title}
                 <span className="ml-2 text-sm text-silver">
-                  {(active || 0) + 1} / {visible.length}
+                  {(active || 0) + 1} / {items.length}
                 </span>
               </p>
               {current.href ? (

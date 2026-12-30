@@ -3,12 +3,13 @@ import GalleryBrowser from "@/components/site/GalleryBrowser";
 import { MEDIA } from "@/lib/media";
 import { getGalleryItems, getSitePage } from "@/lib/queries";
 import { pageMetadata } from "@/lib/seo";
+import { storedCopy } from "@/lib/seo-copy";
 
 export async function generateMetadata() {
   const page = await getSitePage("gallery");
   return pageMetadata({
-    title: page.seo_title || page.title,
-    description: page.seo_description || page.description || "",
+    title: storedCopy(page.seo_title || page.title),
+    description: storedCopy(page.seo_description || page.description || ""),
     path: "/gallery",
     image: page.hero_image_url,
   });
@@ -21,8 +22,8 @@ export default async function GalleryPage() {
     <>
       <PageHero
         eyebrow={page.eyebrow || "Gallery"}
-        title={page.title}
-        description={page.description || undefined}
+        title={storedCopy(page.title)}
+        description={storedCopy(page.description || "") || undefined}
         image={page.hero_image_url || MEDIA.contact}
         crumbs={[{ href: "/", label: "Home" }, { label: "Gallery" }]}
       />

@@ -34,7 +34,7 @@ async function AdminGalleryContent({
     <div>
       <AdminPageHeader
         title="Gallery photos"
-        description="Upload office and site photographs here. They appear on the public Gallery page under Office photos."
+        description="Upload office and site photographs here. They appear on the public Gallery page."
         extra={
           <Link href="/gallery" className="btn btn-outline">
             View gallery
