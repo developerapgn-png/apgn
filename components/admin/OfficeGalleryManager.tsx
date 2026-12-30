@@ -37,8 +37,8 @@ export default function OfficeGalleryManager({
       <div className="border border-line bg-white p-5">
         <p className="font-medium">Photo categories</p>
         <p className="mt-1 text-sm text-muted">
-          Create categories such as Office photos or Site visits. Assign photographs to them now or later.
-          The public Gallery page still shows every photograph together.
+          Create categories such as Office photos or Site visits. Assign photographs to them. They appear as
+          categories on the public Gallery page.
         </p>
         <form action={addGalleryCategory} className="mt-4 flex flex-wrap items-end gap-2">
           <label className="min-w-56 flex-1">

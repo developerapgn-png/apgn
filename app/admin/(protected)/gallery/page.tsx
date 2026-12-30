@@ -35,7 +35,7 @@ async function AdminGalleryContent({
     <div>
       <AdminPageHeader
         title="Gallery photos"
-        description="Upload photographs here. Create categories when you want to group them, now or later. They appear together on the public Gallery page."
+        description="Upload photographs here. Create categories to group them. Those categories appear as sections on the public Gallery page."
         extra={
           <Link href="/gallery" className="btn btn-outline">
             View gallery
@@ -47,7 +47,7 @@ async function AdminGalleryContent({
           steps={[
             "Click Choose photographs and pick one or more photographs from the computer.",
             "Wait until the upload finishes. The photos then appear on the website Gallery page.",
-            "Create a category if you want to group photographs. Then assign photographs to it, or leave them uncategorized.",
+            "Create a category, then assign photographs to it. The public Gallery page shows each category as a section, not as a photo caption.",
             "Project photographs are uploaded on each project page, not here.",
           ]}
         />

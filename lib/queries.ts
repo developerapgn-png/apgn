@@ -3,7 +3,7 @@ import { DEFAULT_SETTINGS, PAGE_SIZE } from "@/lib/constants";
 import { displayPhones } from "@/lib/phones";
 import { FALLBACK_LOCATIONS } from "@/lib/fallback-locations";
 import { createPublicClient } from "@/lib/supabase/public";
-import { parseOfficePhotos } from "@/lib/office-gallery";
+import { parseGalleryCategories, parseOfficePhotos } from "@/lib/office-gallery";
 import { DEFAULT_PAGES, mergePage, navItemsFromPages, type SitePage } from "@/lib/pages";
 import type {
   BlogRecord,
@@ -495,6 +495,8 @@ export type GalleryItem = {
   title: string;
   href: string | null;
   kind: "office" | "project";
+  categoryId: string | null;
+  categoryName: string | null;
 };
 
 export async function getGalleryItems(): Promise<GalleryItem[]> {
@@ -504,14 +506,21 @@ export async function getGalleryItems(): Promise<GalleryItem[]> {
   cacheTag("projects");
 
   const [page, projects] = await Promise.all([getSitePage("gallery"), getProjects()]);
-  const items: GalleryItem[] = parseOfficePhotos(page.extras.office_photos).map((photo) => ({
-    id: `office-${photo.id}`,
-    url: photo.url,
-    alt: photo.alt,
-    title: photo.title,
-    href: null,
-    kind: "office",
-  }));
+  const categories = parseGalleryCategories(page.extras.gallery_categories);
+  const categoryNameById = new Map(categories.map((category) => [category.id, category.name]));
+  const items: GalleryItem[] = parseOfficePhotos(page.extras.office_photos).map((photo) => {
+    const categoryName = photo.category_id ? categoryNameById.get(photo.category_id) || null : null;
+    return {
+      id: `office-${photo.id}`,
+      url: photo.url,
+      alt: photo.alt,
+      title: photo.title,
+      href: null,
+      kind: "office",
+      categoryId: categoryName ? photo.category_id : null,
+      categoryName,
+    };
+  });
 
   for (const project of projects) {
     const images = [...(project.project_images || [])].sort((a, b) => a.sort_order - b.sort_order);
@@ -523,6 +532,8 @@ export async function getGalleryItems(): Promise<GalleryItem[]> {
         title: project.name,
         href: `/projects/${project.slug}`,
         kind: "project",
+        categoryId: "__projects",
+        categoryName: "Projects",
       });
     }
     for (const image of images) {
@@ -533,6 +544,8 @@ export async function getGalleryItems(): Promise<GalleryItem[]> {
         title: project.name,
         href: `/projects/${project.slug}`,
         kind: "project",
+        categoryId: "__projects",
+        categoryName: "Projects",
       });
     }
   }
