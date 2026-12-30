@@ -1,7 +1,9 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { Inter, Manrope } from "next/font/google";
 import { getSiteUrl } from "@/lib/env";
 import "./globals.css";
+
+const ICON_VERSION = "20261230";
 
 const inter = Inter({
   subsets: ["latin"],
@@ -46,15 +48,22 @@ export const metadata: Metadata = {
       "max-video-preview": -1,
     },
   },
+  manifest: "/site.webmanifest",
   icons: {
     icon: [
       { url: "/favicon.ico", sizes: "48x48" },
-      { url: "/icon-192.png", sizes: "192x192", type: "image/png" },
-      { url: "/icon-512.png", sizes: "512x512", type: "image/png" },
+      { url: `/icon-48.png?v=${ICON_VERSION}`, sizes: "48x48", type: "image/png" },
+      { url: `/icon-96.png?v=${ICON_VERSION}`, sizes: "96x96", type: "image/png" },
+      { url: `/icon-192.png?v=${ICON_VERSION}`, sizes: "192x192", type: "image/png" },
+      { url: `/icon-512.png?v=${ICON_VERSION}`, sizes: "512x512", type: "image/png" },
     ],
     shortcut: "/favicon.ico",
-    apple: [{ url: "/apple-icon.png", sizes: "180x180", type: "image/png" }],
+    apple: [{ url: `/apple-icon.png?v=${ICON_VERSION}`, sizes: "180x180", type: "image/png" }],
   },
+};
+
+export const viewport: Viewport = {
+  themeColor: "#F7F1E6",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {

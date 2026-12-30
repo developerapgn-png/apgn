@@ -18,7 +18,7 @@ export function pageMetadata(input: {
   type?: "website" | "article";
 }): Metadata {
   const url = `${getSiteUrl()}${input.path === "/" ? "" : input.path}` || getSiteUrl();
-  const image = absoluteUrl(input.image || "/brand-logo-white.png");
+  const image = absoluteUrl(input.image || "/icon-512.png");
   const title = storedCopy(input.title);
   const description = storedCopy(input.description);
   const index = input.index !== false;

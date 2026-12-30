@@ -35,7 +35,7 @@ export default async function SiteLayout({ children }: { children: React.ReactNo
           url: getSiteUrl(),
           "@id": `${getSiteUrl()}#business`,
           logo: `${getSiteUrl()}/icon-512.png`,
-          image: [`${getSiteUrl()}/icon-512.png`, `${getSiteUrl()}/brand-logo-white.png`],
+          image: [`${getSiteUrl()}/icon-512.png`],
           email: settings.email,
           telephone: settings.phones[0] || settings.whatsapp_number,
           foundingDate: String(settings.established_year),
