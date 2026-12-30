@@ -4,7 +4,7 @@ import AdminPageHeader from "@/components/admin/AdminPageHeader";
 import AdminSuspense from "@/components/admin/AdminSuspense";
 import OfficeGalleryManager from "@/components/admin/OfficeGalleryManager";
 import { requireAdmin } from "@/lib/auth";
-import { parseOfficePhotos } from "@/lib/office-gallery";
+import { parseGalleryCategories, parseOfficePhotos } from "@/lib/office-gallery";
 import { mergePage } from "@/lib/pages";
 
 export default function AdminGalleryPage({
@@ -29,12 +29,13 @@ async function AdminGalleryContent({
   const { data } = await supabase.from("site_pages").select("*").eq("slug", "gallery").maybeSingle();
   const page = mergePage("gallery", data);
   const photos = parseOfficePhotos(page.extras.office_photos);
+  const categories = parseGalleryCategories(page.extras.gallery_categories);
 
   return (
     <div>
       <AdminPageHeader
         title="Gallery photos"
-        description="Upload office and site photographs here. They appear on the public Gallery page."
+        description="Upload photographs here. Create categories when you want to group them, now or later. They appear together on the public Gallery page."
         extra={
           <Link href="/gallery" className="btn btn-outline">
             View gallery
@@ -46,12 +47,13 @@ async function AdminGalleryContent({
           steps={[
             "Click Choose photographs and pick one or more photographs from the computer.",
             "Wait until the upload finishes. The photos then appear on the website Gallery page.",
+            "Create a category if you want to group photographs. Then assign photographs to it, or leave them uncategorized.",
             "Project photographs are uploaded on each project page, not here.",
           ]}
         />
       </div>
       {params.saved ? <p className="mt-3 text-sm text-green-800">Gallery updated.</p> : null}
-      <OfficeGalleryManager photos={photos} />
+      <OfficeGalleryManager photos={photos} categories={categories} />
     </div>
   );
 }

@@ -30,7 +30,7 @@ const QUICK_LINKS = [
       { href: "/admin/settings#enquiry-alert", label: "Update alert email", hint: "Choose where enquiry emails arrive" },
       { href: "/admin/account", label: "Change password", hint: "Update the admin password" },
       { href: "/admin/pages", label: "Edit page text", hint: "Change website headings and wording" },
-      { href: "/admin/gallery", label: "Upload gallery photos", hint: "Add office and site photographs" },
+      { href: "/admin/gallery", label: "Upload gallery photos", hint: "Add photographs and create categories" },
       { href: "/admin/hero", label: "Homepage photo", hint: "Change, crop or remove the homepage picture" },
       { href: "/admin/settings", label: "Phone and office", hint: "Update contact details and branding" },
       { href: "/", label: "View website", hint: "Open the public site" },
@@ -204,7 +204,7 @@ async function AdminDashboardContent() {
         steps={[
           "Open Messages when a buyer or seller has written in.",
           "Open Property listings to add or edit a property.",
-          "Open Gallery photos to upload office and site photographs.",
+          "Open Gallery photos to upload photographs and create categories if needed.",
         ]}
       />
 

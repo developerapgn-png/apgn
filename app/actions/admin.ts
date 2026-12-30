@@ -6,7 +6,14 @@ import { requireAdmin } from "@/lib/auth";
 import { deleteCloudinaryImage } from "@/lib/cloudinary";
 import { sendEnquiryAlert } from "@/lib/email";
 import { slugify } from "@/lib/format";
-import { parseOfficePhotos, serializeOfficePhotos, type OfficePhoto } from "@/lib/office-gallery";
+import {
+  parseGalleryCategories,
+  parseOfficePhotos,
+  serializeGalleryCategories,
+  serializeOfficePhotos,
+  type GalleryCategory,
+  type OfficePhoto,
+} from "@/lib/office-gallery";
 import { HOME_HERO } from "@/lib/media";
 import { defaultPage, mergePage } from "@/lib/pages";
 import { normalizeAlertEmail } from "@/lib/private-settings";
@@ -690,18 +697,28 @@ export async function deleteHomepageHero() {
   revalidatePath("/");
 }
 
-async function readOfficePhotos(supabase: Awaited<ReturnType<typeof requireAdmin>>["supabase"]) {
+async function readGalleryState(supabase: Awaited<ReturnType<typeof requireAdmin>>["supabase"]) {
   const { data } = await supabase.from("site_pages").select("*").eq("slug", "gallery").maybeSingle();
   const page = mergePage("gallery", data);
-  return { page, photos: parseOfficePhotos(page.extras.office_photos) };
+  const categories = parseGalleryCategories(page.extras.gallery_categories);
+  const knownIds = new Set(categories.map((category) => category.id));
+  const photos = parseOfficePhotos(page.extras.office_photos).map((photo) => ({
+    ...photo,
+    category_id: photo.category_id && knownIds.has(photo.category_id) ? photo.category_id : null,
+  }));
+  return { page, photos, categories };
 }
 
-async function writeOfficePhotos(
+async function writeGalleryState(
   supabase: Awaited<ReturnType<typeof requireAdmin>>["supabase"],
-  photos: OfficePhoto[],
+  input: { photos: OfficePhoto[]; categories: GalleryCategory[] },
 ) {
-  const { page } = await readOfficePhotos(supabase);
-  const extras = { ...page.extras, office_photos: serializeOfficePhotos(photos) };
+  const { page } = await readGalleryState(supabase);
+  const extras = {
+    ...page.extras,
+    office_photos: serializeOfficePhotos(input.photos),
+    gallery_categories: serializeGalleryCategories(input.categories),
+  };
   const { error } = await supabase.from("site_pages").upsert({
     id: "gallery",
     slug: "gallery",
@@ -722,31 +739,56 @@ async function writeOfficePhotos(
   if (error) throw new Error(error.message);
 }
 
-export async function addOfficeGalleryPhoto(input: { url: string; publicId: string; title?: string }) {
+function uniqueCategoryName(categories: GalleryCategory[], name: string, exceptId?: string) {
+  const needle = name.trim().toLowerCase();
+  return !categories.some(
+    (category) => category.id !== exceptId && category.name.trim().toLowerCase() === needle,
+  );
+}
+
+export async function addOfficeGalleryPhoto(input: {
+  url: string;
+  publicId: string;
+  title?: string;
+  categoryId?: string | null;
+}) {
   const { supabase } = await requireAdmin();
   const url = input.url.trim();
   if (!url) throw new Error("Photograph URL is missing.");
-  const { photos } = await readOfficePhotos(supabase);
+  const { photos, categories } = await readGalleryState(supabase);
+  const categoryId =
+    input.categoryId && categories.some((category) => category.id === input.categoryId)
+      ? input.categoryId
+      : null;
   photos.push({
     id: crypto.randomUUID(),
     url,
     public_id: input.publicId || null,
-    alt: input.title?.trim() || "Anupam Properties office photograph",
-    title: input.title?.trim() || "Office photograph",
+    alt: input.title?.trim() || "Anupam Properties photograph",
+    title: input.title?.trim() || "Photograph",
+    category_id: categoryId,
   });
-  await writeOfficePhotos(supabase, photos);
+  await writeGalleryState(supabase, { photos, categories });
   refreshAdmin("/admin/gallery");
 }
 
 export async function updateOfficeGalleryPhoto(formData: FormData) {
   const { supabase } = await requireAdmin();
   const id = str(formData, "id");
-  const title = str(formData, "title") || "Office photograph";
-  const { photos } = await readOfficePhotos(supabase);
+  const title = str(formData, "title") || "Photograph";
+  const categoryId = str(formData, "category_id");
+  const { photos, categories } = await readGalleryState(supabase);
   const next = photos.map((photo) =>
-    photo.id === id ? { ...photo, title, alt: title } : photo,
+    photo.id === id
+      ? {
+          ...photo,
+          title,
+          alt: title,
+          category_id: categoryId && categories.some((category) => category.id === categoryId) ? categoryId : null,
+        }
+      : photo,
   );
-  await writeOfficePhotos(supabase, next);
+  await writeGalleryState(supabase, { photos: next, categories });
   refreshAdmin("/admin/gallery");
   redirect("/admin/gallery?saved=1");
 }
@@ -754,13 +796,54 @@ export async function updateOfficeGalleryPhoto(formData: FormData) {
 export async function deleteOfficeGalleryPhoto(formData: FormData) {
   const { supabase } = await requireAdmin();
   const id = str(formData, "id");
-  const { photos } = await readOfficePhotos(supabase);
+  const { photos, categories } = await readGalleryState(supabase);
   const photo = photos.find((item) => item.id === id);
-  await writeOfficePhotos(
-    supabase,
-    photos.filter((item) => item.id !== id),
-  );
+  await writeGalleryState(supabase, {
+    photos: photos.filter((item) => item.id !== id),
+    categories,
+  });
   await deleteCloudinaryImage(photo?.public_id);
+  refreshAdmin("/admin/gallery");
+  redirect("/admin/gallery?saved=1");
+}
+
+export async function addGalleryCategory(formData: FormData) {
+  const { supabase } = await requireAdmin();
+  const name = str(formData, "name");
+  if (!name) throw new Error("Enter a category name.");
+  const { photos, categories } = await readGalleryState(supabase);
+  if (!uniqueCategoryName(categories, name)) {
+    throw new Error("A category with this name already exists.");
+  }
+  categories.push({ id: crypto.randomUUID(), name });
+  await writeGalleryState(supabase, { photos, categories });
+  refreshAdmin("/admin/gallery");
+  redirect("/admin/gallery?saved=1");
+}
+
+export async function updateGalleryCategory(formData: FormData) {
+  const { supabase } = await requireAdmin();
+  const id = str(formData, "id");
+  const name = str(formData, "name");
+  if (!id || !name) throw new Error("Enter a category name.");
+  const { photos, categories } = await readGalleryState(supabase);
+  if (!uniqueCategoryName(categories, name, id)) {
+    throw new Error("A category with this name already exists.");
+  }
+  const next = categories.map((category) => (category.id === id ? { ...category, name } : category));
+  await writeGalleryState(supabase, { photos, categories: next });
+  refreshAdmin("/admin/gallery");
+  redirect("/admin/gallery?saved=1");
+}
+
+export async function deleteGalleryCategory(formData: FormData) {
+  const { supabase } = await requireAdmin();
+  const id = str(formData, "id");
+  const { photos, categories } = await readGalleryState(supabase);
+  await writeGalleryState(supabase, {
+    photos: photos.map((photo) => (photo.category_id === id ? { ...photo, category_id: null } : photo)),
+    categories: categories.filter((category) => category.id !== id),
+  });
   refreshAdmin("/admin/gallery");
   redirect("/admin/gallery?saved=1");
 }

@@ -240,6 +240,7 @@ export const DEFAULT_PAGES: SitePage[] = [
     seo_description: "Photographs from Anupam Properties offices and published projects.",
     extras: {
       office_photos: "[]",
+      gallery_categories: "[]",
     },
   },
   {
