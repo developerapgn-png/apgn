@@ -34,6 +34,10 @@ const nextConfig: NextConfig = {
   partialPrefetching: true,
   poweredByHeader: false,
   devIndicators: false,
+  agentRules: false,
+  experimental: {
+    agentUpgrade: false,
+  },
   images: {
     remotePatterns: [
       {
