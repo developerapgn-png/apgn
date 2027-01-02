@@ -856,55 +856,6 @@ body.compare-tray-open .back-to-top {
   }
 }
 
-.site-under-dev {
-  position: fixed;
-  inset: 0;
-  z-index: 90;
-  overflow: hidden;
-  background: rgb(10 10 10 / 0.45);
-  backdrop-filter: blur(7px);
-  color: #fff;
-  pointer-events: auto;
-}
-
-.site-under-dev-copy {
-  position: relative;
-  z-index: 1;
-  display: grid;
-  min-height: 100%;
-  place-content: center;
-  padding: 1.5rem;
-  text-align: center;
-}
-
-.site-under-dev-panel {
-  padding: 1.15rem 1.6rem 1.25rem;
-  border-radius: 1.15rem;
-  background: rgb(18 18 18 / 0.62);
-  box-shadow: 0 18px 50px rgb(0 0 0 / 0.28);
-}
-
-.site-under-dev-copy h1 {
-  margin: 0;
-  max-width: 16ch;
-  font-size: clamp(2rem, 7vw, 4.25rem);
-  font-weight: 700;
-  line-height: 1.05;
-  text-wrap: balance;
-}
-
-.site-under-dev-note {
-  margin: 0.85rem 0 0;
-  font-size: 1rem;
-  letter-spacing: 0.04em;
-  color: rgb(255 255 255 / 0.82);
-}
-
-html:has(.site-under-dev),
-html:has(.site-under-dev) body {
-  overflow: hidden;
-}
-
 .site-loader {
   position: fixed;
   inset: 0;

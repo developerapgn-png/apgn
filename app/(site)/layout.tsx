@@ -6,7 +6,7 @@ import SiteHeader from "@/components/site/SiteHeader";
 import JsonLd from "@/components/site/JsonLd";
 import MobileContactBar from "@/components/site/MobileContactBar";
 import ScrollToTop from "@/components/site/ScrollToTop";
-import UnderDevelopment from "@/components/site/UnderDevelopment";
+import SiteLoader from "@/components/site/SiteLoader";
 import WhatsAppButton from "@/components/site/WhatsAppButton";
 import { getNavItems, getSiteSettings, isDholeraEnabled } from "@/lib/queries";
 import { DIRECTOR_NAME, HEAD_OFFICE_LABEL, SITE_OFFICE_LABEL } from "@/lib/company";
@@ -26,7 +26,7 @@ export default async function SiteLayout({ children }: { children: React.ReactNo
       <Suspense fallback={null}>
         <ScrollToTop />
       </Suspense>
-      <UnderDevelopment />
+      <SiteLoader />
       <JsonLd
         data={{
           "@context": "https://schema.org",
